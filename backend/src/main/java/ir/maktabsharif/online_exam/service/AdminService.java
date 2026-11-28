@@ -1,0 +1,215 @@
+package ir.maktabsharif.online_exam.service;
+
+import ir.maktabsharif.online_exam.dto.CourseDto;
+import ir.maktabsharif.online_exam.dto.CourseRequest;
+import ir.maktabsharif.online_exam.dto.UpdateUserRequest;
+import ir.maktabsharif.online_exam.dto.UserDto;
+import ir.maktabsharif.online_exam.entity.Course;
+import ir.maktabsharif.online_exam.entity.Role;
+import ir.maktabsharif.online_exam.entity.User;
+import ir.maktabsharif.online_exam.entity.UserStatus;
+import ir.maktabsharif.online_exam.repository.CourseRepository;
+import ir.maktabsharif.online_exam.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class AdminService {
+
+    private final UserRepository userRepository;
+    private final CourseRepository courseRepository;
+
+    public AdminService(UserRepository userRepository, CourseRepository courseRepository) {
+        this.userRepository = userRepository;
+        this.courseRepository = courseRepository;
+    }
+
+    // -------------------------------------------------------------
+    // ۱. مدیریت کاربران (اساتید و دانشجویان - فاز A)
+    // -------------------------------------------------------------
+
+    public List<UserDto> getAllUsers(Role role, UserStatus status, String search) {
+        List<User> users = userRepository.findAll();
+
+        return users.stream()
+                .filter(u -> role == null || u.getRole() == role)
+                .filter(u -> status == null || u.getStatus() == status)
+                .filter(u -> {
+                    if (search == null || search.trim().isEmpty()) return true;
+                    String s = search.trim().toLowerCase();
+                    return (u.getFirstName() != null && u.getFirstName().toLowerCase().contains(s)) ||
+                            (u.getLastName() != null && u.getLastName().toLowerCase().contains(s)) ||
+                            (u.getUsername() != null && u.getUsername().toLowerCase().contains(s)) ||
+                            (u.getNationalCode() != null && u.getNationalCode().contains(s));
+                })
+                .map(UserDto::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public UserDto approveUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
+
+        user.setStatus(UserStatus.APPROVED);
+        return UserDto.fromEntity(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserDto rejectUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
+
+        user.setStatus(UserStatus.REJECTED);
+        return UserDto.fromEntity(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserDto updateUser(Long userId, UpdateUserRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
+
+        if (request.getFirstName() != null) user.setFirstName(request.getFirstName());
+        if (request.getLastName() != null) user.setLastName(request.getLastName());
+        if (request.getEmail() != null) user.setEmail(request.getEmail());
+        if (request.getNationalCode() != null) user.setNationalCode(request.getNationalCode());
+        if (request.getRole() != null) user.setRole(request.getRole());
+        if (request.getStatus() != null) user.setStatus(request.getStatus());
+
+        return UserDto.fromEntity(userRepository.save(user));
+    }
+
+    @Transactional
+    public void deleteUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
+        userRepository.delete(user);
+    }
+
+    // -------------------------------------------------------------
+    // ۲. مدیریت دوره‌ها (Courses - فاز A)
+    // -------------------------------------------------------------
+
+    public List<CourseDto> getAllCourses() {
+        return courseRepository.findAll().stream()
+                .map(c -> CourseDto.fromEntity(c, false))
+                .collect(Collectors.toList());
+    }
+
+    public CourseDto getCourseById(Long courseId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException("دوره با این شناسه یافت نشد"));
+        return CourseDto.fromEntity(course, true);
+    }
+
+    @Transactional
+    public CourseDto createCourse(CourseRequest request) {
+        if (courseRepository.existsByCourseCode(request.getCourseCode())) {
+            throw new IllegalArgumentException("دوره دیگری با این شناسه یکتا قبلاً تعریف شده است");
+        }
+
+        User teacher = null;
+        if (request.getTeacherId() != null) {
+            teacher = userRepository.findById(request.getTeacherId())
+                    .orElseThrow(() -> new IllegalArgumentException("استاد با این شناسه یافت نشد"));
+            if (teacher.getRole() != Role.TEACHER) {
+                throw new IllegalArgumentException("کاربر انتخاب‌شده نقش استاد را ندارد");
+            }
+        }
+
+        Course course = Course.builder()
+                .title(request.getTitle())
+                .courseCode(request.getCourseCode())
+                .startDate(request.getStartDate())
+                .endDate(request.getEndDate())
+                .description(request.getDescription())
+                .teacher(teacher)
+                .build();
+
+        return CourseDto.fromEntity(courseRepository.save(course), false);
+    }
+
+    @Transactional
+    public CourseDto updateCourse(Long courseId, CourseRequest request) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException("دوره با این شناسه یافت نشد"));
+
+        if (!course.getCourseCode().equals(request.getCourseCode()) &&
+                courseRepository.existsByCourseCode(request.getCourseCode())) {
+            throw new IllegalArgumentException("دوره دیگری با این شناسه یکتا ثبت شده است");
+        }
+
+        course.setTitle(request.getTitle());
+        course.setCourseCode(request.getCourseCode());
+        course.setStartDate(request.getStartDate());
+        course.setEndDate(request.getEndDate());
+        course.setDescription(request.getDescription());
+
+        if (request.getTeacherId() != null) {
+            User teacher = userRepository.findById(request.getTeacherId())
+                    .orElseThrow(() -> new IllegalArgumentException("استاد با این شناسه یافت نشد"));
+            if (teacher.getRole() != Role.TEACHER) {
+                throw new IllegalArgumentException("کاربر انتخاب‌شده نقش استاد را ندارد");
+            }
+            course.setTeacher(teacher);
+        } else {
+            course.setTeacher(null);
+        }
+
+        return CourseDto.fromEntity(courseRepository.save(course), false);
+    }
+
+    @Transactional
+    public void deleteCourse(Long courseId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException("دوره با این شناسه یافت نشد"));
+        courseRepository.delete(course);
+    }
+
+    // طبق PDF: افزودن استاد به دوره
+    @Transactional
+    public CourseDto assignTeacherToCourse(Long courseId, Long teacherId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException("دوره یافت نشد"));
+
+        User teacher = userRepository.findById(teacherId)
+                .orElseThrow(() -> new IllegalArgumentException("استاد یافت نشد"));
+
+        if (teacher.getRole() != Role.TEACHER) {
+            throw new IllegalArgumentException("این کاربر نقش استاد ندارد");
+        }
+
+        course.setTeacher(teacher);
+        return CourseDto.fromEntity(courseRepository.save(course), false);
+    }
+
+    // طبق PDF: افزودن دانشجو به دوره
+    @Transactional
+    public CourseDto addStudentToCourse(Long courseId, Long studentId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException("دوره یافت نشد"));
+
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new IllegalArgumentException("دانشجو یافت نشد"));
+
+        if (student.getRole() != Role.STUDENT) {
+            throw new IllegalArgumentException("این کاربر نقش دانشجو ندارد");
+        }
+
+        course.getStudents().add(student);
+        return CourseDto.fromEntity(courseRepository.save(course), true);
+    }
+
+    // حذف دانشجو از دوره
+    @Transactional
+    public CourseDto removeStudentFromCourse(Long courseId, Long studentId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException("دوره یافت نشد"));
+
+        course.getStudents().removeIf(s -> s.getId().equals(studentId));
+        return CourseDto.fromEntity(courseRepository.save(course), true);
+    }
+}
