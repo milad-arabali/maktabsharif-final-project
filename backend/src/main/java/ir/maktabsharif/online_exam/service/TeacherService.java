@@ -168,31 +168,7 @@ public class TeacherService {
     }
 
     private CourseDto mapCourseToDto(Course c) {
-        UserDto teacherDto = null;
-        if (c.getTeacher() != null) {
-            teacherDto = UserDto.builder()
-                    .id(c.getTeacher().getId())
-                    .username(c.getTeacher().getUsername())
-                    .firstName(c.getTeacher().getFirstName())
-                    .lastName(c.getTeacher().getLastName())
-                    .email(c.getTeacher().getEmail())
-                    .nationalCode(c.getTeacher().getNationalCode())
-                    .role(c.getTeacher().getRole())
-                    .status(c.getTeacher().getStatus())
-                    .build();
-        }
-
-        return CourseDto.builder()
-                .id(c.getId())
-                .title(c.getTitle())
-                .courseCode(c.getCourseCode())
-                .startDate(c.getStartDate())
-                .endDate(c.getEndDate())
-                .description(c.getDescription())
-                .teacher(teacherDto)
-                .studentCount(c.getStudents() != null ? c.getStudents().size() : 0)
-                .createdAt(c.getCreatedAt())
-                .build();
+        return CourseDto.fromEntity(c, false);
     }
 
     private ExamDto mapExamToDto(Exam e) {
