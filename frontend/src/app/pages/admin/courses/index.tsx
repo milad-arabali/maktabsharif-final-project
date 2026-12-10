@@ -1,0 +1,512 @@
+import { useEffect, useState } from "react";
+import { Page } from "@/components/shared/Page";
+import { Card, Button } from "@/components/ui";
+import {
+  PlusIcon,
+  AcademicCapIcon,
+  UserGroupIcon,
+  CalendarDaysIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  UserPlusIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
+import {
+  getAdminCourses,
+  createCourse,
+  updateCourse,
+  deleteCourse,
+  getAdminUsers,
+  assignTeacherToCourse,
+  addStudentToCourse,
+  removeStudentFromCourse,
+  getAdminCourseById,
+} from "@/services/admin.service";
+import { Course, CoursePayload } from "@/types/course.types";
+import { User } from "@/types/user.types";
+import { toast } from "sonner";
+
+export default function AdminCoursesPage() {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [teachers, setTeachers] = useState<User[]>([]);
+  const [students, setStudents] = useState<User[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  // Modal States
+  const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+  const [formData, setFormData] = useState<CoursePayload>({
+    title: "",
+    courseCode: "",
+    startDate: "",
+    endDate: "",
+    description: "",
+    teacherId: null,
+  });
+
+  // Members Management Modal
+  const [selectedCourseForMembers, setSelectedCourseForMembers] = useState<Course | null>(null);
+  const [selectedStudentToAdd, setSelectedStudentToAdd] = useState<string>("");
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [coursesData, usersData] = await Promise.all([
+        getAdminCourses(),
+        getAdminUsers(),
+      ]);
+      setCourses(coursesData);
+      setTeachers(usersData.filter((u) => u.role === "TEACHER" && u.status === "APPROVED"));
+      setStudents(usersData.filter((u) => u.role === "STUDENT" && u.status === "APPROVED"));
+    } catch {
+      // Mock Fallback
+      setCourses([
+        {
+          id: 1,
+          title: "برنامه‌نویسی پیشرفته جاوا",
+          courseCode: "CS-101",
+          startDate: "1403-07-01",
+          endDate: "1403-11-30",
+          description: "مفاهیم عمیق شی‌گرایی، چندریختی و فریم‌ورک اسپرینگ بوت",
+          teacher: {
+            id: 1,
+            username: "teacher_rezaei",
+            firstName: "علیرضا",
+            lastName: "رضایی",
+            role: "TEACHER",
+            status: "APPROVED",
+          },
+          studentCount: 28,
+        },
+        {
+          id: 2,
+          title: "طراحی الگوریتم و ساختمان داده",
+          courseCode: "CS-102",
+          startDate: "1403-07-15",
+          endDate: "1403-12-15",
+          description: "تحلیل پیچیدگی زمانی و ساختارهای داده پیشرفته",
+          teacher: null,
+          studentCount: 15,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const openCreateModal = () => {
+    setEditingCourse(null);
+    setFormData({
+      title: "",
+      courseCode: "",
+      startDate: "",
+      endDate: "",
+      description: "",
+      teacherId: null,
+    });
+    setIsCourseModalOpen(true);
+  };
+
+  const openEditModal = (c: Course) => {
+    setEditingCourse(c);
+    setFormData({
+      title: c.title,
+      courseCode: c.courseCode,
+      startDate: c.startDate,
+      endDate: c.endDate,
+      description: c.description || "",
+      teacherId: c.teacher?.id || null,
+    });
+    setIsCourseModalOpen(true);
+  };
+
+  const handleSaveCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingCourse) {
+        await updateCourse(editingCourse.id, formData);
+        toast.success("دوره با موفقیت ویرایش شد");
+      } else {
+        await createCourse(formData);
+        toast.success("دوره جدید با موفقیت ایجاد شد");
+      }
+      setIsCourseModalOpen(false);
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.message || "خطا در ذخیره دوره");
+    }
+  };
+
+  const handleDeleteCourse = async (id: number) => {
+    if (!confirm("آیا از حذف این دوره مطمئن هستید؟")) return;
+    try {
+      await deleteCourse(id);
+      toast.success("دوره حذف شد");
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.message || "خطا در حذف دوره");
+    }
+  };
+
+  const openMembersModal = async (course: Course) => {
+    try {
+      const detailed = await getAdminCourseById(course.id);
+      setSelectedCourseForMembers(detailed);
+    } catch {
+      setSelectedCourseForMembers(course);
+    }
+  };
+
+  const handleAddStudent = async () => {
+    if (!selectedCourseForMembers || !selectedStudentToAdd) return;
+    try {
+      const updated = await addStudentToCourse(selectedCourseForMembers.id, selectedStudentToAdd);
+      setSelectedCourseForMembers(updated);
+      setSelectedStudentToAdd("");
+      toast.success("دانشجو به دوره اضافه شد");
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.message || "خطا در افزودن دانشجو");
+    }
+  };
+
+  const handleRemoveStudent = async (studentId: number) => {
+    if (!selectedCourseForMembers) return;
+    try {
+      const updated = await removeStudentFromCourse(selectedCourseForMembers.id, studentId);
+      setSelectedCourseForMembers(updated);
+      toast.success("دانشجو از دوره حذف شد");
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.message || "خطا در حذف دانشجو");
+    }
+  };
+
+  return (
+    <Page title="مدیریت دوره‌ها">
+      <div className="transition-content px-(--margin-x) pb-8 pt-5">
+        {/* Header */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
+              مدیریت دوره‌های آموزشی (Course - فاز A)
+            </h1>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              تعریف دوره جدید، تخصیص استاد، مدیریت لیست دانشجویان عضو هر دوره
+            </p>
+          </div>
+          <Button onClick={openCreateModal} variant="filled" className="h-10 gap-1.5 px-4 text-xs font-semibold">
+            <PlusIcon className="size-4" />
+            تعریف دوره جدید
+          </Button>
+        </div>
+
+        {/* Courses Grid */}
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {loading ? (
+            <div className="col-span-full py-12 text-center text-xs text-gray-500">
+              در حال دریافت دوره‌ها...
+            </div>
+          ) : courses.length === 0 ? (
+            <div className="col-span-full py-12 text-center text-xs text-gray-500">
+              هنوز دوره‌ای تعریف نشده است. از دکمه بالا برای ساخت دوره استفاده کنید.
+            </div>
+          ) : (
+            courses.map((course) => (
+              <Card key={course.id} className="flex flex-col justify-between p-5 hover:border-primary-400/50 transition-all">
+                <div>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <span className="font-mono text-[11px] font-bold tracking-wider text-primary-600 dark:text-primary-400">
+                        {course.courseCode}
+                      </span>
+                      <h3 className="mt-1 text-base font-bold text-gray-900 dark:text-gray-100">
+                        {course.title}
+                      </h3>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      فعال
+                    </span>
+                  </div>
+
+                  <p className="mt-2.5 text-xs text-gray-500 line-clamp-2 dark:text-gray-400 leading-relaxed">
+                    {course.description || "بدون توضیحات تکمیلی"}
+                  </p>
+
+                  <div className="mt-4 space-y-2 rounded-xl bg-gray-50/70 p-3.5 text-xs text-gray-600 dark:bg-dark-sidebar/40 dark:text-gray-300">
+                    <div className="flex items-center gap-2">
+                      <AcademicCapIcon className="size-4 text-primary-500" />
+                      <span>
+                        <strong>استاد: </strong>
+                        {course.teacher ? `${course.teacher.firstName} ${course.teacher.lastName}` : (
+                          <span className="text-amber-600 font-medium">تعیین نشده</span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <UserGroupIcon className="size-4 text-blue-500" />
+                      <span>
+                        <strong>دانشجویان عضو: </strong>
+                        {course.studentCount ?? (course.students?.length || 0)} نفر
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CalendarDaysIcon className="size-4 text-purple-500" />
+                      <span>
+                        <strong>بازه: </strong>
+                        {course.startDate} تا {course.endDate}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3.5 dark:border-dark-border">
+                  <button
+                    onClick={() => openMembersModal(course)}
+                    className="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                  >
+                    مدیریت اعضا (استاد/دانشجو) →
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => openEditModal(course)}
+                      title="ویرایش دوره"
+                      className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-dark-sidebar dark:text-gray-400"
+                    >
+                      <PencilSquareIcon className="size-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteCourse(course.id)}
+                      title="حذف دوره"
+                      className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
+                    >
+                      <TrashIcon className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+
+        {/* Create / Edit Course Modal */}
+        {isCourseModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border">
+              <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">
+                {editingCourse ? "ویرایش دوره آموزشی" : "تعریف دوره جدید (Course)"}
+              </h3>
+
+              <form onSubmit={handleSaveCourse} className="mt-4 space-y-3.5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">عنوان دوره *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="مثلاً برنامه‌نویسی پیشرفته جاوا"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">شناسه یکتای دوره *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="مثلاً CS-101"
+                      value={formData.courseCode}
+                      onChange={(e) => setFormData({ ...formData, courseCode: e.target.value })}
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">تاریخ شروع *</label>
+                    <input
+                      type="date"
+                      required
+                      value={formData.startDate}
+                      onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">تاریخ پایان *</label>
+                    <input
+                      type="date"
+                      required
+                      value={formData.endDate}
+                      onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">استاد دوره</label>
+                  <select
+                    value={formData.teacherId || ""}
+                    onChange={(e) => setFormData({ ...formData, teacherId: e.target.value ? Number(e.target.value) : null })}
+                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                  >
+                    <option value="">-- بدون استاد / انتخاب بعداً --</option>
+                    {teachers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.firstName} {t.lastName} ({t.username})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">توضیحات دوره</label>
+                  <textarea
+                    rows={2}
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                  />
+                </div>
+
+                <div className="mt-6 flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-dark-border">
+                  <Button variant="outlined" type="button" onClick={() => setIsCourseModalOpen(false)} className="h-9 px-4 text-xs">
+                    انصراف
+                  </Button>
+                  <Button variant="filled" type="submit" className="h-9 px-5 text-xs">
+                    {editingCourse ? "ذخیره تغییرات" : "ایجاد دوره"}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Members Management Modal (طبق PDF صفحه جداگانه/مودال اعضای دوره) */}
+        {selectedCourseForMembers && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+            <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-dark-border">
+                <div>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">
+                    اعضای دوره: {selectedCourseForMembers.title} ({selectedCourseForMembers.courseCode})
+                  </h3>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    مدیریت استاد دوره و لیست دانشجویان ثبت‌نام‌شده
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedCourseForMembers(null)}
+                  className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-sidebar"
+                >
+                  <XMarkIcon className="size-5" />
+                </button>
+              </div>
+
+              {/* Teacher Section */}
+              <div className="mt-4 rounded-xl bg-primary-50/50 p-4 border border-primary-100 dark:border-primary-900/30 dark:bg-primary-950/20">
+                <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
+                  استاد مدرس دوره:
+                </span>
+                <p className="mt-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+                  {selectedCourseForMembers.teacher ? (
+                    `${selectedCourseForMembers.teacher.firstName} ${selectedCourseForMembers.teacher.lastName} (${selectedCourseForMembers.teacher.email || selectedCourseForMembers.teacher.username})`
+                  ) : (
+                    "هنوز استادی به این دوره اضافه نشده است."
+                  )}
+                </p>
+              </div>
+
+              {/* Add Student Form */}
+              <div className="mt-5 border-t border-gray-100 pt-4 dark:border-dark-border">
+                <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                  افزودن دانشجو به این دوره:
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <select
+                    value={selectedStudentToAdd}
+                    onChange={(e) => setSelectedStudentToAdd(e.target.value)}
+                    className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                  >
+                    <option value="">-- انتخاب دانشجو از لیست افراد تایید شده --</option>
+                    {students
+                      .filter((s) => !selectedCourseForMembers.students?.some((cs) => cs.id === s.id))
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.firstName} {s.lastName} (کدملی: {s.nationalCode})
+                        </option>
+                      ))}
+                  </select>
+                  <Button onClick={handleAddStudent} variant="filled" className="h-9 px-4 text-xs">
+                    افزودن
+                  </Button>
+                </div>
+              </div>
+
+              {/* Enrolled Students Table */}
+              <div className="mt-5">
+                <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                  لیست دانشجویان عضو دوره ({selectedCourseForMembers.students?.length || 0} نفر):
+                </h4>
+
+                <div className="mt-2.5 max-h-56 overflow-y-auto rounded-xl border border-gray-100 dark:border-dark-border">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-gray-50 text-gray-500 dark:bg-dark-sidebar dark:text-gray-400">
+                      <tr>
+                        <th className="px-3.5 py-2">نام و نام خانوادگی</th>
+                        <th className="px-3.5 py-2">کد ملی</th>
+                        <th className="px-3.5 py-2 text-center">عملیات</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
+                      {(!selectedCourseForMembers.students || selectedCourseForMembers.students.length === 0) ? (
+                        <tr>
+                          <td colSpan={3} className="py-4 text-center text-gray-400">
+                            هیچ دانشجویی عضو این دوره نیست
+                          </td>
+                        </tr>
+                      ) : (
+                        selectedCourseForMembers.students.map((st) => (
+                          <tr key={st.id}>
+                            <td className="px-3.5 py-2 font-medium text-gray-800 dark:text-gray-200">
+                              {st.firstName} {st.lastName}
+                            </td>
+                            <td className="px-3.5 py-2 font-mono text-gray-500">
+                              {st.nationalCode}
+                            </td>
+                            <td className="px-3.5 py-2 text-center">
+                              <button
+                                onClick={() => handleRemoveStudent(st.id)}
+                                className="text-red-500 hover:text-red-700 text-xs"
+                              >
+                                حذف از دوره
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end border-t border-gray-100 pt-4 dark:border-dark-border">
+                <Button variant="outlined" onClick={() => setSelectedCourseForMembers(null)} className="h-9 px-5 text-xs">
+                  بستن
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </Page>
+  );
+}

@@ -1,0 +1,156 @@
+{
+  "nav": {
+    "dashboards": {
+      "dashboards": "داشبوردها",
+      "overview": "نمای کلی",
+      "appointments": "نوبت ها",
+      "orders": "سفارش‌ها"
+    },
+    "patients": {
+      "patients": "بیماران",
+      "my-patients-list": "لیست بیماران من ",
+      "my-online-orders": "سفارشات آنلاین من ",
+      "all-patients-list": "لیست همه بیماران",
+      "all-patients-lead-list": "لیست درخواست بیماران"
+    },
+    "registrationAndManagement": {
+      "registration-and-management": "ثبت و مدیریت",
+      "register-appointment": "ثبت نوبت",
+      "register-patient": "ثبت بیمار",
+      "add-user": "افزودن کاربر"
+    },
+    "general-settings": {
+      "general-settings": "تنظیمات عمومی",
+      "managers": "مدیران",
+      "manage-doctors": "مدیریت پزشکان",
+      "manage-paramedics": "مدیریت پیراپزشکان",
+      "manage-nurses": "مدیریت پرستاران",
+      "manage-secretaries": "مدیریت منشی ها",
+      "access-levels": "سطح دسترسی ",
+      "payment-methods": "روش پرداخت",
+      "medical-services": "خدمات درمانی"
+    },
+    "financials": {
+      "financials": "امور مالی",
+      "invoices": "تراکنش ها",
+      "transactions": "صورت حساب ها"
+    },
+    "apps": {
+      "apps": "چت آنلاین",
+      "chat": "چت"
+    },
+
+    "monitoring": {
+      "monitoring": "مانیتورینگ",
+      "online-users": "افراد آنلاین"
+    },
+
+    "tables": {
+      "tables": "جداول",
+      "orders-datatable-1": "جدول سفارش‌ها نسخه ۱",
+      "orders-datatable-2": "جدول سفارش‌ها نسخه ۲",
+      "courses-datatable": "جدول دوره‌ها",
+      "users-datatable": "جدول کاربران",
+      "projects-datatable": "جدول پروژه‌ها",
+      "basic-table": "جدول پایه",
+      "react-table": "جدول React",
+      "advanced-tables": "جداول پیشرفته"
+    },
+    "forms": {
+      "forms": "فرم‌ها",
+      "ekyc-form": "فرم eKYC",
+      "add-product-form": "فرم افزودن محصول",
+      "new-post-form": "فرم پست جدید",
+      "input": "ورودی",
+      "input-group": "گروه ورودی",
+      "input-mask": "ماسک ورودی",
+      "checkbox": "چک‌باکس",
+      "radio": "رادیو",
+      "switch": "سوئیچ",
+      "swap": "تعویض",
+      "textarea": "تکست اریا",
+      "select": "انتخاب",
+      "range": "محدوده",
+      "listbox": "لیست باکس",
+      "autocomplete": "تکمیل خودکار",
+      "file-upload": "آپلود فایل",
+      "form-validation": "اعتبارسنجی فرم",
+      "text-editor": "ویرایشگر متن",
+      "filepond": "آپلود فایل‌ها",
+      "datepicker": "تاریخ‌نگار"
+    },
+    "components": {
+      "components": "کامپوننت‌ها",
+      "basic-ui": {
+        "basic-ui": "رابط کاربری پایه",
+        "avatar": "آواتار",
+        "button": "دکمه",
+        "badge": "بج",
+        "tag": "تگ",
+        "divider": "خط جداکننده",
+        "typography": "تایپوگرافی"
+      },
+      "data-display": {
+        "data-display": "نمایش داده‌ها",
+        "box": "باکس",
+        "popover": "پنجره پاپ‌آپ",
+        "timeline": "خط زمان",
+        "collapse": "جمع‌شونده",
+        "legend": "لجند",
+        "mask": "ماسک",
+        "contextual-help": "راهنمای متنی"
+      },
+      "navigation": {
+        "navigation": "ناوبری",
+        "accordion": "آکاردئون",
+        "tab": "تب",
+        "dropdown": "منوی کشویی",
+        "steps": "مراحل",
+        "pagination": "صفحه‌بندی",
+        "menu-list": "لیست منو",
+        "treeview": "نمای درختی"
+      },
+      "loading": {
+        "loading": "بارگذاری",
+        "progress": "پیشرفت",
+        "circlebar": "نوار دایره‌ای",
+        "skeleton": "اسکلتون",
+        "spinner": "چرخنده"
+      },
+      "feedback": {
+        "feedback": "بازخورد",
+        "tooltip": "تولتیپ",
+        "notification": "اعلان",
+        "alert": "هشدار"
+      },
+      "modal": {
+        "modal": "مودال",
+        "drawer": "کشو"
+      },
+      "advanced": {
+        "advanced": "پیشرفته",
+        "scroll-shadow": "اسکرول",
+        "charts": "نمودارها",
+        "carousel": "اسلایدر"
+      }
+    },
+    "docs": {
+      "docs": "مستندات",
+      "getting-started": "شروع سریع",
+      "shared-components": "کامپوننت‌های مشترک",
+      "hooks": "هوک‌ها",
+      "utils": "ابزارها",
+      "attributions": "ارجاعات",
+      "changelogs": "تغییرات نسخه"
+    },
+    "settings": {
+      "settings": "تنظیمات",
+      "general": "عمومی",
+      "appearance": "ظاهر",
+      "billing": "صورتحساب",
+      "notifications": "اطلاعیه‌ها",
+      "applications": "اپلیکیشن‌ها",
+      "sessions": "جلسات و رمز عبور"
+    }
+  }
+}

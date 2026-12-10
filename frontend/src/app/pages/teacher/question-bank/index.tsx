@@ -1,0 +1,1081 @@
+import { useEffect, useState } from "react";
+import { useSearchParams, Link } from "react-router";
+import {
+  AcademicCapIcon,
+  ArchiveBoxIcon,
+  CheckCircleIcon,
+  ClipboardDocumentListIcon,
+  MagnifyingGlassIcon,
+  PencilSquareIcon,
+  PlusIcon,
+  TrashIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
+
+import { Page } from "@/components/shared/Page";
+import { Button, Card, Input, Spinner } from "@/components/ui";
+import { Course } from "@/types/course.types";
+import { Exam } from "@/types/exam.types";
+import {
+  ExamQuestionItem,
+  ExamQuestionsSummary,
+  Question,
+  QuestionOption,
+  QuestionPayload,
+  QuestionType,
+} from "@/types/question.types";
+import { teacherService } from "@/services/teacher.service";
+
+export default function TeacherQuestionBankPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramCourseId = searchParams.get("courseId") || "";
+  const paramExamId = searchParams.get("examId") || "";
+
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(paramCourseId);
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [selectedExamId, setSelectedExamId] = useState<string>(paramExamId);
+  const [activeTab, setActiveTab] = useState<"exam" | "bank">(paramExamId ? "exam" : "bank");
+
+  // Exam Questions State
+  const [examSummary, setExamSummary] = useState<ExamQuestionsSummary | null>(null);
+  const [loadingExamQuestions, setLoadingExamQuestions] = useState(false);
+  const [scoreEdits, setScoreEdits] = useState<Record<number, string>>({});
+  const [savingScoreId, setSavingScoreId] = useState<number | null>(null);
+
+  // Question Bank State
+  const [bankQuestions, setBankQuestions] = useState<Question[]>([]);
+  const [loadingBank, setLoadingBank] = useState(false);
+  const [bankSearch, setBankSearch] = useState("");
+  const [bankTypeFilter, setBankTypeFilter] = useState<"" | QuestionType>("");
+
+  const [error, setError] = useState<string | null>(null);
+
+  // Question Builder Modal (Create / Edit)
+  const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
+  const [questionModalTarget, setQuestionModalTarget] = useState<"exam" | "bank">("exam");
+  const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
+  const [qTitle, setQTitle] = useState("");
+  const [qContent, setQContent] = useState("");
+  const [qType, setQType] = useState<QuestionType>("MULTIPLE_CHOICE");
+  const [qDefaultScore, setQDefaultScore] = useState<string>("1");
+  const [qSampleAnswer, setQSampleAnswer] = useState("");
+  const [qOptions, setQOptions] = useState<QuestionOption[]>([
+    { text: "", isCorrect: true, optionOrder: 0 },
+    { text: "", isCorrect: false, optionOrder: 1 },
+  ]);
+  const [savingQuestion, setSavingQuestion] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
+
+  // Bank Picker Modal (Add from Bank to Exam)
+  const [isBankPickerOpen, setIsBankPickerOpen] = useState(false);
+  const [pickerScores, setPickerScores] = useState<Record<number, string>>({});
+  const [addingBankQId, setAddingBankQId] = useState<number | null>(null);
+
+  // Load courses initially
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        const list = await teacherService.getMyCourses();
+        setCourses(list);
+        if (!selectedCourseId && list.length > 0) {
+          const firstId = String(list[0].id);
+          setSelectedCourseId(firstId);
+          setSearchParams((prev) => {
+            prev.set("courseId", firstId);
+            return prev;
+          });
+        }
+      } catch (err: any) {
+        setError(err?.response?.data?.message || "خطا در دریافت دوره‌های استاد");
+      }
+    };
+    loadCourses();
+  }, []);
+
+  // Load exams & bank when course changes
+  useEffect(() => {
+    if (!selectedCourseId) return;
+
+    const loadCourseData = async () => {
+      try {
+        const examList = await teacherService.getCourseExams(selectedCourseId);
+        setExams(examList);
+
+        if (selectedExamId && !examList.some((e) => String(e.id) === selectedExamId)) {
+          setSelectedExamId("");
+        }
+      } catch (err: any) {
+        setError(err?.response?.data?.message || "خطا در بارگذاری آزمون‌های دوره");
+      }
+    };
+
+    loadCourseData();
+    fetchBankQuestions(selectedCourseId);
+  }, [selectedCourseId]);
+
+  // Load exam questions when selectedExamId changes
+  useEffect(() => {
+    if (selectedExamId) {
+      fetchExamQuestions(selectedExamId);
+      setActiveTab("exam");
+    } else {
+      setExamSummary(null);
+    }
+  }, [selectedExamId]);
+
+  const fetchExamQuestions = async (examId: string) => {
+    setLoadingExamQuestions(true);
+    setError(null);
+    try {
+      const data = await teacherService.getExamQuestions(examId);
+      setExamSummary(data);
+      const initialScores: Record<number, string> = {};
+      data.questions.forEach((eq) => {
+        initialScores[eq.examQuestionId] = String(eq.defaultScore);
+      });
+      setScoreEdits(initialScores);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "خطا در دریافت سوالات آزمون");
+    } finally {
+      setLoadingExamQuestions(false);
+    }
+  };
+
+  const fetchBankQuestions = async (courseId: string, search?: string, type?: "" | QuestionType) => {
+    if (!courseId) return;
+    setLoadingBank(true);
+    try {
+      const data = await teacherService.getCourseQuestionBank(courseId, {
+        search: search !== undefined ? search : bankSearch || undefined,
+        type: (type !== undefined ? type : bankTypeFilter) || undefined,
+      });
+      setBankQuestions(data);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "خطا در دریافت بانک سوالات دوره");
+    } finally {
+      setLoadingBank(false);
+    }
+  };
+
+  const handleCourseSelect = (courseId: string) => {
+    setSelectedCourseId(courseId);
+    setSelectedExamId("");
+    setActiveTab("bank");
+    setSearchParams({ courseId });
+  };
+
+  const handleExamSelect = (examId: string) => {
+    setSelectedExamId(examId);
+    if (examId) {
+      setActiveTab("exam");
+      setSearchParams({ courseId: selectedCourseId, examId });
+    } else {
+      setActiveTab("bank");
+      setSearchParams({ courseId: selectedCourseId });
+    }
+  };
+
+  // --- Question Builder Modal Handlers ---
+  const openCreateQuestionModal = (target: "exam" | "bank") => {
+    setQuestionModalTarget(target);
+    setEditingQuestion(null);
+    setQTitle("");
+    setQContent("");
+    setQType("MULTIPLE_CHOICE");
+    setQDefaultScore("1");
+    setQSampleAnswer("");
+    setQOptions([
+      { text: "", isCorrect: true, optionOrder: 0 },
+      { text: "", isCorrect: false, optionOrder: 1 },
+    ]);
+    setModalError(null);
+    setIsQuestionModalOpen(true);
+  };
+
+  const openEditQuestionModal = (q: Question) => {
+    setEditingQuestion(q);
+    setQTitle(q.title);
+    setQContent(q.content);
+    setQType(q.type);
+    setQSampleAnswer(q.sampleAnswer || "");
+    if (q.type === "MULTIPLE_CHOICE" && q.options && q.options.length > 0) {
+      setQOptions(
+        q.options.map((o, idx) => ({
+          id: o.id,
+          text: o.text,
+          isCorrect: o.isCorrect,
+          optionOrder: o.optionOrder ?? idx,
+        }))
+      );
+    } else {
+      setQOptions([
+        { text: "", isCorrect: true, optionOrder: 0 },
+        { text: "", isCorrect: false, optionOrder: 1 },
+      ]);
+    }
+    setModalError(null);
+    setIsQuestionModalOpen(true);
+  };
+
+  const handleAddOption = () => {
+    setQOptions((prev) => [
+      ...prev,
+      { text: "", isCorrect: false, optionOrder: prev.length },
+    ]);
+  };
+
+  const handleRemoveOption = (index: number) => {
+    if (qOptions.length <= 2) {
+      setModalError("سوال چند گزینه‌ای باید حداقل ۲ گزینه داشته باشد.");
+      return;
+    }
+    setQOptions((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleOptionTextChange = (index: number, text: string) => {
+    setQOptions((prev) =>
+      prev.map((opt, i) => (i === index ? { ...opt, text } : opt))
+    );
+  };
+
+  const handleCorrectOptionSelect = (index: number) => {
+    setQOptions((prev) =>
+      prev.map((opt, i) => ({ ...opt, isCorrect: i === index }))
+    );
+  };
+
+  const handleSaveQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setModalError(null);
+
+    if (!qTitle.trim() || !qContent.trim()) {
+      setModalError("عنوان کوتاه سوال و صورت سوال هر دو الزامی هستند.");
+      return;
+    }
+
+    if (qType === "MULTIPLE_CHOICE") {
+      if (qOptions.some((o) => !o.text.trim())) {
+        setModalError("متن تمام گزینه‌ها را وارد کنید یا گزینه‌های خالی را حذف نمایید.");
+        return;
+      }
+      if (!qOptions.some((o) => o.isCorrect)) {
+        setModalError("لطفاً یک گزینه را به عنوان پاسخ صحیح انتخاب کنید.");
+        return;
+      }
+    }
+
+    const payload: QuestionPayload = {
+      title: qTitle.trim(),
+      content: qContent.trim(),
+      type: qType,
+      options:
+        qType === "MULTIPLE_CHOICE"
+          ? qOptions.map((o, idx) => ({
+              text: o.text.trim(),
+              isCorrect: o.isCorrect,
+              optionOrder: idx,
+            }))
+          : undefined,
+      sampleAnswer: qType === "DESCRIPTIVE" ? qSampleAnswer.trim() || undefined : undefined,
+      defaultScore:
+        !editingQuestion && questionModalTarget === "exam"
+          ? Number(qDefaultScore) || 1
+          : undefined,
+    };
+
+    setSavingQuestion(true);
+    try {
+      if (editingQuestion) {
+        await teacherService.updateQuestion(editingQuestion.id, payload);
+      } else if (questionModalTarget === "exam" && selectedExamId) {
+        await teacherService.createAndAddQuestionToExam(selectedExamId, payload);
+      } else if (selectedCourseId) {
+        await teacherService.createQuestionInBank(selectedCourseId, payload);
+      }
+
+      setIsQuestionModalOpen(false);
+      if (selectedExamId) fetchExamQuestions(selectedExamId);
+      if (selectedCourseId) fetchBankQuestions(selectedCourseId);
+    } catch (err: any) {
+      setModalError(err?.response?.data?.message || "خطا در ذخیره سوال");
+    } finally {
+      setSavingQuestion(false);
+    }
+  };
+
+  // --- Exam Score & Removal ---
+  const handleUpdateScore = async (eq: ExamQuestionItem) => {
+    const val = Number(scoreEdits[eq.examQuestionId]);
+    if (!val || val <= 0) {
+      alert("نمره پیش‌فرض باید عددی مثبت باشد.");
+      return;
+    }
+    setSavingScoreId(eq.examQuestionId);
+    try {
+      await teacherService.updateExamQuestionScore(selectedExamId, eq.examQuestionId, val);
+      await fetchExamQuestions(selectedExamId);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "خطا در بروزرسانی نمره سوال");
+    } finally {
+      setSavingScoreId(null);
+    }
+  };
+
+  const handleRemoveFromExam = async (eq: ExamQuestionItem) => {
+    if (!window.confirm(`آیا سوال «${eq.question.title}» از این آزمون حذف شود؟ (در بانک سوالات باقی می‌ماند)`)) {
+      return;
+    }
+    try {
+      await teacherService.removeQuestionFromExam(selectedExamId, eq.examQuestionId);
+      fetchExamQuestions(selectedExamId);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "خطا در حذف سوال از آزمون");
+    }
+  };
+
+  // --- Bank Picker & Delete ---
+  const handleAddFromBank = async (questionId: number) => {
+    const score = Number(pickerScores[questionId] || "1");
+    if (!score || score <= 0) {
+      alert("نمره پیش‌فرض باید عددی مثبت باشد.");
+      return;
+    }
+    setAddingBankQId(questionId);
+    try {
+      await teacherService.addQuestionFromBankToExam(selectedExamId, questionId, score);
+      await fetchExamQuestions(selectedExamId);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "خطا در افزودن سوال از بانک به آزمون");
+    } finally {
+      setAddingBankQId(null);
+    }
+  };
+
+  const handleDeleteFromBank = async (q: Question) => {
+    if (!window.confirm(`آیا سوال «${q.title}» به طور کامل از بانک سوالات حذف شود؟`)) {
+      return;
+    }
+    try {
+      await teacherService.deleteQuestionFromBank(q.id);
+      fetchBankQuestions(selectedCourseId);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "خطا در حذف سوال از بانک سوالات");
+    }
+  };
+
+  const attachedQuestionIds = new Set(
+    examSummary?.questions.map((eq) => eq.question.id) || []
+  );
+
+  const availableBankForPicker = bankQuestions.filter(
+    (q) => !attachedQuestionIds.has(q.id)
+  );
+
+  return (
+    <Page title="مدیریت سوالات و بانک سوالات">
+      <div className="transition-content px-(--margin-x) pb-8 pt-5">
+        {/* Breadcrumb & Header */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
+              <Link to="/teacher/courses" className="hover:text-primary-600 flex items-center gap-1">
+                <AcademicCapIcon className="size-4" />
+                دوره‌های من
+              </Link>
+              <span>/</span>
+              {selectedCourseId && (
+                <>
+                  <Link
+                    to={`/teacher/exams?courseId=${selectedCourseId}`}
+                    className="hover:text-primary-600"
+                  >
+                    آزمون‌های دوره
+                  </Link>
+                  <span>/</span>
+                </>
+              )}
+              <span className="font-medium text-gray-800 dark:text-gray-200">
+                سوالات و بانک سوالات
+              </span>
+            </div>
+            <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+              <ArchiveBoxIcon className="size-6 text-primary-600 dark:text-primary-400" />
+              مدیریت سوالات آزمون و بانک سوالات دوره
+            </h1>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              طراحی سوالات چند گزینه‌ای و تشریحی، تعیین نمره پیش‌فرض هر سوال و استفاده مجدد از بانک سوالات
+            </p>
+          </div>
+        </div>
+
+        {/* Course & Exam Selectors */}
+        <Card className="mt-5 p-4 rounded-xl border border-gray-200 dark:border-dark-border dark:bg-dark-card">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                انتخاب دوره
+              </label>
+              <select
+                value={selectedCourseId}
+                onChange={(e) => handleCourseSelect(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+              >
+                {courses.length === 0 && <option value="">دوره‌ای یافت نشد</option>}
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title} ({c.courseCode})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                انتخاب آزمون (اختیاری برای مدیریت سوالات آزمون)
+              </label>
+              <select
+                value={selectedExamId}
+                onChange={(e) => handleExamSelect(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+              >
+                <option value="">-- فقط مشاهده بانک سوالات دوره --</option>
+                {exams.map((ex) => (
+                  <option key={ex.id} value={ex.id}>
+                    {ex.title} ({ex.durationMinutes} دقیقه)
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </Card>
+
+        {error && (
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+            {error}
+          </div>
+        )}
+
+        {/* Mode Tabs */}
+        <div className="mt-6 flex border-b border-gray-200 dark:border-dark-border gap-4">
+          {selectedExamId && (
+            <button
+              onClick={() => setActiveTab("exam")}
+              className={`pb-3 px-2 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                activeTab === "exam"
+                  ? "border-primary-600 text-primary-600 dark:text-primary-400"
+                  : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
+              }`}
+            >
+              <ClipboardDocumentListIcon className="size-4" />
+              سوالات این آزمون
+              {examSummary && (
+                <span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
+                  {examSummary.questionCount}
+                </span>
+              )}
+            </button>
+          )}
+          <button
+            onClick={() => setActiveTab("bank")}
+            className={`pb-3 px-2 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+              activeTab === "bank"
+                ? "border-primary-600 text-primary-600 dark:text-primary-400"
+                : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400"
+            }`}
+          >
+            <ArchiveBoxIcon className="size-4" />
+            بانک سوالات دوره
+            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700 dark:bg-dark-600 dark:text-gray-300">
+              {bankQuestions.length}
+            </span>
+          </button>
+        </div>
+
+        {/* TAB 1: EXAM QUESTIONS */}
+        {activeTab === "exam" && selectedExamId && (
+          <div className="mt-6">
+            {/* Summary Bar + Action Buttons */}
+            <div className="flex flex-col gap-4 rounded-xl bg-primary-50/70 p-4 border border-primary-100 sm:flex-row sm:items-center sm:justify-between dark:bg-primary-950/20 dark:border-primary-900/40">
+              <div className="flex flex-wrap items-center gap-6">
+                <div>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">آزمون انتخاب‌شده:</span>
+                  <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                    {examSummary?.examTitle || "..."}
+                  </p>
+                </div>
+                <div className="h-8 w-px bg-primary-200 dark:bg-primary-800 hidden sm:block" />
+                <div>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">تعداد سوالات:</span>
+                  <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                    {examSummary?.questionCount ?? 0} سوال
+                  </p>
+                </div>
+                <div className="h-8 w-px bg-primary-200 dark:bg-primary-800 hidden sm:block" />
+                <div>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">سقف نمره کل آزمون:</span>
+                  <p className="text-base font-extrabold text-primary-700 dark:text-primary-400">
+                    {examSummary?.totalScore ?? 0} نمره
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outlined"
+                  onClick={() => setIsBankPickerOpen(true)}
+                  className="flex items-center gap-1.5 bg-white dark:bg-dark-card"
+                >
+                  <ArchiveBoxIcon className="size-4" />
+                  انتخاب از بانک سوالات
+                </Button>
+                <Button
+                  color="primary"
+                  onClick={() => openCreateQuestionModal("exam")}
+                  className="flex items-center gap-1.5"
+                >
+                  <PlusIcon className="size-4" />
+                  افزودن سوال جدید
+                </Button>
+              </div>
+            </div>
+
+            {loadingExamQuestions ? (
+              <div className="mt-12 flex justify-center">
+                <Spinner className="size-8 text-primary-600" />
+              </div>
+            ) : !examSummary || examSummary.questions.length === 0 ? (
+              <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+                <ClipboardDocumentListIcon className="mx-auto size-12 text-gray-400" />
+                <h3 className="mt-3 text-base font-medium text-gray-800 dark:text-gray-200">
+                  هنوز سوالی به این آزمون اضافه نشده است
+                </h3>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  می‌توانید سوال جدید بسازید (که خودکار در بانک سوالات هم ذخیره می‌شود) یا از بانک سوالات دوره انتخاب کنید.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5 space-y-4">
+                {examSummary.questions.map((eq, index) => (
+                  <Card
+                    key={eq.examQuestionId}
+                    className="rounded-xl border border-gray-200 p-5 shadow-xs dark:border-dark-border dark:bg-dark-card"
+                  >
+                    <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                      <div className="flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-700 dark:bg-dark-600 dark:text-gray-200">
+                            {index + 1}
+                          </span>
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                              eq.question.type === "MULTIPLE_CHOICE"
+                                ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                                : "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+                            }`}
+                          >
+                            {eq.question.type === "MULTIPLE_CHOICE" ? "چند گزینه‌ای" : "تشریحی"}
+                          </span>
+                          <h4 className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                            {eq.question.title}
+                          </h4>
+                        </div>
+
+                        <p className="mt-2.5 text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                          {eq.question.content}
+                        </p>
+
+                        {eq.question.type === "MULTIPLE_CHOICE" && eq.question.options && (
+                          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {eq.question.options.map((opt, oIdx) => (
+                              <div
+                                key={oIdx}
+                                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
+                                  opt.isCorrect
+                                    ? "border-emerald-300 bg-emerald-50/70 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                    : "border-gray-100 bg-gray-50/60 text-gray-600 dark:border-dark-600 dark:bg-dark-700/40 dark:text-gray-300"
+                                }`}
+                              >
+                                {opt.isCorrect && (
+                                  <CheckCircleIcon className="size-4 shrink-0 text-emerald-600" />
+                                )}
+                                <span>{opt.text}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {eq.question.type === "DESCRIPTIVE" && eq.question.sampleAnswer && (
+                          <div className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-600 dark:bg-dark-700/40 dark:text-gray-300">
+                            <span className="font-semibold">پاسخ نمونه: </span>
+                            {eq.question.sampleAnswer}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Score Control & Actions */}
+                      <div className="flex flex-col items-end gap-3 border-t border-gray-100 pt-3 md:border-t-0 md:border-r md:pr-4 md:pt-0 dark:border-dark-border min-w-[210px]">
+                        <div className="w-full">
+                          <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
+                            نمره پیش‌فرض در این آزمون
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              step="0.25"
+                              min="0.25"
+                              value={scoreEdits[eq.examQuestionId] ?? eq.defaultScore}
+                              onChange={(e) =>
+                                setScoreEdits((prev) => ({
+                                  ...prev,
+                                  [eq.examQuestionId]: e.target.value,
+                                }))
+                              }
+                              className="w-20 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                            />
+                            <Button
+                              size="sm"
+                              variant="outlined"
+                              disabled={savingScoreId === eq.examQuestionId}
+                              onClick={() => handleUpdateScore(eq)}
+                            >
+                              {savingScoreId === eq.examQuestionId ? "..." : "ثبت نمره"}
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 w-full justify-end">
+                          <Button
+                            size="sm"
+                            variant="outlined"
+                            onClick={() => openEditQuestionModal(eq.question)}
+                            className="flex items-center gap-1"
+                          >
+                            <PencilSquareIcon className="size-4" />
+                            ویرایش
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outlined"
+                            onClick={() => handleRemoveFromExam(eq)}
+                            className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                            title="حذف از این آزمون"
+                          >
+                            <TrashIcon className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: COURSE QUESTION BANK */}
+        {activeTab === "bank" && (
+          <div className="mt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-1 flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[220px] max-w-sm">
+                  <MagnifyingGlassIcon className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="جستجو در عنوان یا صورت سوال..."
+                    value={bankSearch}
+                    onChange={(e) => setBankSearch(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") fetchBankQuestions(selectedCourseId);
+                    }}
+                    className="w-full rounded-lg border border-gray-300 bg-white pr-9 pl-3 py-2 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                  />
+                </div>
+                <select
+                  value={bankTypeFilter}
+                  onChange={(e) => {
+                    const val = e.target.value as "" | QuestionType;
+                    setBankTypeFilter(val);
+                    fetchBankQuestions(selectedCourseId, bankSearch, val);
+                  }}
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                >
+                  <option value="">همه انواع سوال</option>
+                  <option value="MULTIPLE_CHOICE">چند گزینه‌ای</option>
+                  <option value="DESCRIPTIVE">تشریحی</option>
+                </select>
+                <Button variant="outlined" size="sm" onClick={() => fetchBankQuestions(selectedCourseId)}>
+                  جستجو
+                </Button>
+              </div>
+
+              {selectedCourseId && (
+                <Button
+                  color="primary"
+                  onClick={() => openCreateQuestionModal("bank")}
+                  className="flex items-center gap-1.5"
+                >
+                  <PlusIcon className="size-4" />
+                  تعریف سوال در بانک دوره
+                </Button>
+              )}
+            </div>
+
+            {loadingBank ? (
+              <div className="mt-12 flex justify-center">
+                <Spinner className="size-8 text-primary-600" />
+              </div>
+            ) : bankQuestions.length === 0 ? (
+              <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+                <ArchiveBoxIcon className="mx-auto size-12 text-gray-400" />
+                <h3 className="mt-3 text-base font-medium text-gray-800 dark:text-gray-200">
+                  سوالی در بانک سوالات این دوره یافت نشد
+                </h3>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  تمام سوالاتی که در آزمون‌های این دوره یا مستقیماً اینجا تعریف کنید، در بانک سوالات دوره ذخیره می‌شوند.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5 grid grid-cols-1 gap-4">
+                {bankQuestions.map((q) => (
+                  <Card
+                    key={q.id}
+                    className="rounded-xl border border-gray-200 p-5 shadow-xs dark:border-dark-border dark:bg-dark-card"
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                              q.type === "MULTIPLE_CHOICE"
+                                ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                                : "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+                            }`}
+                          >
+                            {q.type === "MULTIPLE_CHOICE" ? "چند گزینه‌ای" : "تشریحی"}
+                          </span>
+                          <h4 className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                            {q.title}
+                          </h4>
+                        </div>
+                        <p className="mt-2 text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                          {q.content}
+                        </p>
+
+                        {q.type === "MULTIPLE_CHOICE" && q.options && (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {q.options.map((opt, idx) => (
+                              <span
+                                key={idx}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs ${
+                                  opt.isCorrect
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                    : "border-gray-200 bg-gray-50 text-gray-600 dark:border-dark-600 dark:bg-dark-700/40 dark:text-gray-300"
+                                }`}
+                              >
+                                {opt.isCorrect && <CheckCircleIcon className="size-3.5" />}
+                                {opt.text}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Button
+                          size="sm"
+                          variant="outlined"
+                          onClick={() => openEditQuestionModal(q)}
+                          className="flex items-center gap-1"
+                        >
+                          <PencilSquareIcon className="size-4" />
+                          ویرایش
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outlined"
+                          onClick={() => handleDeleteFromBank(q)}
+                          className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                        >
+                          <TrashIcon className="size-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* MODAL: CREATE / EDIT QUESTION */}
+        {isQuestionModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {editingQuestion
+                    ? "ویرایش سوال"
+                    : questionModalTarget === "exam"
+                    ? "افزودن سوال جدید به آزمون"
+                    : "تعریف سوال جدید در بانک سوالات"}
+                </h2>
+                <button
+                  onClick={() => setIsQuestionModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <XMarkIcon className="size-5" />
+                </button>
+              </div>
+
+              {modalError && (
+                <div className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                  {modalError}
+                </div>
+              )}
+
+              <form onSubmit={handleSaveQuestion} className="mt-4 space-y-4">
+                {/* Question Type Selector (only on create) */}
+                {!editingQuestion && (
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
+                      نوع سوال *
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setQType("MULTIPLE_CHOICE")}
+                        className={`rounded-lg border py-2 text-xs font-semibold transition-all ${
+                          qType === "MULTIPLE_CHOICE"
+                            ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
+                            : "border-gray-200 text-gray-600 dark:border-dark-600 dark:text-gray-300"
+                        }`}
+                      >
+                        سوال چند گزینه‌ای
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQType("DESCRIPTIVE")}
+                        className={`rounded-lg border py-2 text-xs font-semibold transition-all ${
+                          qType === "DESCRIPTIVE"
+                            ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
+                            : "border-gray-200 text-gray-600 dark:border-dark-600 dark:text-gray-300"
+                        }`}
+                      >
+                        سوال تشریحی
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className={!editingQuestion && questionModalTarget === "exam" ? "sm:col-span-2" : "sm:col-span-3"}>
+                    <Input
+                      label="عنوان کوتاه سوال (الزامی برای بانک سوالات) *"
+                      placeholder="مثال: تعریف وراثت در جاوا"
+                      value={qTitle}
+                      onChange={(e: any) => setQTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  {!editingQuestion && questionModalTarget === "exam" && (
+                    <div>
+                      <Input
+                        label="نمره پیش‌فرض در آزمون *"
+                        type="number"
+                        step="0.25"
+                        min="0.25"
+                        value={qDefaultScore}
+                        onChange={(e: any) => setQDefaultScore(e.target.value)}
+                        required
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
+                    صورت سوال *
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="متن کامل سوال را اینجا بنویسید..."
+                    value={qContent}
+                    onChange={(e) => setQContent(e.target.value)}
+                    required
+                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                  />
+                </div>
+
+                {/* Dynamic Multiple-Choice Options */}
+                {qType === "MULTIPLE_CHOICE" ? (
+                  <div className="space-y-2.5 rounded-xl border border-gray-200 p-4 dark:border-dark-border">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                        گزینه‌های سوال (پاسخ صحیح را علامت بزنید)
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outlined"
+                        onClick={handleAddOption}
+                        className="flex items-center gap-1"
+                      >
+                        <PlusIcon className="size-3.5" />
+                        افزودن گزینه جدید
+                      </Button>
+                    </div>
+
+                    <div className="space-y-2 mt-2">
+                      {qOptions.map((opt, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="correctOption"
+                            checked={opt.isCorrect}
+                            onChange={() => handleCorrectOptionSelect(idx)}
+                            title="انتخاب به عنوان پاسخ صحیح"
+                            className="size-4 accent-emerald-600 cursor-pointer"
+                          />
+                          <input
+                            type="text"
+                            placeholder={`گزینه ${idx + 1}`}
+                            value={opt.text}
+                            onChange={(e) => handleOptionTextChange(idx, e.target.value)}
+                            className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveOption(idx)}
+                            className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                            title="حذف گزینه"
+                          >
+                            <TrashIcon className="size-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
+                      پاسخ نمونه / کلید تصحیح (اختیاری)
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="پاسخ نمونه جهت راهنمایی هنگام تصحیح..."
+                      value={qSampleAnswer}
+                      onChange={(e) => setQSampleAnswer(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                    />
+                  </div>
+                )}
+
+                {!editingQuestion && questionModalTarget === "exam" && (
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                    * این سوال پس از ثبت، به صورت خودکار به بانک سوالات این دوره نیز اضافه خواهد شد.
+                  </p>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    onClick={() => setIsQuestionModalOpen(false)}
+                    disabled={savingQuestion}
+                  >
+                    انصراف
+                  </Button>
+                  <Button type="submit" color="primary" disabled={savingQuestion}>
+                    {savingQuestion ? "در حال ذخیره..." : editingQuestion ? "بروزرسانی سوال" : "ثبت سوال"}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL: PICK QUESTION FROM COURSE BANK */}
+        {isBankPickerOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-dark-border">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                    انتخاب سوال از بانک سوالات دوره
+                  </h2>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    سوال مورد نظر را انتخاب و نمره پیش‌فرض آن را برای این آزمون مشخص کنید.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setIsBankPickerOpen(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <XMarkIcon className="size-5" />
+                </button>
+              </div>
+
+              <div className="mt-4 max-h-[60vh] overflow-y-auto space-y-3">
+                {availableBankForPicker.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-gray-500">
+                    سوال جدیدی در بانک سوالات برای افزودن به این آزمون وجود ندارد.
+                  </p>
+                ) : (
+                  availableBankForPicker.map((q) => (
+                    <div
+                      key={q.id}
+                      className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-dark-border"
+                    >
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-700 dark:bg-dark-600 dark:text-gray-300">
+                            {q.type === "MULTIPLE_CHOICE" ? "تستی" : "تشریحی"}
+                          </span>
+                          <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                            {q.title}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
+                          {q.content}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <input
+                          type="number"
+                          step="0.25"
+                          min="0.25"
+                          placeholder="نمره"
+                          value={pickerScores[q.id] ?? "1"}
+                          onChange={(e) =>
+                            setPickerScores((prev) => ({ ...prev, [q.id]: e.target.value }))
+                          }
+                          className="w-16 rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                        />
+                        <Button
+                          size="sm"
+                          color="primary"
+                          disabled={addingBankQId === q.id}
+                          onClick={() => handleAddFromBank(q.id)}
+                        >
+                          {addingBankQId === q.id ? "..." : "+ افزودن"}
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="mt-5 flex justify-end border-t border-gray-100 pt-3 dark:border-dark-border">
+                <Button variant="outlined" onClick={() => setIsBankPickerOpen(false)}>
+                  بستن
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </Page>
+  );
+}

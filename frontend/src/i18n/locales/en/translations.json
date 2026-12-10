@@ -1,0 +1,148 @@
+{
+  "nav": {
+    "dashboards": {
+      "dashboards": "Dashboards",
+      "overview": "Overview",
+      "appointments": "Appointments",
+      "orders": "Orders"
+    },
+    "patients": {
+      "patients": "Patients",
+      "my-patients-list": "My Patients List",
+      "my-online-orders": "My Online Orders",
+      "all-patients-list": "All Patients List"
+    },
+    "registrationAndManagement": {
+      "registration-and-management": "Registration and Management",
+      "register-appointment": "Register Appointment",
+      "register-patient": "Register Patient",
+      "add-user": "Add User"
+    },
+    "general-settings": {
+      "general-settings": "General Settings",
+      "managers": "Managers",
+      "manage-doctors": "Manage Doctors",
+      "manage-nurses": "Manage Nurses",
+      "manage-secretaries": "Manage Secretaries",
+      "access-levels": "Access Levels",
+      "payment-methods": "Payment Methods",
+      "medical-services": "Medical Services"
+    },
+    "financials": {
+      "financials": "Financials",
+      "invoices": "Transactions",
+      "transactions": "Invoices"
+    },
+    "apps": {
+      "apps": "Applications",
+      "chat": "Chat"
+    },
+    "tables": {
+      "tables": "Tables",
+      "orders-datatable-1": "Orders Datatable Version 1",
+      "orders-datatable-2": "Orders Datatable Version 2",
+      "courses-datatable": "Courses Datatable",
+      "users-datatable": "Users Datatable",
+      "projects-datatable": "Projects Datatable",
+      "basic-table": "Basic Table",
+      "react-table": "React Table",
+      "advanced-tables": "Advanced Tables"
+    },
+    "forms": {
+      "forms": "Forms",
+      "ekyc-form": "eKYC Form",
+      "add-product-form": "Add Product Form",
+      "new-post-form": "New Post Form",
+      "input": "Input",
+      "input-group": "Input Group",
+      "input-mask": "Input Mask",
+      "checkbox": "Checkbox",
+      "radio": "Radio",
+      "switch": "Switch",
+      "swap": "Swap",
+      "textarea": "Textarea",
+      "select": "Select",
+      "range": "Range",
+      "listbox": "Listbox",
+      "autocomplete": "Autocomplete",
+      "file-upload": "File Upload",
+      "form-validation": "Form Validation",
+      "text-editor": "Text Editor",
+      "filepond": "File Uploads",
+      "datepicker": "Date Picker"
+    },
+    "components": {
+      "components": "Components",
+      "basic-ui": {
+        "basic-ui": "Basic UI",
+        "avatar": "Avatar",
+        "button": "Button",
+        "badge": "Badge",
+        "tag": "Tag",
+        "divider": "Divider",
+        "typography": "Typography"
+      },
+      "data-display": {
+        "data-display": "Data Display",
+        "box": "Box",
+        "popover": "Popover",
+        "timeline": "Timeline",
+        "collapse": "Collapse",
+        "legend": "Legend",
+        "mask": "Mask",
+        "contextual-help": "Contextual Help"
+      },
+      "navigation": {
+        "navigation": "Navigation",
+        "accordion": "Accordion",
+        "tab": "Tab",
+        "dropdown": "Dropdown",
+        "steps": "Steps",
+        "pagination": "Pagination",
+        "menu-list": "Menu List",
+        "treeview": "Tree View"
+      },
+      "loading": {
+        "loading": "Loading",
+        "progress": "Progress",
+        "circlebar": "Circle Bar",
+        "skeleton": "Skeleton",
+        "spinner": "Spinner"
+      },
+      "feedback": {
+        "feedback": "Feedback",
+        "tooltip": "Tooltip",
+        "notification": "Notification",
+        "alert": "Alert"
+      },
+      "modal": {
+        "modal": "Modal",
+        "drawer": "Drawer"
+      },
+      "advanced": {
+        "advanced": "Advanced",
+        "scroll-shadow": "Scroll Shadow",
+        "charts": "Charts",
+        "carousel": "Carousel"
+      }
+    },
+    "docs": {
+      "docs": "Documentation",
+      "getting-started": "Getting Started",
+      "shared-components": "Shared Components",
+      "hooks": "Hooks",
+      "utils": "Utilities",
+      "attributions": "Attributions",
+      "changelogs": "Changelogs"
+    },
+    "settings": {
+      "settings": "Settings",
+      "general": "General",
+      "appearance": "Appearance",
+      "billing": "Billing",
+      "notifications": "Notifications",
+      "applications": "Applications",
+      "sessions": "Sessions & Password"
+    }
+  }
+}
