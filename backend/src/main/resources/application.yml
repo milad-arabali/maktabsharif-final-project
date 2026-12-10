@@ -1,12 +1,12 @@
 server:
-  port: 8080
+  port: 8085
 
 spring:
   application:
     name: online-exam
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/exam_portal_db
+    url: jdbc:postgresql://localhost:5439/exam_portal_db
     username: exam_user
     password: exam_password123
     driver-class-name: org.postgresql.Driver
