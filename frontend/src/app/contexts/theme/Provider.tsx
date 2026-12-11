@@ -186,7 +186,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [settings.cardSkin]);
 
   useLayoutEffect(() => {
-    if (document) document.body.dataset.layout = settings.themeLayout;
+    if (document) document.body.dataset.layout = "sideblock";
   }, [settings.themeLayout]);
 
   if (!children) {

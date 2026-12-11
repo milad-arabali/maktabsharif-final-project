@@ -4,7 +4,6 @@ import AuthGuard from "@/middleware/auth-guard.tsx";
 import RoleGuard from "@/middleware/role-guard.tsx";
 import { UserRole } from "@/enum";
 import { DynamicLayout } from "../layouts/DynamicLayout";
-import { AppLayout } from "../layouts/AppLayout";
 
 const protectedRoutes: RouteObject = {
   id: "protected",
@@ -117,17 +116,9 @@ const protectedRoutes: RouteObject = {
             },
           ],
         },
-      ],
-    },
 
-    {
-      Component: AppLayout,
-      children: [
         {
           path: "settings",
-          lazy: async () => ({
-            Component: (await import("@/app/pages/settings/Layout")).default,
-          }),
           children: [
             {
               index: true,

@@ -144,13 +144,8 @@
       "changelogs": "تغییرات نسخه"
     },
     "settings": {
-      "settings": "تنظیمات",
-      "general": "عمومی",
-      "appearance": "ظاهر",
-      "billing": "صورتحساب",
-      "notifications": "اطلاعیه‌ها",
-      "applications": "اپلیکیشن‌ها",
-      "sessions": "جلسات و رمز عبور"
+      "settings": "پروفایل",
+      "general": "پروفایل کاربری"
     }
   }
 }
