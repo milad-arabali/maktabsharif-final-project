@@ -15,7 +15,6 @@ import { persistor, store } from "@/store/store.ts";
 import { PersistGate } from "redux-persist/integration/react";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { InstallPromptModal } from "@/components/modal/install-prompt/install-prompt-modal.tsx";
 
 // ----------------------------------------------------------------------
 

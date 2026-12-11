@@ -8,6 +8,9 @@ export const REST_ENDPOINTS = {
     ME: `${API_PREFIX}/auth/me`,
     CHANGE_PASSWORD: `${API_PREFIX}/auth/change-password`,
   },
+  DASHBOARD: {
+    OVERVIEW: `${API_PREFIX}/dashboard/overview`,
+  },
   ADMIN: {
     USERS: `${API_PREFIX}/admin/users`,
     APPROVE_USER: (id: number | string) => `${API_PREFIX}/admin/users/${id}/approve`,
