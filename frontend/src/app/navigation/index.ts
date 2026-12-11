@@ -15,7 +15,6 @@ export const getNavigation = (role: UserRole | null): NavigationTree[] => {
     settings,
   ];
 
-  // If no role is determined yet (e.g. dev/initial load without backend), show all menus
   if (!role) {
     return allSegments;
   }

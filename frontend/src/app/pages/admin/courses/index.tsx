@@ -32,7 +32,6 @@ export default function AdminCoursesPage() {
   const [students, setStudents] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Modal States
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState<CoursePayload>({
@@ -44,7 +43,6 @@ export default function AdminCoursesPage() {
     teacherId: null,
   });
 
-  // Members Management Modal
   const [selectedCourseForMembers, setSelectedCourseForMembers] = useState<Course | null>(null);
   const [selectedStudentToAdd, setSelectedStudentToAdd] = useState<string>("");
 
@@ -59,7 +57,7 @@ export default function AdminCoursesPage() {
       setTeachers(usersData.filter((u) => u.role === "TEACHER" && u.status === "APPROVED"));
       setStudents(usersData.filter((u) => u.role === "STUDENT" && u.status === "APPROVED"));
     } catch {
-      // Mock Fallback
+
       setCourses([
         {
           id: 1,
@@ -189,7 +187,7 @@ export default function AdminCoursesPage() {
   return (
     <Page title="مدیریت دوره‌ها">
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
-        {/* Header */}
+
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
@@ -205,7 +203,6 @@ export default function AdminCoursesPage() {
           </Button>
         </div>
 
-        {/* Courses Grid */}
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {loading ? (
             <div className="col-span-full py-12 text-center text-xs text-gray-500">
@@ -294,7 +291,6 @@ export default function AdminCoursesPage() {
           )}
         </div>
 
-        {/* Create / Edit Course Modal */}
         {isCourseModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
             <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border">
@@ -390,7 +386,6 @@ export default function AdminCoursesPage() {
           </div>
         )}
 
-        {/* Members Management Modal (طبق PDF صفحه جداگانه/مودال اعضای دوره) */}
         {selectedCourseForMembers && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
             <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border max-h-[90vh] overflow-y-auto">
@@ -411,7 +406,6 @@ export default function AdminCoursesPage() {
                 </button>
               </div>
 
-              {/* Teacher Section */}
               <div className="mt-4 rounded-xl bg-primary-50/50 p-4 border border-primary-100 dark:border-primary-900/30 dark:bg-primary-950/20">
                 <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
                   استاد مدرس دوره:
@@ -425,7 +419,6 @@ export default function AdminCoursesPage() {
                 </p>
               </div>
 
-              {/* Add Student Form */}
               <div className="mt-5 border-t border-gray-100 pt-4 dark:border-dark-border">
                 <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
                   افزودن دانشجو به این دوره:
@@ -451,7 +444,6 @@ export default function AdminCoursesPage() {
                 </div>
               </div>
 
-              {/* Enrolled Students Table */}
               <div className="mt-5">
                 <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300">
                   لیست دانشجویان عضو دوره ({selectedCourseForMembers.students?.length || 0} نفر):

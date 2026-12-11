@@ -5,7 +5,7 @@ const API_BASE_URL = rawBaseUrl.replace(/\/api\/?$/, "");
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true, // Enables sending and receiving HttpOnly cookies (JWT)
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
@@ -33,7 +33,7 @@ apiClient.interceptors.response.use(
     if (error.response) {
       const status = error.response.status;
       if (status === 401) {
-        // Unauthorized - session expired or invalid cookie
+
         console.warn("Session expired or unauthorized request");
       }
     }

@@ -28,7 +28,6 @@ export const navigationIcons: Record<string, ElementType> = {
   "settings.applications": CubeIcon,
   "settings.sessions": TbDevices,
 
-  // Exam Portal Icons
   admin: UserGroupIcon,
   "admin.users": UserGroupIcon,
   "admin.courses": CourseIcon,

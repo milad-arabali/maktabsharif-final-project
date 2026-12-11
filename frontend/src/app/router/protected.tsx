@@ -6,14 +6,11 @@ import { UserRole } from "@/enum";
 import { DynamicLayout } from "../layouts/DynamicLayout";
 import { AppLayout } from "../layouts/AppLayout";
 
-/**
- * Protected routes configuration
- */
 const protectedRoutes: RouteObject = {
   id: "protected",
   Component: AuthGuard,
   children: [
-    // Dynamic Layout for main dashboard pages and exam flows
+
     {
       Component: DynamicLayout,
       children: [
@@ -38,7 +35,6 @@ const protectedRoutes: RouteObject = {
           ],
         },
 
-        // Admin Routes (فاز A)
         {
           path: "admin",
           element: <RoleGuard allowedRoles={[UserRole.ADMIN]} />,
@@ -62,7 +58,6 @@ const protectedRoutes: RouteObject = {
           ],
         },
 
-        // Teacher Routes (فاز B, C, E)
         {
           path: "teacher",
           element: <RoleGuard allowedRoles={[UserRole.TEACHER, UserRole.ADMIN]} />,
@@ -99,7 +94,6 @@ const protectedRoutes: RouteObject = {
           ],
         },
 
-        // Student Routes (فاز D)
         {
           path: "student",
           element: <RoleGuard allowedRoles={[UserRole.STUDENT, UserRole.ADMIN]} />,
@@ -126,7 +120,6 @@ const protectedRoutes: RouteObject = {
       ],
     },
 
-    // Settings Layout
     {
       Component: AppLayout,
       children: [

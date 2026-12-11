@@ -20,7 +20,6 @@ export default function AdminUsersPage() {
   const [roleFilter, setRoleFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
 
-  // Edit Modal State
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [editFirstName, setEditFirstName] = useState("");
   const [editLastName, setEditLastName] = useState("");
@@ -36,7 +35,7 @@ export default function AdminUsersPage() {
       });
       setUsers(data);
     } catch {
-      // Mock data fallback if backend is offline during preview
+
       setUsers([
         {
           id: 1,
@@ -143,7 +142,7 @@ export default function AdminUsersPage() {
   return (
     <Page title="مدیریت کاربران">
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
-        {/* Header */}
+
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
@@ -160,7 +159,6 @@ export default function AdminUsersPage() {
           </div>
         </div>
 
-        {/* Filter and Search Bar */}
         <Card className="mt-5 p-4 sm:p-5">
           <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="relative flex-1">
@@ -203,7 +201,6 @@ export default function AdminUsersPage() {
           </form>
         </Card>
 
-        {/* Users Table */}
         <Card className="mt-5 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-xs">
@@ -318,7 +315,6 @@ export default function AdminUsersPage() {
           </div>
         </Card>
 
-        {/* Edit User Modal */}
         {editingUser && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border">

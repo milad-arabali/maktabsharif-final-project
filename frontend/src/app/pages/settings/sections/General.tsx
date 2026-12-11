@@ -63,7 +63,6 @@ export default function General() {
       </p>
       <div className="dark:bg-dark-500 my-5 h-px bg-gray-200" />
 
-      {/* User Info (Read-only) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_.prefix]:pointer-events-none">
         <Input
           label="نام و نام خانوادگی"
@@ -104,7 +103,6 @@ export default function General() {
 
       <div className="dark:bg-dark-500 my-7 h-px bg-gray-200" />
 
-      {/* Change Password Form */}
       <form onSubmit={handlePasswordChange} className="space-y-4">
         <div>
           <p className="dark:text-dark-100 text-base font-medium text-gray-800">

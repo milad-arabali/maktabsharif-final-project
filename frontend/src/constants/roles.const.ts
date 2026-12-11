@@ -13,9 +13,9 @@ export enum UserRole {
 }
 
 export const USER_STATUS = {
-  PENDING: "PENDING",     // در انتظار تایید مدیر
-  APPROVED: "APPROVED",   // تایید شده و فعال
-  REJECTED: "REJECTED",   // رد شده
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const;
 
 export type UserStatusType = (typeof USER_STATUS)[keyof typeof USER_STATUS];

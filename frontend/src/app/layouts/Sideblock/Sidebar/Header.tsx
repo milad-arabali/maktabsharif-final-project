@@ -1,13 +1,9 @@
-// Import Dependencies
 import {Link} from "react-router";
 import {ChevronLeftIcon} from "@heroicons/react/24/outline";
 
-// Local Imports
 import {Button} from "@/components/ui";
 import {useSidebarContext} from "@/app/contexts/sidebar/context";
 import logoImage from '@/assets/logo.png'
-
-// ----------------------------------------------------------------------
 
 export function Header() {
     const {close} = useSidebarContext();

@@ -2,9 +2,6 @@ import { apiClient } from "@/utils/axios";
 import { REST_ENDPOINTS } from "@/constants/rest.const";
 import { User, LoginCredentials, RegisterPayload, AuthResponse } from "@/types/user.types";
 
-/**
- * Login user via credentials. Server sets HttpOnly JWT cookie.
- */
 export const loginUser = async (credentials: LoginCredentials): Promise<User> => {
   try {
     const response = await apiClient.post<AuthResponse>(REST_ENDPOINTS.AUTH.LOGIN, credentials);
@@ -15,9 +12,6 @@ export const loginUser = async (credentials: LoginCredentials): Promise<User> =>
   }
 };
 
-/**
- * Register a new user (Teacher or Student) in PENDING status.
- */
 export const registerUser = async (payload: RegisterPayload): Promise<AuthResponse> => {
   try {
     const response = await apiClient.post<AuthResponse>(REST_ENDPOINTS.AUTH.REGISTER, payload);
@@ -28,9 +22,6 @@ export const registerUser = async (payload: RegisterPayload): Promise<AuthRespon
   }
 };
 
-/**
- * Fetch current authenticated user profile using HttpOnly cookie session.
- */
 export const getCurrentUser = async (): Promise<User> => {
   try {
     const response = await apiClient.get<User>(REST_ENDPOINTS.AUTH.ME);
@@ -40,9 +31,6 @@ export const getCurrentUser = async (): Promise<User> => {
   }
 };
 
-/**
- * Logout user and clear HttpOnly cookie on backend.
- */
 export const logoutUser = async (): Promise<void> => {
   try {
     await apiClient.post(REST_ENDPOINTS.AUTH.LOGOUT);

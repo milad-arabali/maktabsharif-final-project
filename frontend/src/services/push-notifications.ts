@@ -108,7 +108,7 @@ export const unregisterPushSubscription = async (): Promise<void> => {
     try {
         await deletePushSubscription(endpoint);
     } catch {
-        // logout should continue when the subscription is already gone
+
     } finally {
         window.localStorage.removeItem(SUBSCRIPTION_ENDPOINT_KEY);
         window.localStorage.removeItem(LAST_SYNC_KEY);

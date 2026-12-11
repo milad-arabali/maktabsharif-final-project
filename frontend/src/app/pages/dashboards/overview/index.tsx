@@ -1,4 +1,3 @@
-// Import Dependencies
 import { useState } from "react";
 import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
@@ -11,11 +10,8 @@ import {
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
 
-// Local Imports
 import { Page } from "@/components/shared/Page";
 import { Card, Avatar, Button } from "@/components/ui";
-
-// ----------------------------------------------------------------------
 
 const chartData = {
   series: [
@@ -84,7 +80,7 @@ export default function Overview() {
   return (
     <Page title="داشبورد مدیریت آزمون">
       <div className="transition-content overflow-hidden px-(--margin-x) pb-8 pt-5">
-        {/* Top welcome card */}
+
         <div className="rounded-2xl bg-gradient-to-l from-primary-600 to-indigo-700 p-6 text-white shadow-lg sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -112,7 +108,6 @@ export default function Overview() {
           </div>
         </div>
 
-        {/* 4 Stats Cards */}
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           <Card className="flex items-center justify-between p-5">
             <div>
@@ -198,9 +193,8 @@ export default function Overview() {
           </Card>
         </div>
 
-        {/* Charts & Active Exams Section */}
         <div className="mt-6 grid grid-cols-12 gap-4 lg:gap-6">
-          {/* Main Chart */}
+
           <Card className="col-span-12 p-5 lg:col-span-8">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-gray-100 pb-4 dark:border-dark-border">
               <div>
@@ -222,7 +216,6 @@ export default function Overview() {
             </div>
           </Card>
 
-          {/* Quick List Card */}
           <Card className="col-span-12 p-5 lg:col-span-4 flex flex-col justify-between">
             <div>
               <h3 className="text-base font-bold text-gray-800 dark:text-dark-50">

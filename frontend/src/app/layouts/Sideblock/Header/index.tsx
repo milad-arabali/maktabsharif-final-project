@@ -1,8 +1,6 @@
-// Import Dependencies
 import {MagnifyingGlassIcon} from "@heroicons/react/24/outline";
 import clsx from "clsx";
 
-// Local Imports
 import SearchIcon from "@/assets/dualicons/search.svg?react";
 import {LanguageSelector} from "@/components/template/LanguageSelector";
 import {Button} from "@/components/ui";
@@ -12,8 +10,6 @@ import {Profile} from "../Profile";
 import {Search} from "@/components/template/Search";
 import {useThemeContext} from "@/app/contexts/theme/context";
 import {useAuthContext} from "@/app/contexts/auth/context.ts";
-
-// ----------------------------------------------------------------------
 
 export function Header() {
     const {smAndUp} = useBreakpointsContext();
@@ -92,4 +88,4 @@ export function Header() {
             </div>
         </header>
     );
-} 
+}

@@ -2,7 +2,6 @@ import {baseNavigationObj} from "../baseNavigation";
 import {NavigationTree} from "@/types/navigation.ts";
 import {UserRole} from "@/enum";
 
-
 const ROOT_DASHBOARDS = "/dashboards";
 
 const path = (root: string, item: string) => `${root}${item}`;

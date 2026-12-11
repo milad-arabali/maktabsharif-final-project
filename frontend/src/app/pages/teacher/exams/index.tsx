@@ -28,7 +28,6 @@ export default function TeacherExamsPage() {
   const [loadingExams, setLoadingExams] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Modal State for Add / Edit
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
   const [modalTitle, setModalTitle] = useState("");
@@ -37,7 +36,6 @@ export default function TeacherExamsPage() {
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  // Load teacher courses
   const fetchTeacherCourses = async () => {
     setLoadingCourses(true);
     try {
@@ -55,7 +53,6 @@ export default function TeacherExamsPage() {
     }
   };
 
-  // Load exams for selected course
   const fetchExams = async (courseId: string) => {
     if (!courseId) return;
     setLoadingExams(true);
@@ -155,7 +152,7 @@ export default function TeacherExamsPage() {
   return (
     <Page title="مدیریت آزمون‌های دوره">
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
-        {/* Header */}
+
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
@@ -185,7 +182,6 @@ export default function TeacherExamsPage() {
           </div>
         </div>
 
-        {/* Course Selector Dropdown */}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
             انتخاب دوره:
@@ -211,7 +207,6 @@ export default function TeacherExamsPage() {
           </div>
         )}
 
-        {/* Exams List */}
         {loadingExams ? (
           <div className="mt-12 flex justify-center">
             <Spinner className="size-8 text-primary-600" />
@@ -300,7 +295,6 @@ export default function TeacherExamsPage() {
           </div>
         )}
 
-        {/* Modal: Create or Edit Exam */}
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border">

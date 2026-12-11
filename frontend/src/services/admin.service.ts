@@ -9,9 +9,6 @@ export interface UserFilterParams {
   search?: string;
 }
 
-/**
- * ۱. مدیریت کاربران (اساتید و دانشجویان)
- */
 export const getAdminUsers = async (params?: UserFilterParams): Promise<User[]> => {
   const response = await apiClient.get<User[]>(REST_ENDPOINTS.ADMIN.USERS, { params });
   return response.data;
@@ -36,9 +33,6 @@ export const deleteUser = async (id: number | string): Promise<void> => {
   await apiClient.delete(`${REST_ENDPOINTS.ADMIN.USERS}/${id}`);
 };
 
-/**
- * ۲. مدیریت دوره‌ها (Courses)
- */
 export const getAdminCourses = async (): Promise<Course[]> => {
   const response = await apiClient.get<Course[]>(REST_ENDPOINTS.ADMIN.COURSES);
   return response.data;

@@ -110,7 +110,7 @@ export default function Register() {
                             </div>
                         ) : (
                             <form onSubmit={handleSubmit(onSubmit)} autoComplete="off" className="space-y-4">
-                                {/* Role Selector */}
+
                                 <div>
                                     <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
                                         نقش کاربری

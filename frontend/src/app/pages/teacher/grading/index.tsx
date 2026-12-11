@@ -37,14 +37,12 @@ export default function TeacherGradingPage() {
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Grading Modal State
   const [selectedDetail, setSelectedDetail] = useState<SubmissionDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [scoreInputs, setScoreInputs] = useState<Record<number, string>>({});
   const [savingGrades, setSavingGrades] = useState(false);
   const [gradeError, setGradeError] = useState<string | null>(null);
 
-  // Load teacher courses
   useEffect(() => {
     const loadCourses = async () => {
       try {
@@ -65,7 +63,6 @@ export default function TeacherGradingPage() {
     loadCourses();
   }, []);
 
-  // Load exams for selected course
   useEffect(() => {
     if (!selectedCourseId) return;
     const loadExams = async () => {
@@ -90,7 +87,6 @@ export default function TeacherGradingPage() {
     loadExams();
   }, [selectedCourseId]);
 
-  // Load submissions when exam changes
   useEffect(() => {
     if (selectedExamId) {
       fetchSubmissions(selectedExamId);
@@ -143,7 +139,7 @@ export default function TeacherGradingPage() {
       if (ans.questionType === "DESCRIPTIVE") {
         const raw = scoreInputs[ans.examQuestionId];
         if (raw === "" || raw === undefined) {
-          // اگر دانشجو پاسخی ننوشته باشد و استاد خالی بگذارد، نمره 0 در نظر گرفته می‌شود
+
           if (!ans.descriptiveAnswer || !ans.descriptiveAnswer.trim()) {
             items.push({ examQuestionId: ans.examQuestionId, score: 0 });
             continue;
@@ -191,7 +187,7 @@ export default function TeacherGradingPage() {
   return (
     <Page title="نمره‌دهی و نتایج آزمون">
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
-        {/* Header */}
+
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
@@ -231,7 +227,6 @@ export default function TeacherGradingPage() {
           )}
         </div>
 
-        {/* Selectors */}
         <Card className="mt-5 p-4 rounded-xl border border-gray-200 dark:border-dark-border dark:bg-dark-card">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
@@ -286,7 +281,6 @@ export default function TeacherGradingPage() {
           </div>
         )}
 
-        {/* Stats Summary */}
         {selectedExamId && !loadingSubmissions && (
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-4">
             <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-border">
@@ -308,7 +302,6 @@ export default function TeacherGradingPage() {
           </div>
         )}
 
-        {/* Submissions Table */}
         {loadingSubmissions ? (
           <div className="mt-12 flex justify-center">
             <Spinner className="size-8 text-primary-600" />
@@ -408,7 +401,6 @@ export default function TeacherGradingPage() {
           </Card>
         )}
 
-        {/* MODAL: GRADING SUBMISSION DETAIL */}
         {selectedDetail && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
             <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">

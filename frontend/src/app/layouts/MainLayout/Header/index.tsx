@@ -1,9 +1,7 @@
-// Import Dependencies
 import clsx from "clsx";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import SearchIcon from "@/assets/dualicons/search.svg?react";
 
-// Local Imports
 import { useThemeContext } from "@/app/contexts/theme/context";
 import { Search } from "@/components/template/Search";
 import { Button } from "@/components/ui";
@@ -12,8 +10,6 @@ import { SidebarToggleBtn } from "@/components/shared/SidebarToggleBtn";
 import { useAuthContext } from "@/app/contexts/auth/context.ts";
 import { InstallPromptModal } from "@/components/modal/install-prompt/install-prompt-modal.tsx";
 import { DevicePhoneMobileIcon } from "@heroicons/react/16/solid";
-
-// ----------------------------------------------------------------------
 
 function SlashIcon(props: React.SVGProps<SVGSVGElement>) {
   return (

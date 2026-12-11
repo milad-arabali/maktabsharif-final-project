@@ -12,7 +12,6 @@ export interface ApiResponse<T> {
     message?: string;
 }
 
-
 export interface ApiError {
     statusCode: number;
     message: string;

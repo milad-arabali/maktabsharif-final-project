@@ -1,9 +1,7 @@
-// Import Dependencies
 import {Link} from "react-router";
 import clsx from "clsx";
 import {Dispatch, SetStateAction} from "react";
 
-// Local Imports
 import logoImage from '@/assets/logo.png'
 import {Menu} from "./Menu";
 import {Item} from "./Menu/item";
@@ -13,9 +11,6 @@ import {settings} from "@/app/navigation/segments/settings";
 import {NavigationTree} from "@/types/navigation.ts";
 import {SegmentPath} from "..";
 
-// ----------------------------------------------------------------------
-
-// Define Prop Types
 interface MainPanelProps {
     nav: NavigationTree[];
     setActiveSegmentPath?: Dispatch<SetStateAction<SegmentPath>>;
@@ -38,7 +33,7 @@ export function MainPanel({
                     cardSkin === "shadow" ? "dark:bg-dark-750" : "dark:bg-dark-900",
                 )}
             >
-                {/* Application Logo */}
+
                 <div className="flex pt-3.5">
                     <Link to="/">
                         <img src={logoImage} alt="سامانه آزمون آنلاین" className="size-10 object-contain"/>
@@ -51,7 +46,6 @@ export function MainPanel({
                     setActiveSegmentPath={setActiveSegmentPath}
                 />
 
-                {/* Bottom Links */}
                 <div className="flex flex-col items-center space-y-3 py-2.5">
                     <Item
                         id={settings.id}

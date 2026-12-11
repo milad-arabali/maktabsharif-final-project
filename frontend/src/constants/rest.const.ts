@@ -35,7 +35,6 @@ export const REST_ENDPOINTS = {
   },
 } as const;
 
-// Legacy export compatibility
 export const NOTIFICATIONS = {
   LIST: `${API_PREFIX}/notifications`,
   DELETE: (id: string) => `${API_PREFIX}/notifications/${id}`,

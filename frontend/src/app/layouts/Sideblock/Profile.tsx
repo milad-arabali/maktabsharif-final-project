@@ -1,11 +1,9 @@
-// Import Dependencies
 import React from "react";
 import {Popover, PopoverButton, PopoverPanel, Transition,} from "@headlessui/react";
 import {ArrowLeftStartOnRectangleIcon} from "@heroicons/react/24/outline";
 import {TbUser} from "react-icons/tb";
 import {Link} from "react-router";
 
-// Local Imports
 import {Avatar, AvatarDot, type AvatarProps, Button} from "@/components/ui";
 import {useAuthContext} from "@/app/contexts/auth/context.ts";
 import {getRoleLabel} from "@/utils/role-translator";

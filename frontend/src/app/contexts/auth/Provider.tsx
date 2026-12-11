@@ -63,7 +63,6 @@ function authReducer(state: AuthContextType, action: AuthAction): AuthContextTyp
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
-  // Initialize auth state by checking /me endpoint via HttpOnly cookie
   useEffect(() => {
     let isMounted = true;
 
@@ -103,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "LOGIN_REQUEST" });
     try {
       const user = await loginUser(credentials);
-      // If user is returned directly or fetch via /me
+
       const currentUser = user || (await getCurrentUser());
       dispatch({
         type: "LOGIN_SUCCESS",

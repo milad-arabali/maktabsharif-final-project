@@ -1,10 +1,8 @@
-// Import Dependencies
 import {Popover, PopoverButton, PopoverPanel, Transition,} from "@headlessui/react";
 import {ArrowLeftStartOnRectangleIcon} from "@heroicons/react/24/outline";
 import {TbUser} from "react-icons/tb";
 import {Link} from "react-router";
 
-// Local Imports
 import {Avatar, AvatarDot, Button} from "@/components/ui";
 import {ColorType} from "@/constants/app";
 import {useAuthContext} from "@/app/contexts/auth/context.ts";
@@ -62,7 +60,7 @@ export function Profile() {
                 >
                     {({close}) => (
                         <>
-                            {/* User Info */}
+
                             <div
                                 className="flex items-center gap-4 rounded-t-lg bg-gray-100 px-4 py-5 dark:bg-dark-800">
                                 <Avatar
@@ -84,7 +82,6 @@ export function Profile() {
                                 </div>
                             </div>
 
-                            {/* Navigation Links */}
                             <div className="flex flex-col pb-5 pt-2">
                                 {links.map((link) => (
                                     <Link
@@ -111,7 +108,6 @@ export function Profile() {
                                     </Link>
                                 ))}
 
-                                {/* Logout Button */}
                                 <div className="px-4 pt-4">
                                     <Button onClick={() => logout()} className="w-full gap-2">
                                         <ArrowLeftStartOnRectangleIcon className="size-4.5"/>

@@ -37,13 +37,11 @@ export default function TeacherQuestionBankPage() {
   const [selectedExamId, setSelectedExamId] = useState<string>(paramExamId);
   const [activeTab, setActiveTab] = useState<"exam" | "bank">(paramExamId ? "exam" : "bank");
 
-  // Exam Questions State
   const [examSummary, setExamSummary] = useState<ExamQuestionsSummary | null>(null);
   const [loadingExamQuestions, setLoadingExamQuestions] = useState(false);
   const [scoreEdits, setScoreEdits] = useState<Record<number, string>>({});
   const [savingScoreId, setSavingScoreId] = useState<number | null>(null);
 
-  // Question Bank State
   const [bankQuestions, setBankQuestions] = useState<Question[]>([]);
   const [loadingBank, setLoadingBank] = useState(false);
   const [bankSearch, setBankSearch] = useState("");
@@ -51,7 +49,6 @@ export default function TeacherQuestionBankPage() {
 
   const [error, setError] = useState<string | null>(null);
 
-  // Question Builder Modal (Create / Edit)
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [questionModalTarget, setQuestionModalTarget] = useState<"exam" | "bank">("exam");
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
@@ -67,12 +64,10 @@ export default function TeacherQuestionBankPage() {
   const [savingQuestion, setSavingQuestion] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  // Bank Picker Modal (Add from Bank to Exam)
   const [isBankPickerOpen, setIsBankPickerOpen] = useState(false);
   const [pickerScores, setPickerScores] = useState<Record<number, string>>({});
   const [addingBankQId, setAddingBankQId] = useState<number | null>(null);
 
-  // Load courses initially
   useEffect(() => {
     const loadCourses = async () => {
       try {
@@ -93,7 +88,6 @@ export default function TeacherQuestionBankPage() {
     loadCourses();
   }, []);
 
-  // Load exams & bank when course changes
   useEffect(() => {
     if (!selectedCourseId) return;
 
@@ -114,7 +108,6 @@ export default function TeacherQuestionBankPage() {
     fetchBankQuestions(selectedCourseId);
   }, [selectedCourseId]);
 
-  // Load exam questions when selectedExamId changes
   useEffect(() => {
     if (selectedExamId) {
       fetchExamQuestions(selectedExamId);
@@ -176,7 +169,6 @@ export default function TeacherQuestionBankPage() {
     }
   };
 
-  // --- Question Builder Modal Handlers ---
   const openCreateQuestionModal = (target: "exam" | "bank") => {
     setQuestionModalTarget(target);
     setEditingQuestion(null);
@@ -304,7 +296,6 @@ export default function TeacherQuestionBankPage() {
     }
   };
 
-  // --- Exam Score & Removal ---
   const handleUpdateScore = async (eq: ExamQuestionItem) => {
     const val = Number(scoreEdits[eq.examQuestionId]);
     if (!val || val <= 0) {
@@ -334,7 +325,6 @@ export default function TeacherQuestionBankPage() {
     }
   };
 
-  // --- Bank Picker & Delete ---
   const handleAddFromBank = async (questionId: number) => {
     const score = Number(pickerScores[questionId] || "1");
     if (!score || score <= 0) {
@@ -375,7 +365,7 @@ export default function TeacherQuestionBankPage() {
   return (
     <Page title="مدیریت سوالات و بانک سوالات">
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
-        {/* Breadcrumb & Header */}
+
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
@@ -409,7 +399,6 @@ export default function TeacherQuestionBankPage() {
           </div>
         </div>
 
-        {/* Course & Exam Selectors */}
         <Card className="mt-5 p-4 rounded-xl border border-gray-200 dark:border-dark-border dark:bg-dark-card">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
@@ -456,7 +445,6 @@ export default function TeacherQuestionBankPage() {
           </div>
         )}
 
-        {/* Mode Tabs */}
         <div className="mt-6 flex border-b border-gray-200 dark:border-dark-border gap-4">
           {selectedExamId && (
             <button
@@ -492,10 +480,9 @@ export default function TeacherQuestionBankPage() {
           </button>
         </div>
 
-        {/* TAB 1: EXAM QUESTIONS */}
         {activeTab === "exam" && selectedExamId && (
           <div className="mt-6">
-            {/* Summary Bar + Action Buttons */}
+
             <div className="flex flex-col gap-4 rounded-xl bg-primary-50/70 p-4 border border-primary-100 sm:flex-row sm:items-center sm:justify-between dark:bg-primary-950/20 dark:border-primary-900/40">
               <div className="flex flex-wrap items-center gap-6">
                 <div>
@@ -613,7 +600,6 @@ export default function TeacherQuestionBankPage() {
                         )}
                       </div>
 
-                      {/* Score Control & Actions */}
                       <div className="flex flex-col items-end gap-3 border-t border-gray-100 pt-3 md:border-t-0 md:border-r md:pr-4 md:pt-0 dark:border-dark-border min-w-[210px]">
                         <div className="w-full">
                           <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
@@ -673,7 +659,6 @@ export default function TeacherQuestionBankPage() {
           </div>
         )}
 
-        {/* TAB 2: COURSE QUESTION BANK */}
         {activeTab === "bank" && (
           <div className="mt-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -808,7 +793,6 @@ export default function TeacherQuestionBankPage() {
           </div>
         )}
 
-        {/* MODAL: CREATE / EDIT QUESTION */}
         {isQuestionModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
             <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">
@@ -835,7 +819,7 @@ export default function TeacherQuestionBankPage() {
               )}
 
               <form onSubmit={handleSaveQuestion} className="mt-4 space-y-4">
-                {/* Question Type Selector (only on create) */}
+
                 {!editingQuestion && (
                   <div>
                     <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
@@ -907,7 +891,6 @@ export default function TeacherQuestionBankPage() {
                   />
                 </div>
 
-                {/* Dynamic Multiple-Choice Options */}
                 {qType === "MULTIPLE_CHOICE" ? (
                   <div className="space-y-2.5 rounded-xl border border-gray-200 p-4 dark:border-dark-border">
                     <div className="flex items-center justify-between">
@@ -995,7 +978,6 @@ export default function TeacherQuestionBankPage() {
           </div>
         )}
 
-        {/* MODAL: PICK QUESTION FROM COURSE BANK */}
         {isBankPickerOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
             <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">

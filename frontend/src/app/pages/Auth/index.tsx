@@ -1,17 +1,13 @@
-// Import Dependencies
 import {Link} from "react-router";
 import {EnvelopeIcon, LockClosedIcon} from "@heroicons/react/24/outline";
 import {yupResolver} from "@hookform/resolvers/yup";
 import {useForm} from "react-hook-form";
 
-// Local Imports
 import {Button, Card, Checkbox, Input, InputErrorMsg} from "@/components/ui";
 import {useAuthContext} from "@/app/contexts/auth/context";
 import {AuthFormValues, schema} from "./schema";
 import {Page} from "@/components/shared/Page";
 import logoImage from "@/assets/logo.png";
-
-// ----------------------------------------------------------------------
 
 export default function SignIn() {
     const {login, errorMessage} = useAuthContext();

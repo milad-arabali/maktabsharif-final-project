@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { 
-  AcademicCapIcon, 
-  BookOpenIcon, 
-  CalendarIcon, 
-  UserGroupIcon, 
+import {
+  AcademicCapIcon,
+  BookOpenIcon,
+  CalendarIcon,
+  UserGroupIcon,
   ClipboardDocumentListIcon,
-  ArrowRightIcon 
+  ArrowRightIcon
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";

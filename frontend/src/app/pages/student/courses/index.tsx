@@ -106,7 +106,7 @@ export default function StudentCoursesPage() {
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Enrolled Courses List */}
+
             <div className="lg:col-span-4 space-y-3">
               <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300">
                 دوره‌های ثبت‌نام‌شده ({courses.length})
@@ -147,7 +147,6 @@ export default function StudentCoursesPage() {
               })}
             </div>
 
-            {/* Exams of Selected Course */}
             <div className="lg:col-span-8">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300">

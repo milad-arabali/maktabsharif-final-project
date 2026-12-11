@@ -16,7 +16,7 @@ import {
 } from "@/types/grading.types";
 
 export const teacherService = {
-  // دوره‌های استاد
+
   getMyCourses: async (): Promise<Course[]> => {
     const res = await apiClient.get<Course[]>(REST_ENDPOINTS.TEACHER.COURSES);
     return res.data;
@@ -27,38 +27,30 @@ export const teacherService = {
     return res.data;
   },
 
-  // آزمون‌های یک دوره
   getCourseExams: async (courseId: number | string): Promise<Exam[]> => {
     const res = await apiClient.get<Exam[]>(REST_ENDPOINTS.TEACHER.COURSE_EXAMS(courseId));
     return res.data;
   },
 
-  // مشاهده جزئیات یک آزمون
   getExamDetail: async (examId: number | string): Promise<Exam> => {
     const res = await apiClient.get<Exam>(`${REST_ENDPOINTS.TEACHER.EXAMS}/${examId}`);
     return res.data;
   },
 
-  // تعریف آزمون جدید برای یک دوره
   createExam: async (courseId: number | string, payload: ExamPayload): Promise<Exam> => {
     const res = await apiClient.post<Exam>(REST_ENDPOINTS.TEACHER.COURSE_EXAMS(courseId), payload);
     return res.data;
   },
 
-  // ویرایش آزمون
   updateExam: async (examId: number | string, payload: ExamPayload): Promise<Exam> => {
     const res = await apiClient.put<Exam>(`${REST_ENDPOINTS.TEACHER.EXAMS}/${examId}`, payload);
     return res.data;
   },
 
-  // حذف آزمون
   deleteExam: async (examId: number | string): Promise<void> => {
     await apiClient.delete(`${REST_ENDPOINTS.TEACHER.EXAMS}/${examId}`);
   },
 
-  // --- فاز C: بانک سوالات و سوالات آزمون ---
-
-  // مشاهده بانک سوالات یک دوره
   getCourseQuestionBank: async (
     courseId: number | string,
     params?: { type?: QuestionType; search?: string }
@@ -70,7 +62,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // ایجاد سوال جدید مستقیماً در بانک سوالات دوره
   createQuestionInBank: async (
     courseId: number | string,
     payload: QuestionPayload
@@ -82,7 +73,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // ویرایش سوال
   updateQuestion: async (
     questionId: number | string,
     payload: QuestionPayload
@@ -94,12 +84,10 @@ export const teacherService = {
     return res.data;
   },
 
-  // حذف سوال از بانک سوالات
   deleteQuestionFromBank: async (questionId: number | string): Promise<void> => {
     await apiClient.delete(`${REST_ENDPOINTS.TEACHER.QUESTIONS}/${questionId}`);
   },
 
-  // مشاهده سوالات یک آزمون و مجموع نمرات
   getExamQuestions: async (examId: number | string): Promise<ExamQuestionsSummary> => {
     const res = await apiClient.get<ExamQuestionsSummary>(
       REST_ENDPOINTS.TEACHER.EXAM_QUESTIONS(examId)
@@ -107,7 +95,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // ایجاد سوال جدید در آزمون (به صورت خودکار به بانک سوالات دوره هم اضافه می‌شود)
   createAndAddQuestionToExam: async (
     examId: number | string,
     payload: QuestionPayload
@@ -119,7 +106,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // افزودن سوال از بانک سوالات به آزمون
   addQuestionFromBankToExam: async (
     examId: number | string,
     questionId: number,
@@ -132,7 +118,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // ویرایش نمره پیش‌فرض یک سوال در آزمون
   updateExamQuestionScore: async (
     examId: number | string,
     examQuestionId: number | string,
@@ -145,7 +130,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // حذف سوال از آزمون (در بانک باقی می‌ماند)
   removeQuestionFromExam: async (
     examId: number | string,
     examQuestionId: number | string
@@ -155,9 +139,6 @@ export const teacherService = {
     );
   },
 
-  // --- فاز E: نمره‌دهی و مشاهده نتایج ---
-
-  // لیست شرکت‌کنندگان و وضعیت آزمون هر دانشجو
   getExamSubmissions: async (examId: number | string): Promise<ExamSubmissionSummary[]> => {
     const res = await apiClient.get<ExamSubmissionSummary[]>(
       REST_ENDPOINTS.TEACHER.GRADING(examId)
@@ -165,7 +146,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // جزئیات پاسخ‌های یک دانشجو
   getSubmissionDetail: async (submissionId: number | string): Promise<SubmissionDetail> => {
     const res = await apiClient.get<SubmissionDetail>(
       `/api/v1/teacher/submissions/${submissionId}`
@@ -173,7 +153,6 @@ export const teacherService = {
     return res.data;
   },
 
-  // ثبت نمرات تشریحی (یا اصلاح نمره)
   gradeSubmission: async (
     submissionId: number | string,
     scores: GradeScoreItem[]

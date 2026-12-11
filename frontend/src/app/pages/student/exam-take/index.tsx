@@ -35,7 +35,6 @@ export default function StudentExamTakePage() {
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoSubmittedRef = useRef(false);
 
-  // Start or Resume exam session on mount
   useEffect(() => {
     if (!id) return;
     const initExam = async () => {
@@ -64,7 +63,6 @@ export default function StudentExamTakePage() {
     };
   }, [id]);
 
-  // Countdown timer
   useEffect(() => {
     if (!session || submittedResult || loading) return;
 
@@ -173,7 +171,7 @@ export default function StudentExamTakePage() {
 
     setSubmitting(true);
     try {
-      // Ensure current descriptive answer is saved before submit
+
       const currentQ = questions[currentIndex];
       if (currentQ && currentQ.type === "DESCRIPTIVE") {
         await persistAnswer(currentQ);
@@ -280,7 +278,7 @@ export default function StudentExamTakePage() {
   return (
     <Page title={session?.examTitle || "برگزاری آزمون"}>
       <div className="transition-content px-(--margin-x) pb-10 pt-5">
-        {/* Top Exam Header & Countdown */}
+
         <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-dark-border dark:bg-dark-card">
           <div>
             <span className="text-xs text-primary-600 font-semibold dark:text-primary-400">
@@ -316,7 +314,6 @@ export default function StudentExamTakePage() {
           </div>
         </div>
 
-        {/* Question Pills Navigator */}
         <div className="mt-4 flex flex-wrap gap-2">
           {questions.map((q, idx) => {
             const answered =
@@ -344,7 +341,6 @@ export default function StudentExamTakePage() {
           })}
         </div>
 
-        {/* Active Question Card */}
         {currentQuestion && (
           <Card className="mt-5 rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-border dark:bg-dark-card">
             <div className="text-base font-semibold leading-relaxed text-gray-900 dark:text-gray-100 whitespace-pre-line">
@@ -392,7 +388,6 @@ export default function StudentExamTakePage() {
               </div>
             )}
 
-            {/* Navigation & Submit Controls */}
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5 dark:border-dark-border">
               <Button
                 variant="outlined"
