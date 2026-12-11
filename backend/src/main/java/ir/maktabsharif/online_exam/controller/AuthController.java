@@ -1,6 +1,7 @@
 package ir.maktabsharif.online_exam.controller;
 
 import ir.maktabsharif.online_exam.dto.AuthResponse;
+import ir.maktabsharif.online_exam.dto.ChangePasswordRequest;
 import ir.maktabsharif.online_exam.dto.LoginRequest;
 import ir.maktabsharif.online_exam.dto.RegisterRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
@@ -53,6 +54,18 @@ public class AuthController {
         authService.logout(response);
         return ResponseEntity.ok(
                 new AuthResponse("با موفقیت خارج شدید", null)
+        );
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<AuthResponse> changePassword(@AuthenticationPrincipal User user,
+                                                       @Valid @RequestBody ChangePasswordRequest request) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        authService.changePassword(user, request);
+        return ResponseEntity.ok(
+                new AuthResponse("رمز عبور با موفقیت تغییر یافت", null)
         );
     }
 }

@@ -1,5 +1,6 @@
 package ir.maktabsharif.online_exam.service;
 
+import ir.maktabsharif.online_exam.dto.ChangePasswordRequest;
 import ir.maktabsharif.online_exam.dto.LoginRequest;
 import ir.maktabsharif.online_exam.dto.RegisterRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
@@ -102,5 +103,16 @@ public class AuthService {
             throw new IllegalArgumentException("کاربر وارد نشده است");
         }
         return UserDto.fromEntity(user);
+    }
+
+    public void changePassword(User user, ChangePasswordRequest request) {
+        if (user == null) {
+            throw new IllegalArgumentException("کاربر وارد نشده است");
+        }
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("رمز عبور فعلی اشتباه است");
+        }
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
     }
 }
