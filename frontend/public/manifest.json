@@ -1,11 +1,11 @@
 {
-  "name": "آنادرمان",
-  "short_name": "آنادرمان",
-  "description": "سامانه مدیریت و خدمات آنادرمان",
+  "name": "سامانه مدیریت آزمون آنلاین",
+  "short_name": "سامانه آزمون",
+  "description": "سامانه برگزاری و مدیریت آنلاین آزمون",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0d9488",
+  "theme_color": "#2563eb",
   "orientation": "portrait",
   "icons": [
     {
