@@ -191,7 +191,7 @@ export default function AdminCoursesPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-              مدیریت دوره‌های آموزشی (Course - فاز A)
+              مدیریت دوره‌های آموزشی
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               تعریف دوره جدید، تخصیص استاد، مدیریت لیست دانشجویان عضو هر دوره
@@ -369,7 +369,7 @@ export default function AdminCoursesPage() {
                     rows={2}
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    className="mt-1 w-full resize-none rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                   />
                 </div>
 

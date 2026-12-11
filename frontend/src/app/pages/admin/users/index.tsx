@@ -146,7 +146,7 @@ export default function AdminUsersPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-              مدیریت و تایید کاربران (فاز A)
+              مدیریت و تایید کاربران
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               مشاهده لیست اساتید و دانشجویان، تایید ثبت‌نام، فیلتر و ویرایش نقش‌ها
