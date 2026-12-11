@@ -53,3 +53,16 @@ export const changePassword = async (
     throw new Error(error.response?.data?.message || "خطا در تغییر رمز عبور");
   }
 };
+
+export const updateProfile = async (payload: {
+  firstName: string;
+  lastName: string;
+  email?: string;
+}): Promise<User> => {
+  try {
+    const response = await apiClient.put<User>(REST_ENDPOINTS.AUTH.ME, payload);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "خطا در بروزرسانی اطلاعات پروفایل");
+  }
+};

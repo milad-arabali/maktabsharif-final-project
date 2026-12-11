@@ -11,6 +11,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { toJalaliDisplay } from "@/utils/jalali";
 import { Button, Card, Spinner } from "@/components/ui";
 import { Course } from "@/types/course.types";
 import { StudentExamSummary } from "@/types/student-exam.types";
@@ -130,7 +131,7 @@ export default function StudentCoursesPage() {
                       </span>
                       <span className="flex items-center gap-1 text-[11px] text-gray-400">
                         <CalendarIcon className="size-3.5" />
-                        {course.startDate}
+                        {toJalaliDisplay(course.startDate)}
                       </span>
                     </div>
                     <h3 className="mt-2 text-sm font-bold text-gray-900 dark:text-gray-100">

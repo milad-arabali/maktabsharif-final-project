@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { toJalaliDisplay } from "@/utils/jalali";
 import { Button, Card, Spinner } from "@/components/ui";
 import { Course } from "@/types/course.types";
 import { teacherService } from "@/services/teacher.service";
@@ -104,7 +105,7 @@ export default function TeacherCoursesPage() {
 
                   <div className="mt-4 flex items-center gap-2 text-xs text-gray-400">
                     <CalendarIcon className="size-4" />
-                    <span>از {course.startDate} تا {course.endDate}</span>
+                    <span>از {toJalaliDisplay(course.startDate)} تا {toJalaliDisplay(course.endDate)}</span>
                   </div>
                 </div>
 

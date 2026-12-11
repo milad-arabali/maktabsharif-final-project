@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Page } from "@/components/shared/Page";
+import { JalaliDatePicker } from "@/components/shared/JalaliDatePicker";
+import { toJalaliDisplay } from "@/utils/jalali";
 import { Card, Button } from "@/components/ui";
 import {
   PlusIcon,
@@ -255,7 +257,7 @@ export default function AdminCoursesPage() {
                       <CalendarDaysIcon className="size-4 text-purple-500" />
                       <span>
                         <strong>بازه: </strong>
-                        {course.startDate} تا {course.endDate}
+                        {toJalaliDisplay(course.startDate)} تا {toJalaliDisplay(course.endDate)}
                       </span>
                     </div>
                   </div>
@@ -325,26 +327,18 @@ export default function AdminCoursesPage() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">تاریخ شروع *</label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.startDate}
-                      onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">تاریخ پایان *</label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.endDate}
-                      onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
-                    />
-                  </div>
+                  <JalaliDatePicker
+                    label="تاریخ شروع *"
+                    required
+                    value={formData.startDate}
+                    onChange={(iso) => setFormData({ ...formData, startDate: iso })}
+                  />
+                  <JalaliDatePicker
+                    label="تاریخ پایان *"
+                    required
+                    value={formData.endDate}
+                    onChange={(iso) => setFormData({ ...formData, endDate: iso })}
+                  />
                 </div>
 
                 <div>
