@@ -41,7 +41,7 @@ export function MainPanel({
                 {/* Application Logo */}
                 <div className="flex pt-3.5">
                     <Link to="/">
-                        <img src={logoImage} alt="logo" className="size-12"/>
+                        <img src={logoImage} alt="سامانه آزمون آنلاین" className="size-10 object-contain"/>
                     </Link>
                 </div>
 

@@ -7,7 +7,6 @@ import SearchIcon from "@/assets/dualicons/search.svg?react";
 import { useThemeContext } from "@/app/contexts/theme/context";
 import { Search } from "@/components/template/Search";
 import { Button } from "@/components/ui";
-import { Notifications } from "@/components/template/Notifications";
 import { LanguageSelector } from "@/components/template/LanguageSelector";
 import { SidebarToggleBtn } from "@/components/shared/SidebarToggleBtn";
 import { useAuthContext } from "@/app/contexts/auth/context.ts";
@@ -102,7 +101,6 @@ export function Header() {
               </>
             )}
           />
-          <Notifications />
           <LanguageSelector />
         </div>
       </header>

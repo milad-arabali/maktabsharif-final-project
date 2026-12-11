@@ -5,7 +5,6 @@ import clsx from "clsx";
 // Local Imports
 import SearchIcon from "@/assets/dualicons/search.svg?react";
 import {LanguageSelector} from "@/components/template/LanguageSelector";
-import {Notifications} from "@/components/template/Notifications";
 import {Button} from "@/components/ui";
 import {SidebarToggleBtn} from "@/components/shared/SidebarToggleBtn";
 import {useBreakpointsContext} from "@/app/contexts/breakpoint/context";
@@ -88,7 +87,6 @@ export function Header() {
                                                                 {userInfo?.phoneNumber}
                                                             </span>
                 </div>
-                <Notifications/>
                 <LanguageSelector/>
                 <Profile/>
             </div>

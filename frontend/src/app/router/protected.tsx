@@ -11,7 +11,7 @@ import { AppLayout } from "../layouts/AppLayout";
  */
 const protectedRoutes: RouteObject = {
   id: "protected",
-  // Component: AuthGuard,
+  Component: AuthGuard,
   children: [
     // Dynamic Layout for main dashboard pages and exam flows
     {
@@ -145,30 +145,6 @@ const protectedRoutes: RouteObject = {
               lazy: async () => ({
                 Component: (
                   await import("@/app/pages/settings/sections/General")
-                ).default,
-              }),
-            },
-            {
-              path: "appearance",
-              lazy: async () => ({
-                Component: (
-                  await import("@/app/pages/settings/sections/Appearance")
-                ).default,
-              }),
-            },
-            {
-              path: "notifications",
-              lazy: async () => ({
-                Component: (
-                  await import("@/app/pages/settings/sections/Notifications")
-                ).default,
-              }),
-            },
-            {
-              path: "sessions",
-              lazy: async () => ({
-                Component: (
-                  await import("@/app/pages/settings/sections/Sessions")
                 ).default,
               }),
             },
