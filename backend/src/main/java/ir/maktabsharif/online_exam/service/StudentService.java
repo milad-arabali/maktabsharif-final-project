@@ -35,9 +35,6 @@ public class StudentService {
         this.userRepository = userRepository;
     }
 
-    /**
-     * لیست دوره‌هایی که دانشجو در آن‌ها ثبت‌نام شده است
-     */
     @Transactional(readOnly = true)
     public List<CourseDto> getMyCourses(Long studentId) {
         return courseRepository.findCoursesByStudentId(studentId)
@@ -46,9 +43,6 @@ public class StudentService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * لیست آزمون‌های یک دوره برای دانشجو (با وضعیت شرکت قبلی / در حال انجام)
-     */
     @Transactional
     public List<StudentExamSummaryDto> getCourseExams(Long courseId, Long studentId) {
         Course course = courseRepository.findById(courseId)
@@ -68,7 +62,7 @@ public class StudentService {
             Optional<ExamSubmission> subOpt = submissionRepository.findByExamIdAndStudentId(exam.getId(), studentId);
             if (subOpt.isPresent()) {
                 ExamSubmission sub = subOpt.get();
-                // اگر زمان آزمون در غیاب کاربر تمام شده باشد، به صورت خودکار بسته می‌شود
+
                 if (sub.getStatus() == SubmissionStatus.IN_PROGRESS && LocalDateTime.now().isAfter(sub.getExpiresAt())) {
                     finalizeSubmission(sub, SubmissionStatus.TIMED_OUT);
                 }
@@ -100,9 +94,6 @@ public class StudentService {
         return result;
     }
 
-    /**
-     * شروع یا ادامه آزمون (در صورت قطعی و بازگشت در بازه زمانی مجاز)
-     */
     @Transactional
     public ExamSessionDto startOrResumeExam(Long examId, Long studentId) {
         Exam exam = examRepository.findById(examId)
@@ -144,9 +135,6 @@ public class StudentService {
         return buildExamSessionDto(submission, examQuestions);
     }
 
-    /**
-     * ذخیره موقت پاسخ یک سوال در حین برگزاری آزمون
-     */
     @Transactional
     public void saveAnswer(Long examId, Long studentId, SaveAnswerRequest request) {
         ExamSubmission submission = submissionRepository.findByExamIdAndStudentId(examId, studentId)
@@ -188,9 +176,6 @@ public class StudentService {
         answerRepository.save(answer);
     }
 
-    /**
-     * ثبت نهایی و پایان آزمون توسط دانشجو (یا در پایان تایمر)
-     */
     @Transactional
     public StudentExamSummaryDto submitExam(Long examId, Long studentId) {
         ExamSubmission submission = submissionRepository.findByExamIdAndStudentId(examId, studentId)
@@ -223,8 +208,6 @@ public class StudentService {
         dto.setGraded(submission.isGraded());
         return dto;
     }
-
-    // --- Helper Methods ---
 
     private void finalizeSubmission(ExamSubmission submission, SubmissionStatus finalStatus) {
         submission.setStatus(finalStatus);
@@ -259,7 +242,7 @@ public class StudentService {
                 }
                 currentScore += score;
             } else {
-                // سوال تشریحی: اگر پاسخ داده نشده نمره ۰، وگرنه منتظر تصحیح استاد
+
                 boolean hasText = ans != null && ans.getDescriptiveAnswer() != null && !ans.getDescriptiveAnswer().trim().isEmpty();
                 if (!hasText) {
                     if (ans != null) {
@@ -304,7 +287,7 @@ public class StudentService {
             qDto.setQuestionOrder(eq.getQuestionOrder());
 
             if (q instanceof MultipleChoiceQuestion mcq) {
-                // مهم: پاسخ صحیح (isCorrect) به کلاینت دانشجو ارسال نمی‌شود
+
                 List<StudentQuestionDto.StudentOptionDto> opts = mcq.getOptions().stream()
                         .map(o -> new StudentQuestionDto.StudentOptionDto(o.getId(), o.getText(), o.getOptionOrder()))
                         .collect(Collectors.toList());

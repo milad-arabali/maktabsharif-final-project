@@ -22,15 +22,12 @@ public class QuestionRequest {
     @NotNull(message = "نوع سوال الزامی است")
     private QuestionType type;
 
-    // برای سوالات چند گزینه‌ای
     @Valid
     private List<QuestionOptionDto> options;
 
-    // برای سوالات تشریحی (اختیاری)
     @Size(max = 3000, message = "پاسخ نمونه حداکثر می‌تواند ۳۰۰۰ کاراکتر باشد")
     private String sampleAnswer;
 
-    // نمره پیش‌فرض هنگام افزودن مستقیم به یک آزمون (اختیاری، پیش‌فرض ۱)
     @Positive(message = "نمره پیش‌فرض باید عددی مثبت باشد")
     private Double defaultScore;
 

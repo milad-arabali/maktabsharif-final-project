@@ -11,17 +11,14 @@ public class StudentAnswerGradeDto {
     private QuestionType questionType;
     private Double defaultScore;
 
-    // چند گزینه‌ای
     private Long selectedOptionId;
     private String selectedOptionText;
     private String correctOptionText;
     private Boolean isCorrectOption;
 
-    // تشریحی
     private String descriptiveAnswer;
     private String sampleAnswer;
 
-    // نمره کسب‌شده
     private Double earnedScore;
 
     public Long getAnswerId() {

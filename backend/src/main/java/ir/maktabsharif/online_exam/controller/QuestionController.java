@@ -25,9 +25,6 @@ public class QuestionController {
         this.questionService = questionService;
     }
 
-    /**
-     * مشاهده بانک سوالات یک دوره
-     */
     @GetMapping("/courses/{courseId}/question-bank")
     public ResponseEntity<List<QuestionDto>> getCourseQuestionBank(
             @PathVariable Long courseId,
@@ -37,9 +34,6 @@ public class QuestionController {
         return ResponseEntity.ok(questionService.getCourseQuestionBank(courseId, user.getId(), type, search));
     }
 
-    /**
-     * ایجاد سوال جدید مستقیماً در بانک سوالات دوره
-     */
     @PostMapping("/courses/{courseId}/question-bank")
     public ResponseEntity<QuestionDto> createQuestionInBank(
             @PathVariable Long courseId,
@@ -49,9 +43,6 @@ public class QuestionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    /**
-     * ویرایش سوال موجود
-     */
     @PutMapping("/questions/{questionId}")
     public ResponseEntity<QuestionDto> updateQuestion(
             @PathVariable Long questionId,
@@ -60,9 +51,6 @@ public class QuestionController {
         return ResponseEntity.ok(questionService.updateQuestion(questionId, user.getId(), request));
     }
 
-    /**
-     * حذف سوال از بانک سوالات دوره
-     */
     @DeleteMapping("/questions/{questionId}")
     public ResponseEntity<Map<String, String>> deleteQuestion(
             @PathVariable Long questionId,
@@ -71,9 +59,6 @@ public class QuestionController {
         return ResponseEntity.ok(Map.of("message", "سوال با موفقیت از بانک سوالات حذف شد"));
     }
 
-    /**
-     * مشاهده لیست سوالات یک آزمون و مجموع نمرات آن
-     */
     @GetMapping("/exams/{examId}/questions")
     public ResponseEntity<ExamQuestionsSummaryDto> getExamQuestions(
             @PathVariable Long examId,
@@ -81,9 +66,6 @@ public class QuestionController {
         return ResponseEntity.ok(questionService.getExamQuestions(examId, user.getId()));
     }
 
-    /**
-     * افزودن سوال جدید به آزمون (و ثبت خودکار در بانک سوالات دوره)
-     */
     @PostMapping("/exams/{examId}/questions/new")
     public ResponseEntity<ExamQuestionDto> createAndAddQuestionToExam(
             @PathVariable Long examId,
@@ -93,9 +75,6 @@ public class QuestionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    /**
-     * افزودن سوال از بانک سوالات دوره به آزمون
-     */
     @PostMapping("/exams/{examId}/questions/from-bank")
     public ResponseEntity<ExamQuestionDto> addQuestionFromBank(
             @PathVariable Long examId,
@@ -105,9 +84,6 @@ public class QuestionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(added);
     }
 
-    /**
-     * ویرایش نمره پیش‌فرض یک سوال در آزمون
-     */
     @PatchMapping("/exams/{examId}/questions/{examQuestionId}/score")
     public ResponseEntity<ExamQuestionDto> updateExamQuestionScore(
             @PathVariable Long examId,
@@ -117,9 +93,6 @@ public class QuestionController {
         return ResponseEntity.ok(questionService.updateExamQuestionScore(examId, examQuestionId, user.getId(), request));
     }
 
-    /**
-     * حذف سوال از آزمون (سوال در بانک باقی می‌ماند)
-     */
     @DeleteMapping("/exams/{examId}/questions/{examQuestionId}")
     public ResponseEntity<Map<String, String>> removeQuestionFromExam(
             @PathVariable Long examId,

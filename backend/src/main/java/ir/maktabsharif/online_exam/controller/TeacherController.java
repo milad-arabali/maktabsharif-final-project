@@ -26,44 +26,29 @@ public class TeacherController {
         this.teacherService = teacherService;
     }
 
-    /**
-     * دریافت لیست دوره‌هایی که استاد در آن‌ها تدریس می‌کند
-     */
     @GetMapping("/courses")
     public ResponseEntity<List<CourseDto>> getMyCourses(@AuthenticationPrincipal User user) {
         return ResponseEntity.ok(teacherService.getTeacherCourses(user.getId()));
     }
 
-    /**
-     * دریافت مشخصات یک دوره خاص استاد
-     */
     @GetMapping("/courses/{courseId}")
     public ResponseEntity<CourseDto> getCourseDetail(@PathVariable Long courseId,
                                                     @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(teacherService.getTeacherCourseById(courseId, user.getId()));
     }
 
-    /**
-     * دریافت لیست آزمون‌های یک دوره خاص
-     */
     @GetMapping("/courses/{courseId}/exams")
     public ResponseEntity<List<ExamDto>> getCourseExams(@PathVariable Long courseId,
                                                         @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(teacherService.getCourseExams(courseId, user.getId()));
     }
 
-    /**
-     * دریافت مشخصات یک آزمون
-     */
     @GetMapping("/exams/{examId}")
     public ResponseEntity<ExamDto> getExamDetail(@PathVariable Long examId,
                                                  @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(teacherService.getExamById(examId, user.getId()));
     }
 
-    /**
-     * تعریف آزمون جدید برای یک دوره توسط استاد
-     */
     @PostMapping("/courses/{courseId}/exams")
     public ResponseEntity<ExamDto> createExam(@PathVariable Long courseId,
                                              @AuthenticationPrincipal User user,
@@ -72,9 +57,6 @@ public class TeacherController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    /**
-     * ویرایش آزمون توسط استاد
-     */
     @PutMapping("/exams/{examId}")
     public ResponseEntity<ExamDto> updateExam(@PathVariable Long examId,
                                              @AuthenticationPrincipal User user,
@@ -83,9 +65,6 @@ public class TeacherController {
         return ResponseEntity.ok(updated);
     }
 
-    /**
-     * حذف آزمون توسط استاد
-     */
     @DeleteMapping("/exams/{examId}")
     public ResponseEntity<Map<String, String>> deleteExam(@PathVariable Long examId,
                                                           @AuthenticationPrincipal User user) {

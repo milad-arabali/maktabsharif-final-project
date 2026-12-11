@@ -27,10 +27,6 @@ public class AdminService {
         this.courseRepository = courseRepository;
     }
 
-    // -------------------------------------------------------------
-    // ۱. مدیریت کاربران (اساتید و دانشجویان - فاز A)
-    // -------------------------------------------------------------
-
     public List<UserDto> getAllUsers(Role role, UserStatus status, String search) {
         List<User> users = userRepository.findAll();
 
@@ -88,10 +84,6 @@ public class AdminService {
                 .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
         userRepository.delete(user);
     }
-
-    // -------------------------------------------------------------
-    // ۲. مدیریت دوره‌ها (Courses - فاز A)
-    // -------------------------------------------------------------
 
     public List<CourseDto> getAllCourses() {
         return courseRepository.findAll().stream()
@@ -169,7 +161,6 @@ public class AdminService {
         courseRepository.delete(course);
     }
 
-    // طبق PDF: افزودن استاد به دوره
     @Transactional
     public CourseDto assignTeacherToCourse(Long courseId, Long teacherId) {
         Course course = courseRepository.findById(courseId)
@@ -186,7 +177,6 @@ public class AdminService {
         return CourseDto.fromEntity(courseRepository.save(course), false);
     }
 
-    // طبق PDF: افزودن دانشجو به دوره
     @Transactional
     public CourseDto addStudentToCourse(Long courseId, Long studentId) {
         Course course = courseRepository.findById(courseId)
@@ -203,7 +193,6 @@ public class AdminService {
         return CourseDto.fromEntity(courseRepository.save(course), true);
     }
 
-    // حذف دانشجو از دوره
     @Transactional
     public CourseDto removeStudentFromCourse(Long courseId, Long studentId) {
         Course course = courseRepository.findById(courseId)

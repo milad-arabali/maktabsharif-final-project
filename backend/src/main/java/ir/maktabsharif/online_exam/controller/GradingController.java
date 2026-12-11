@@ -24,9 +24,6 @@ public class GradingController {
         this.gradingService = gradingService;
     }
 
-    /**
-     * مشاهده لیست شرکت‌کنندگان و وضعیت آزمون‌های آن‌ها
-     */
     @GetMapping("/exams/{examId}/submissions")
     public ResponseEntity<List<ExamSubmissionSummaryDto>> getExamSubmissions(
             @PathVariable Long examId,
@@ -34,9 +31,6 @@ public class GradingController {
         return ResponseEntity.ok(gradingService.getExamSubmissions(examId, user.getId()));
     }
 
-    /**
-     * مشاهده جزئیات پاسخ‌های یک دانشجو در آزمون
-     */
     @GetMapping("/submissions/{submissionId}")
     public ResponseEntity<SubmissionDetailDto> getSubmissionDetail(
             @PathVariable Long submissionId,
@@ -44,9 +38,6 @@ public class GradingController {
         return ResponseEntity.ok(gradingService.getSubmissionDetail(submissionId, user.getId()));
     }
 
-    /**
-     * نمره‌دهی به سوالات تشریحی و محاسبه نمره نهایی
-     */
     @PostMapping("/submissions/{submissionId}/grade")
     public ResponseEntity<SubmissionDetailDto> gradeSubmission(
             @PathVariable Long submissionId,

@@ -15,7 +15,6 @@ public class StudentQuestionDto {
     private Integer questionOrder;
     private List<StudentOptionDto> options;
 
-    // پاسخ ذخیره شده موقت دانشجو (برای بازیابی در صورت رفرش یا قطعی)
     private Long selectedOptionId;
     private String descriptiveAnswer;
 

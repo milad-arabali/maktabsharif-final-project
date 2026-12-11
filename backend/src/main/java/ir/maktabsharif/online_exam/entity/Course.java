@@ -21,23 +21,21 @@ public class Course {
     private String title;
 
     @Column(nullable = false, unique = true, length = 50)
-    private String courseCode; // شناسه یکتای دوره مثلا CS-101
+    private String courseCode;
 
     @Column(nullable = false)
-    private LocalDate startDate; // تاریخ شروع دوره
+    private LocalDate startDate;
 
     @Column(nullable = false)
-    private LocalDate endDate; // تاریخ پایان دوره
+    private LocalDate endDate;
 
     @Column(length = 500)
     private String description;
 
-    // طبق PDF: هر دوره فقط یک استاد خواهد داشت که یک استاد می‌تواند در چند دوره تدریس کند (ManyToOne)
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "teacher_id")
     private User teacher;
 
-    // طبق PDF: اضافه کردن دانشجوها به یک دوره خاص
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "course_students",
@@ -126,7 +124,6 @@ public class Course {
         }
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }

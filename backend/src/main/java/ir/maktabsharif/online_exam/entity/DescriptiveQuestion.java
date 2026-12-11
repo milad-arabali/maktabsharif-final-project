@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 public class DescriptiveQuestion extends Question {
 
     @Column(length = 3000)
-    private String sampleAnswer; // پاسخ نمونه اختیاری برای کمک به تصحیح استاد
+    private String sampleAnswer;
 
     public DescriptiveQuestion() {
         super(QuestionType.DESCRIPTIVE);

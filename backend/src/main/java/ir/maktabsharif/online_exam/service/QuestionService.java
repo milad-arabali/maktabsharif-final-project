@@ -31,9 +31,6 @@ public class QuestionService {
         this.userRepository = userRepository;
     }
 
-    /**
-     * مشاهده بانک سوالات یک دوره (با قابلیت فیلتر نوع سوال و جستجو روی عنوان/صورت سوال)
-     */
     @Transactional(readOnly = true)
     public List<QuestionDto> getCourseQuestionBank(Long courseId, Long teacherId, QuestionType type, String search) {
         Course course = courseRepository.findById(courseId)
@@ -47,9 +44,6 @@ public class QuestionService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * ایجاد سوال جدید مستقیماً در بانک سوالات دوره
-     */
     @Transactional
     public QuestionDto createQuestionInBank(Long courseId, Long teacherId, QuestionRequest request) {
         Course course = courseRepository.findById(courseId)
@@ -61,9 +55,6 @@ public class QuestionService {
         return QuestionDto.fromEntity(saved);
     }
 
-    /**
-     * ویرایش سوال در بانک سوالات (تغییرات در تمام آزمون‌های متصل به این سوال نیز دیده می‌شود)
-     */
     @Transactional
     public QuestionDto updateQuestion(Long questionId, Long teacherId, QuestionRequest request) {
         Question question = questionRepository.findById(questionId)
@@ -99,9 +90,6 @@ public class QuestionService {
         return QuestionDto.fromEntity(updated);
     }
 
-    /**
-     * حذف کامل سوال از بانک سوالات (در صورتی که در هیچ آزمونی استفاده نشده باشد)
-     */
     @Transactional
     public void deleteQuestionFromBank(Long questionId, Long teacherId) {
         Question question = questionRepository.findById(questionId)
@@ -115,9 +103,6 @@ public class QuestionService {
         questionRepository.delete(question);
     }
 
-    /**
-     * مشاهده لیست سوالات یک آزمون به همراه مجموع کل نمرات پیش‌فرض آزمون
-     */
     @Transactional(readOnly = true)
     public ExamQuestionsSummaryDto getExamQuestions(Long examId, Long teacherId) {
         Exam exam = examRepository.findById(examId)
@@ -143,9 +128,6 @@ public class QuestionService {
         );
     }
 
-    /**
-     * ایجاد سوال جدید در آزمون (به صورت خودکار به بانک سوالات دوره هم اضافه می‌شود)
-     */
     @Transactional
     public ExamQuestionDto createAndAddQuestionToExam(Long examId, Long teacherId, QuestionRequest request) {
         Exam exam = examRepository.findById(examId)
@@ -164,9 +146,6 @@ public class QuestionService {
         return ExamQuestionDto.fromEntity(savedEq);
     }
 
-    /**
-     * افزودن سوال موجود از بانک سوالات دوره به آزمون با نمره پیش‌فرض مشخص
-     */
     @Transactional
     public ExamQuestionDto addQuestionFromBankToExam(Long examId, Long teacherId, AddBankQuestionRequest request) {
         Exam exam = examRepository.findById(examId)
@@ -193,9 +172,6 @@ public class QuestionService {
         return ExamQuestionDto.fromEntity(savedEq);
     }
 
-    /**
-     * ویرایش نمره پیش‌فرض یک سوال در آزمون (فقط مربوط به همین آزمون است)
-     */
     @Transactional
     public ExamQuestionDto updateExamQuestionScore(Long examId, Long examQuestionId, Long teacherId, UpdateScoreRequest request) {
         Exam exam = examRepository.findById(examId)
@@ -214,9 +190,6 @@ public class QuestionService {
         return ExamQuestionDto.fromEntity(updated);
     }
 
-    /**
-     * حذف سوال از آزمون (سوال همچنان در بانک سوالات دوره باقی می‌ماند)
-     */
     @Transactional
     public void removeQuestionFromExam(Long examId, Long examQuestionId, Long teacherId) {
         Exam exam = examRepository.findById(examId)
@@ -232,8 +205,6 @@ public class QuestionService {
 
         examQuestionRepository.delete(eq);
     }
-
-    // --- Helper Methods ---
 
     private Question buildQuestionEntity(Course course, User teacher, QuestionRequest request) {
         Question question;

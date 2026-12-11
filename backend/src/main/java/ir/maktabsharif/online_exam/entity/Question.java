@@ -16,10 +16,10 @@ public abstract class Question {
     private Long id;
 
     @Column(nullable = false, length = 150)
-    private String title; // عنوان کوتاه سوال (الزامی برای بانک سوالات و نمره‌دهی)
+    private String title;
 
     @Column(nullable = false, length = 3000)
-    private String content; // صورت سوال
+    private String content;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

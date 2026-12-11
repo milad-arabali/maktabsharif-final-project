@@ -26,14 +26,11 @@ public class StudentAnswer {
     @JoinColumn(name = "exam_question_id", nullable = false)
     private ExamQuestion examQuestion;
 
-    // برای سوالات چند گزینه‌ای
     private Long selectedOptionId;
 
-    // برای سوالات تشریحی
     @Column(length = 5000)
     private String descriptiveAnswer;
 
-    // نمره کسب‌شده برای این سوال (فاز E)
     private Double earnedScore;
 
     @UpdateTimestamp

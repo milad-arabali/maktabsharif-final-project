@@ -12,7 +12,7 @@ public class StudentExamSummaryDto {
     private String courseTitle;
     private int questionCount;
     private Double totalScore;
-    private String attemptStatus; // NOT_STARTED, IN_PROGRESS, SUBMITTED, TIMED_OUT
+    private String attemptStatus;
     private Double earnedScore;
     private boolean graded;
 

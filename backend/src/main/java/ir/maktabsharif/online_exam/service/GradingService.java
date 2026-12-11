@@ -31,9 +31,6 @@ public class GradingService {
         this.userRepository = userRepository;
     }
 
-    /**
-     * مشاهده لیست شرکت‌کنندگان و وضعیت آزمون هر دانشجو توسط استاد
-     */
     @Transactional
     public List<ExamSubmissionSummaryDto> getExamSubmissions(Long examId, Long teacherId) {
         Exam exam = examRepository.findById(examId)
@@ -73,9 +70,6 @@ public class GradingService {
         return result;
     }
 
-    /**
-     * مشاهده جزئیات پاسخ‌های یک دانشجو در آزمون جهت بررسی و نمره‌دهی تشریحی
-     */
     @Transactional(readOnly = true)
     public SubmissionDetailDto getSubmissionDetail(Long submissionId, Long teacherId) {
         ExamSubmission sub = submissionRepository.findById(submissionId)
@@ -131,7 +125,7 @@ public class GradingService {
             } else if (q instanceof DescriptiveQuestion dq) {
                 dto.setSampleAnswer(dq.getSampleAnswer());
                 dto.setDescriptiveAnswer(ans != null ? ans.getDescriptiveAnswer() : null);
-                // اگر پاسخ تشریحی داده شده ولی هنوز نمره ندارد، null برگردان تا در UI مشخص باشد نیاز به نمره‌دهی دارد
+
                 if (ans != null) {
                     dto.setEarnedScore(ans.getEarnedScore());
                 }
@@ -156,9 +150,6 @@ public class GradingService {
         return detail;
     }
 
-    /**
-     * ثبت نمرات تشریحی (یا اصلاح نمره) توسط استاد با کنترل سقف نمره هر سوال
-     */
     @Transactional
     public SubmissionDetailDto gradeSubmission(Long submissionId, Long teacherId, GradeSubmissionRequest request) {
         ExamSubmission sub = submissionRepository.findById(submissionId)
@@ -199,7 +190,6 @@ public class GradingService {
             answerRepository.save(answer);
         }
 
-        // محاسبه مجدد نمره کل و وضعیت تکمیل تصحیح
         List<StudentAnswer> allAnswers = answerRepository.findBySubmissionId(submissionId);
         Map<Long, StudentAnswer> answerMap = allAnswers.stream()
                 .collect(Collectors.toMap(sa -> sa.getExamQuestion().getId(), sa -> sa));
@@ -225,8 +215,6 @@ public class GradingService {
 
         return getSubmissionDetail(submissionId, teacherId);
     }
-
-    // --- Helper Methods ---
 
     private void finalizeExpiredSubmission(ExamSubmission submission, List<ExamQuestion> examQuestions) {
         submission.setStatus(SubmissionStatus.TIMED_OUT);

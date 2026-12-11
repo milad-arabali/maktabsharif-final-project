@@ -23,7 +23,6 @@ public class ExamQuestion {
     @JoinColumn(name = "question_id", nullable = false)
     private Question question;
 
-    // نمره پیش‌فرض این سوال فقط برای این آزمون خاص
     @Column(nullable = false)
     private Double defaultScore = 1.0;
 

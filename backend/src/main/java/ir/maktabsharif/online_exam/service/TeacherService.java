@@ -31,9 +31,6 @@ public class TeacherService {
         this.userRepository = userRepository;
     }
 
-    /**
-     * لیست دوره‌هایی که استاد در آن‌ها تدریس می‌کند
-     */
     @Transactional(readOnly = true)
     public List<CourseDto> getTeacherCourses(Long teacherId) {
         return courseRepository.findByTeacherId(teacherId)
@@ -42,9 +39,6 @@ public class TeacherService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * مشاهده یک دوره خاص که استاد به آن دسترسی دارد
-     */
     @Transactional(readOnly = true)
     public CourseDto getTeacherCourseById(Long courseId, Long teacherId) {
         Course course = courseRepository.findById(courseId)
@@ -55,9 +49,6 @@ public class TeacherService {
         return mapCourseToDto(course);
     }
 
-    /**
-     * مشاهده لیست آزمون‌های یک دوره خاص توسط استاد
-     */
     @Transactional(readOnly = true)
     public List<ExamDto> getCourseExams(Long courseId, Long teacherId) {
         Course course = courseRepository.findById(courseId)
@@ -71,9 +62,6 @@ public class TeacherService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * دریافت جزئیات یک آزمون خاص
-     */
     @Transactional(readOnly = true)
     public ExamDto getExamById(Long examId, Long teacherId) {
         Exam exam = examRepository.findById(examId)
@@ -84,9 +72,6 @@ public class TeacherService {
         return mapExamToDto(exam);
     }
 
-    /**
-     * تعریف آزمون جدید برای یک دوره توسط استاد
-     */
     @Transactional
     public ExamDto createExam(Long courseId, Long teacherId, ExamRequest request) {
         Course course = courseRepository.findById(courseId)
@@ -106,9 +91,6 @@ public class TeacherService {
         return mapExamToDto(saved);
     }
 
-    /**
-     * ویرایش آزمون توسط استاد
-     */
     @Transactional
     public ExamDto updateExam(Long examId, Long teacherId, ExamRequest request) {
         Exam exam = examRepository.findById(examId)
@@ -124,9 +106,6 @@ public class TeacherService {
         return mapExamToDto(updated);
     }
 
-    /**
-     * حذف آزمون توسط استاد
-     */
     @Transactional
     public void deleteExam(Long examId, Long teacherId) {
         Exam exam = examRepository.findById(examId)
@@ -137,13 +116,10 @@ public class TeacherService {
         examRepository.delete(exam);
     }
 
-    // --- Helper Validation Methods ---
-
     private User validateTeacherCourseAccess(Course course, Long teacherId) {
         User teacher = userRepository.findById(teacherId)
                 .orElseThrow(() -> new IllegalArgumentException("کاربر یافت نشد"));
 
-        // اگر کاربر ادمین باشد اجازه دسترسی دارد
         if (teacher.getRole() == Role.ADMIN) {
             return teacher;
         }

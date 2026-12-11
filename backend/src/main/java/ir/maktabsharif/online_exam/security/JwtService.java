@@ -93,7 +93,7 @@ public class JwtService {
     public void setJwtCookie(HttpServletResponse response, String token) {
         ResponseCookie cookie = ResponseCookie.from(jwtCookieName, token)
                 .httpOnly(true)
-                .secure(false) // Set to true in HTTPS production
+                .secure(false)
                 .path("/")
                 .maxAge(jwtExpirationMs / 1000)
                 .sameSite("Lax")

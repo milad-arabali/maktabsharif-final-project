@@ -15,20 +15,18 @@ public class Exam {
     private Long id;
 
     @Column(nullable = false, length = 150)
-    private String title; // عنوان آزمون
+    private String title;
 
     @Column(length = 1000)
-    private String description; // توضیحات درباره آزمون
+    private String description;
 
     @Column(nullable = false)
-    private Integer durationMinutes; // زمان آزمون بر اساس دقیقه
+    private Integer durationMinutes;
 
-    // هر آزمون به یک دوره تعلق دارد
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
-    // استادی که آزمون را تعریف کرده است
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "teacher_id", nullable = false)
     private User teacher;

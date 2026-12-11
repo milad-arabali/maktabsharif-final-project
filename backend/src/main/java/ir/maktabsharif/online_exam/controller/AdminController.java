@@ -27,10 +27,6 @@ public class AdminController {
         this.adminService = adminService;
     }
 
-    // -------------------------------------------------------------
-    // ۱. مدیریت کاربران (اساتید / دانشجویان)
-    // -------------------------------------------------------------
-
     @GetMapping("/users")
     public ResponseEntity<List<UserDto>> getUsers(
             @RequestParam(required = false) Role role,
@@ -60,10 +56,6 @@ public class AdminController {
         return ResponseEntity.ok(Map.of("message", "کاربر با موفقیت حذف شد"));
     }
 
-    // -------------------------------------------------------------
-    // ۲. مدیریت دوره‌ها (Courses)
-    // -------------------------------------------------------------
-
     @GetMapping("/courses")
     public ResponseEntity<List<CourseDto>> getCourses() {
         return ResponseEntity.ok(adminService.getAllCourses());
@@ -90,7 +82,6 @@ public class AdminController {
         return ResponseEntity.ok(Map.of("message", "دوره با موفقیت حذف شد"));
     }
 
-    // انتصاب استاد به دوره
     @PostMapping("/courses/{courseId}/teacher/{teacherId}")
     public ResponseEntity<CourseDto> assignTeacher(
             @PathVariable Long courseId,
@@ -98,7 +89,6 @@ public class AdminController {
         return ResponseEntity.ok(adminService.assignTeacherToCourse(courseId, teacherId));
     }
 
-    // افزودن دانشجو به دوره
     @PostMapping("/courses/{courseId}/students/{studentId}")
     public ResponseEntity<CourseDto> addStudent(
             @PathVariable Long courseId,
@@ -106,7 +96,6 @@ public class AdminController {
         return ResponseEntity.ok(adminService.addStudentToCourse(courseId, studentId));
     }
 
-    // حذف دانشجو از دوره
     @DeleteMapping("/courses/{courseId}/students/{studentId}")
     public ResponseEntity<CourseDto> removeStudent(
             @PathVariable Long courseId,
