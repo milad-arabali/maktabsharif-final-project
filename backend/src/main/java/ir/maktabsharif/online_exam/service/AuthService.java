@@ -3,6 +3,7 @@ package ir.maktabsharif.online_exam.service;
 import ir.maktabsharif.online_exam.dto.ChangePasswordRequest;
 import ir.maktabsharif.online_exam.dto.LoginRequest;
 import ir.maktabsharif.online_exam.dto.RegisterRequest;
+import ir.maktabsharif.online_exam.dto.UpdateProfileRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
 import ir.maktabsharif.online_exam.entity.Role;
 import ir.maktabsharif.online_exam.entity.User;
@@ -114,5 +115,18 @@ public class AuthService {
         }
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
+    }
+
+    public UserDto updateProfile(User user, UpdateProfileRequest request) {
+        if (user == null) {
+            throw new IllegalArgumentException("کاربر وارد نشده است");
+        }
+        user.setFirstName(request.getFirstName().trim());
+        user.setLastName(request.getLastName().trim());
+        user.setEmail(request.getEmail() != null && !request.getEmail().trim().isEmpty()
+                ? request.getEmail().trim()
+                : null);
+        User saved = userRepository.save(user);
+        return UserDto.fromEntity(saved);
     }
 }

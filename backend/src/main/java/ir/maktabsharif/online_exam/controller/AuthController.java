@@ -4,6 +4,7 @@ import ir.maktabsharif.online_exam.dto.AuthResponse;
 import ir.maktabsharif.online_exam.dto.ChangePasswordRequest;
 import ir.maktabsharif.online_exam.dto.LoginRequest;
 import ir.maktabsharif.online_exam.dto.RegisterRequest;
+import ir.maktabsharif.online_exam.dto.UpdateProfileRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.service.AuthService;
@@ -47,6 +48,15 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(authService.getCurrentUser(user));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<UserDto> updateProfile(@AuthenticationPrincipal User user,
+                                                 @Valid @RequestBody UpdateProfileRequest request) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(authService.updateProfile(user, request));
     }
 
     @PostMapping("/logout")
