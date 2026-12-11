@@ -8,8 +8,6 @@ import { Button } from "@/components/ui";
 import { LanguageSelector } from "@/components/template/LanguageSelector";
 import { SidebarToggleBtn } from "@/components/shared/SidebarToggleBtn";
 import { useAuthContext } from "@/app/contexts/auth/context.ts";
-import { InstallPromptModal } from "@/components/modal/install-prompt/install-prompt-modal.tsx";
-import { DevicePhoneMobileIcon } from "@heroicons/react/16/solid";
 
 function SlashIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -35,32 +33,19 @@ export function Header() {
   const { cardSkin } = useThemeContext();
   const { user } = useAuthContext();
   const userInfo = user;
-  const [isInstallOpen, setIsInstallOpen] = useState<boolean>(false);
 
   return (
-    <>
-      <header
-        className={clsx(
-          "app-header transition-content sticky top-0 z-20 flex h-[65px] shrink-0 items-center " +
-            "justify-between border-b border-gray-200 bg-white/80 px-(--margin-x) backdrop-blur-sm" +
-            "dark:border-dark-600 backdrop-saturate-150",
-          cardSkin === "shadow" ? "dark:bg-dark-750/80" : "dark:bg-dark-900/80",
-        )}
-      >
-        <SidebarToggleBtn />
-        <div className="flex items-center gap-2 ltr:-mr-1.5 rtl:-ml-1.5">
-          <Button
-            onClick={() => setIsInstallOpen(true)}
-            variant="flat"
-            className="text-xs-plus h-8 gap-1.5 rounded-full bg-teal-50 px-3 font-medium text-teal-600 hover:bg-teal-100 dark:bg-teal-950/40 dark:text-teal-400 dark:hover:bg-teal-900/50"
-            title="نصب نسخه اپلیکیشن"
-            aria-label="نصب اپلیکیشن"
-          >
-            <DevicePhoneMobileIcon className="size-4" />
-            <span>نصب اپلیکیشن</span>
-          </Button>
-
-          <Search
+    <header
+      className={clsx(
+        "app-header transition-content sticky top-0 z-20 flex h-[65px] shrink-0 items-center " +
+          "justify-between border-b border-gray-200 bg-white/80 px-(--margin-x) backdrop-blur-sm" +
+          "dark:border-dark-600 backdrop-saturate-150",
+        cardSkin === "shadow" ? "dark:bg-dark-750/80" : "dark:bg-dark-900/80",
+      )}
+    >
+      <SidebarToggleBtn />
+      <div className="flex items-center gap-2 ltr:-mr-1.5 rtl:-ml-1.5">
+        <Search
             renderButton={(open) => (
               <>
                 <Button
@@ -100,11 +85,5 @@ export function Header() {
           <LanguageSelector />
         </div>
       </header>
-
-      <InstallPromptModal
-        forceOpen={isInstallOpen}
-        onClose={() => setIsInstallOpen(false)}
-      />
-    </>
   );
 }

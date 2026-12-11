@@ -41,7 +41,6 @@ function App() {
                   </SidebarProvider>
                 </BreakpointProvider>
               </QueryClientProvider>
-              <InstallPromptModal />
             </LocaleProvider>
           </ThemeProvider>
         </PersistGate>
