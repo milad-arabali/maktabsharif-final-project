@@ -1,184 +1,168 @@
-// Import Dependencies
-import { PhoneIcon, XMarkIcon } from "@heroicons/react/20/solid";
-import { EnvelopeIcon, UserIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
-import { HiPencil } from "react-icons/hi";
+import {
+  EnvelopeIcon,
+  IdentificationIcon,
+  LockClosedIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
 
-// Local Imports
-import { PreviewImg } from "@/components/shared/PreviewImg";
-import { Avatar, Button, Input, Upload } from "@/components/ui";
-
-// ----------------------------------------------------------------------
+import { Button, Input } from "@/components/ui";
+import { useAuthContext } from "@/app/contexts/auth/context";
+import { getRoleLabel } from "@/utils/role-translator";
+import { changePassword } from "@/services/auth.service";
 
 export default function General() {
-  const [avatar, setAvatar] = useState<File | null>(null);
+  const { user } = useAuthContext();
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setErrorMsg("لطفاً تمام فیلدهای رمز عبور را وارد کنید.");
+      return;
+    }
+    if (newPassword.length < 4) {
+      setErrorMsg("رمز عبور جدید باید حداقل ۴ کاراکتر باشد.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMsg("رمز عبور جدید و تکرار آن مطابقت ندارند.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const msg = await changePassword(currentPassword, newPassword);
+      setSuccessMsg(msg);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err: any) {
+      setErrorMsg(err?.message || "خطا در تغییر رمز عبور");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="w-full max-w-3xl 2xl:max-w-5xl">
       <h5 className="dark:text-dark-50 text-lg font-medium text-gray-800">
-        تنظیمات عمومی
+        پروفایل کاربری
       </h5>
-      <p className="dark:text-dark-200 mt-0.5 text-sm text-balance text-gray-500">
-        تنظیمات حساب کاربری خود را بروزرسانی کنید.
+      <p className="dark:text-dark-200 mt-0.5 text-sm text-gray-500">
+        مشخصات حساب کاربری شما و تغییر رمز عبور
       </p>
       <div className="dark:bg-dark-500 my-5 h-px bg-gray-200" />
-      <div className="mt-4 flex flex-col space-y-1.5">
-        <span className="dark:text-dark-100 text-base font-medium text-gray-800">
-          آواتار
-        </span>
-        <Avatar
-          size={20}
-          imgComponent={PreviewImg}
-          imgProps={{ file: avatar } as any}
-          src="/images/avatar/avatar-20.jpg"
-          classNames={{
-            root: "ring-primary-600 dark:ring-primary-500 dark:ring-offset-dark-700 rounded-xl ring-offset-[3px] ring-offset-white transition-all hover:ring-3",
-            display: "rounded-xl",
-          }}
-          indicator={
-            <div className="dark:bg-dark-700 absolute right-0 bottom-0 -m-1 flex items-center justify-center rounded-full bg-white">
-              {avatar ? (
-                <Button
-                  onClick={() => setAvatar(null)}
-                  isIcon
-                  className="size-6 rounded-full"
-                >
-                  <XMarkIcon className="size-4" />
-                </Button>
-              ) : (
-                <Upload
-                  name="avatar"
-                  onChange={(files) => setAvatar(files[0])}
-                  accept="image/*"
-                >
-                  {({ ...props }) => (
-                    <Button isIcon className="size-6 rounded-full" {...props}>
-                      <HiPencil className="size-3.5" />
-                    </Button>
-                  )}
-                </Upload>
-              )}
-            </div>
-          }
-        />
-      </div>
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 [&_.prefix]:pointer-events-none">
+
+      {/* User Info (Read-only) */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_.prefix]:pointer-events-none">
         <Input
-          placeholder="نام نمایشی را وارد کنید"
-          label="نام نمایشی"
-          className="rounded-xl"
-          prefix={<UserIcon className="size-4.5" />}
-        />
-        <Input
-          placeholder="نام و نام خانوادگی را وارد کنید"
           label="نام و نام خانوادگی"
-          className="rounded-xl"
+          value={user ? `${user.firstName} ${user.lastName}` : ""}
+          readOnly
+          className="rounded-xl bg-gray-50 dark:bg-dark-800"
           prefix={<UserIcon className="size-4.5" />}
         />
         <Input
-          placeholder="ایمیل را وارد کنید"
+          label="نام کاربری"
+          value={user?.username || ""}
+          readOnly
+          className="rounded-xl bg-gray-50 dark:bg-dark-800"
+          prefix={<UserIcon className="size-4.5" />}
+        />
+        <Input
+          label="کد ملی"
+          value={user?.nationalCode || ""}
+          readOnly
+          className="rounded-xl bg-gray-50 dark:bg-dark-800"
+          prefix={<IdentificationIcon className="size-4.5" />}
+        />
+        <Input
+          label="نقش کاربری"
+          value={user?.role ? getRoleLabel(user.role) : ""}
+          readOnly
+          className="rounded-xl bg-gray-50 dark:bg-dark-800"
+          prefix={<UserIcon className="size-4.5" />}
+        />
+        <Input
           label="ایمیل"
-          className="rounded-xl"
+          value={user?.email || "-"}
+          readOnly
+          className="rounded-xl bg-gray-50 dark:bg-dark-800"
           prefix={<EnvelopeIcon className="size-4.5" />}
         />
-        <Input
-          placeholder="شماره تلفن را وارد کنید"
-          label="شماره تلفن"
-          className="rounded-xl"
-          prefix={<PhoneIcon className="size-4.5" />}
-        />
       </div>
+
       <div className="dark:bg-dark-500 my-7 h-px bg-gray-200" />
-      <div>
+
+      {/* Change Password Form */}
+      <form onSubmit={handlePasswordChange} className="space-y-4">
         <div>
           <p className="dark:text-dark-100 text-base font-medium text-gray-800">
-            حساب‌های متصل شده
+            تغییر رمز عبور
           </p>
-          <p className="mt-0.5">
-            حساب‌های متصل خود و سطح دسترسی هر یک را مدیریت کنید.
+          <p className="mt-0.5 text-xs text-gray-500 dark:text-dark-300">
+            برای تغییر رمز عبور، رمز فعلی و رمز جدید خود را وارد نمایید.
           </p>
         </div>
-        <div>
-          <div className="mt-4 flex items-center justify-between space-x-2">
-            <div className="flex min-w-0 items-center space-x-4">
-              <div className="size-12">
-                <img
-                  className="h-full w-full"
-                  src="/images/logos/google.svg"
-                  alt="logo"
-                />
-              </div>
-              <p className="truncate font-medium">ورود با حساب گوگل</p>
-            </div>
-            <Button
-              className="text-xs-plus h-8 rounded-full px-3"
-              variant="outlined"
-            >
-              اتصال
-            </Button>
+
+        {errorMsg && (
+          <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+            {errorMsg}
           </div>
-          <div className="mt-4 flex items-center justify-between space-x-2">
-            <div className="flex min-w-0 items-center space-x-4">
-              <div className="size-12">
-                <img
-                  className="h-full w-full"
-                  src="/images/logos/github-round.svg"
-                  alt="logo"
-                />
-              </div>
-              <p className="truncate font-medium">ورود با گیت‌هاب</p>
-            </div>
-            <Button
-              className="text-xs-plus h-8 rounded-full px-3"
-              variant="outlined"
-            >
-              اتصال
-            </Button>
+        )}
+
+        {successMsg && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+            {successMsg}
           </div>
-          <div className="mt-4 flex items-center justify-between space-x-2">
-            <div className="flex min-w-0 items-center space-x-4">
-              <div className="size-12">
-                <img
-                  className="h-full w-full"
-                  src="/images/logos/instagram-round.svg"
-                  alt="logo"
-                />
-              </div>
-              <p className="truncate font-medium">ورود با اینستاگرام</p>
-            </div>
-            <Button
-              className="text-xs-plus h-8 rounded-full px-3"
-              variant="outlined"
-            >
-              اتصال
-            </Button>
-          </div>
-          <div className="mt-4 flex items-center justify-between space-x-2">
-            <div className="flex min-w-0 items-center space-x-4">
-              <div className="size-12">
-                <img
-                  className="h-full w-full"
-                  src="/images/logos/discord-round.svg"
-                  alt="logo"
-                />
-              </div>
-              <p className="truncate font-medium">ورود با دیسکورد</p>
-            </div>
-            <Button
-              className="text-xs-plus h-8 rounded-full px-3"
-              variant="outlined"
-            >
-              اتصال
-            </Button>
-          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 [&_.prefix]:pointer-events-none">
+          <Input
+            label="رمز عبور فعلی"
+            type="password"
+            placeholder="********"
+            value={currentPassword}
+            onChange={(e: any) => setCurrentPassword(e.target.value)}
+            prefix={<LockClosedIcon className="size-4.5" />}
+            className="rounded-xl"
+          />
+          <Input
+            label="رمز عبور جدید"
+            type="password"
+            placeholder="حداقل ۴ کاراکتر"
+            value={newPassword}
+            onChange={(e: any) => setNewPassword(e.target.value)}
+            prefix={<LockClosedIcon className="size-4.5" />}
+            className="rounded-xl"
+          />
+          <Input
+            label="تکرار رمز عبور جدید"
+            type="password"
+            placeholder="********"
+            value={confirmPassword}
+            onChange={(e: any) => setConfirmPassword(e.target.value)}
+            prefix={<LockClosedIcon className="size-4.5" />}
+            className="rounded-xl"
+          />
         </div>
-      </div>
-      <div className="mt-8 flex justify-end space-x-3">
-        <Button className="min-w-[7rem]">انصراف</Button>
-        <Button className="min-w-[7rem]" color="primary">
-          ذخیره
-        </Button>
-      </div>
+
+        <div className="flex justify-end pt-2">
+          <Button type="submit" color="primary" disabled={saving}>
+            {saving ? "در حال ثبت..." : "تغییر رمز عبور"}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

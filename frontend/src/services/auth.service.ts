@@ -50,3 +50,18 @@ export const logoutUser = async (): Promise<void> => {
     console.warn("Logout request warning:", error);
   }
 };
+
+export const changePassword = async (
+  currentPassword: string,
+  newPassword: string
+): Promise<string> => {
+  try {
+    const response = await apiClient.post<{ message: string }>(
+      REST_ENDPOINTS.AUTH.CHANGE_PASSWORD,
+      { currentPassword, newPassword }
+    );
+    return response.data?.message || "رمز عبور با موفقیت تغییر یافت";
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "خطا در تغییر رمز عبور");
+  }
+};

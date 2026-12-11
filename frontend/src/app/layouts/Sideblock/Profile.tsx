@@ -1,15 +1,14 @@
 // Import Dependencies
 import React from "react";
 import {Popover, PopoverButton, PopoverPanel, Transition,} from "@headlessui/react";
-import {ArrowLeftStartOnRectangleIcon, ChatBubbleLeftIcon, Cog6ToothIcon,} from "@heroicons/react/24/outline";
-import {TbCoins, TbUser} from "react-icons/tb";
+import {ArrowLeftStartOnRectangleIcon} from "@heroicons/react/24/outline";
+import {TbUser} from "react-icons/tb";
 import {Link} from "react-router";
 
 // Local Imports
 import {Avatar, AvatarDot, type AvatarProps, Button} from "@/components/ui";
 import {useAuthContext} from "@/app/contexts/auth/context.ts";
-
-// ----------------------------------------------------------------------
+import {getRoleLabel} from "@/utils/role-translator";
 
 interface LinkItem {
     id: string;
@@ -24,40 +23,18 @@ const links: LinkItem[] = [
     {
         id: "1",
         title: "پروفایل",
-        description: "تنظیمات پروفایل شما",
+        description: "مشاهده اطلاعات کاربری و تغییر رمز عبور",
         to: "/settings/general",
         Icon: TbUser,
         color: "warning",
     },
-    {
-        id: "2",
-        title: "پیام‌ها",
-        description: "پیام‌ها و وظایف شما",
-        to: "/apps/chat",
-        Icon: ChatBubbleLeftIcon,
-        color: "info",
-    },
-    {
-        id: "4",
-        title: "صورتحساب",
-        description: "اطلاعات صورتحساب شما",
-        to: "/settings/billing",
-        Icon: TbCoins,
-        color: "error",
-    },
-    {
-        id: "5",
-        title: "تنظیمات",
-        description: "تنظیمات وب‌اپلیکیشن",
-        to: "/settings/appearance",
-        Icon: Cog6ToothIcon,
-        color: "success",
-    },
 ];
 
-
 export function Profile() {
-    const {logout} = useAuthContext();
+    const {logout, user} = useAuthContext();
+    const fullName = user ? `${user.firstName} ${user.lastName}` : "کاربر سامانه";
+    const roleLabel = user?.role ? getRoleLabel(user.role) : "";
+
     return (
         <Popover className="relative flex">
             <PopoverButton
@@ -94,12 +71,13 @@ export function Profile() {
                                     <Link
                                         className="hover:text-primary-600 focus:text-primary-600 dark:text-dark-100 dark:hover:text-primary-400 dark:focus:text-primary-400 text-base font-medium text-gray-700"
                                         to="/settings/general"
+                                        onClick={close}
                                     >
-                                        تراویس فولر
+                                        {fullName}
                                     </Link>
 
                                     <p className="dark:text-dark-300 mt-0.5 text-xs text-gray-400">
-                                        طراح محصول
+                                        {roleLabel}
                                     </p>
                                 </div>
                             </div>
@@ -136,7 +114,6 @@ export function Profile() {
                                 </div>
                             </div>
                         </>
-
                     )}
                 </PopoverPanel>
             </Transition>

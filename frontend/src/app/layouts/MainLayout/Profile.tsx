@@ -1,15 +1,15 @@
 // Import Dependencies
 import {Popover, PopoverButton, PopoverPanel, Transition,} from "@headlessui/react";
-import {ArrowLeftStartOnRectangleIcon, ChatBubbleLeftIcon, Cog6ToothIcon,} from "@heroicons/react/24/outline";
-import {TbCoins, TbUser} from "react-icons/tb";
+import {ArrowLeftStartOnRectangleIcon} from "@heroicons/react/24/outline";
+import {TbUser} from "react-icons/tb";
 import {Link} from "react-router";
 
 // Local Imports
 import {Avatar, AvatarDot, Button} from "@/components/ui";
 import {ColorType} from "@/constants/app";
 import {useAuthContext} from "@/app/contexts/auth/context.ts";
+import {getRoleLabel} from "@/utils/role-translator";
 
-// Define Link Types
 interface LinkItem {
     id: string;
     title: string;
@@ -23,41 +23,18 @@ const links: LinkItem[] = [
     {
         id: "1",
         title: "پروفایل",
-        description: "تنظیمات پروفایل شما",
+        description: "مشاهده اطلاعات کاربری و تغییر رمز عبور",
         to: "/settings/general",
         Icon: TbUser,
         color: "warning",
     },
-    {
-        id: "2",
-        title: "پیام‌ها",
-        description: "پیام‌ها و وظایف شما",
-        to: "/apps/chat",
-        Icon: ChatBubbleLeftIcon,
-        color: "info",
-    },
-    {
-        id: "4",
-        title: "صورتحساب",
-        description: "اطلاعات صورتحساب شما",
-        to: "/settings/billing",
-        Icon: TbCoins,
-        color: "error",
-    },
-    {
-        id: "5",
-        title: "تنظیمات",
-        description: "تنظیمات وب‌اپلیکیشن",
-        to: "/settings/appearance",
-        Icon: Cog6ToothIcon,
-        color: "success",
-    },
 ];
 
-// ----------------------------------------------------------------------
-
 export function Profile() {
-    const {logout} = useAuthContext();
+    const {logout, user} = useAuthContext();
+    const fullName = user ? `${user.firstName} ${user.lastName}` : "کاربر سامانه";
+    const roleLabel = user?.role ? getRoleLabel(user.role) : "";
+
     return (
         <Popover className="relative">
             <PopoverButton
@@ -70,7 +47,6 @@ export function Profile() {
                     <AvatarDot color="success" className="ltr:right-0 rtl:left-0"/>
                 }
                 className="cursor-pointer"
-
             />
             <Transition
                 enter="duration-200 ease-out"
@@ -98,11 +74,12 @@ export function Profile() {
                                     <Link
                                         className="text-base font-medium text-gray-700 hover:text-primary-600 focus:text-primary-600 dark:text-dark-100 dark:hover:text-primary-400 dark:focus:text-primary-400"
                                         to="/settings/general"
+                                        onClick={() => close()}
                                     >
-                                        امیرحسین فدایی
+                                        {fullName}
                                     </Link>
                                     <p className="mt-0.5 text-xs text-gray-400 dark:text-dark-300">
-                                        طراح محصول
+                                        {roleLabel}
                                     </p>
                                 </div>
                             </div>

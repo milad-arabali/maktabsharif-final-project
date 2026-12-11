@@ -56,8 +56,8 @@ export function MainPanel({
                     <Item
                         id={settings.id}
                         component={Link}
-                        to="/settings/appearance"
-                        title="تنظیمات"
+                        to="/settings/general"
+                        title="پروفایل"
                         isActive={activeSegmentPath === settings.path}
                         icon={settings.icon}
                     />
