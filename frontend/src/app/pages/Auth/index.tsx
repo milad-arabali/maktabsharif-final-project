@@ -23,7 +23,7 @@ export default function SignIn() {
         login({
             username: data.username,
             password: data.password,
-        }).then();
+        }).catch(() => {});
     };
 
     return (
