@@ -1,6 +1,7 @@
 package ir.maktabsharif.online_exam.entity;
 
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -11,6 +12,11 @@ import java.util.Set;
 
 @Entity
 @Table(name = "courses")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Course {
 
     @Id
@@ -36,6 +42,7 @@ public class Course {
     @JoinColumn(name = "teacher_id")
     private User teacher;
 
+    @Builder.Default
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "course_students",
@@ -50,149 +57,4 @@ public class Course {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
-
-    public Course() {
-    }
-
-    public Course(Long id, String title, String courseCode, LocalDate startDate, LocalDate endDate, String description, User teacher, Set<User> students) {
-        this.id = id;
-        this.title = title;
-        this.courseCode = courseCode;
-        this.startDate = startDate;
-        this.endDate = endDate;
-        this.description = description;
-        this.teacher = teacher;
-        this.students = students != null ? students : new HashSet<>();
-    }
-
-    public static CourseBuilder builder() {
-        return new CourseBuilder();
-    }
-
-    public static class CourseBuilder {
-        private Long id;
-        private String title;
-        private String courseCode;
-        private LocalDate startDate;
-        private LocalDate endDate;
-        private String description;
-        private User teacher;
-        private Set<User> students = new HashSet<>();
-
-        public CourseBuilder id(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public CourseBuilder title(String title) {
-            this.title = title;
-            return this;
-        }
-
-        public CourseBuilder courseCode(String courseCode) {
-            this.courseCode = courseCode;
-            return this;
-        }
-
-        public CourseBuilder startDate(LocalDate startDate) {
-            this.startDate = startDate;
-            return this;
-        }
-
-        public CourseBuilder endDate(LocalDate endDate) {
-            this.endDate = endDate;
-            return this;
-        }
-
-        public CourseBuilder description(String description) {
-            this.description = description;
-            return this;
-        }
-
-        public CourseBuilder teacher(User teacher) {
-            this.teacher = teacher;
-            return this;
-        }
-
-        public CourseBuilder students(Set<User> students) {
-            this.students = students;
-            return this;
-        }
-
-        public Course build() {
-            return new Course(id, title, courseCode, startDate, endDate, description, teacher, students);
-        }
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getCourseCode() {
-        return courseCode;
-    }
-
-    public void setCourseCode(String courseCode) {
-        this.courseCode = courseCode;
-    }
-
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public User getTeacher() {
-        return teacher;
-    }
-
-    public void setTeacher(User teacher) {
-        this.teacher = teacher;
-    }
-
-    public Set<User> getStudents() {
-        return students;
-    }
-
-    public void setStudents(Set<User> students) {
-        this.students = students;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
 }

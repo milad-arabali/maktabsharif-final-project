@@ -6,9 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import lombok.Data;
 
 import java.util.List;
 
+@Data
 public class QuestionRequest {
 
     @NotBlank(message = "عنوان کوتاه سوال الزامی است")
@@ -30,55 +32,4 @@ public class QuestionRequest {
 
     @Positive(message = "نمره پیش‌فرض باید عددی مثبت باشد")
     private Double defaultScore;
-
-    public QuestionRequest() {
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public QuestionType getType() {
-        return type;
-    }
-
-    public void setType(QuestionType type) {
-        this.type = type;
-    }
-
-    public List<QuestionOptionDto> getOptions() {
-        return options;
-    }
-
-    public void setOptions(List<QuestionOptionDto> options) {
-        this.options = options;
-    }
-
-    public String getSampleAnswer() {
-        return sampleAnswer;
-    }
-
-    public void setSampleAnswer(String sampleAnswer) {
-        this.sampleAnswer = sampleAnswer;
-    }
-
-    public Double getDefaultScore() {
-        return defaultScore;
-    }
-
-    public void setDefaultScore(Double defaultScore) {
-        this.defaultScore = defaultScore;
-    }
 }

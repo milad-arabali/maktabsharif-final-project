@@ -1,6 +1,7 @@
 package ir.maktabsharif.online_exam.entity;
 
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
@@ -12,6 +13,11 @@ import java.time.LocalDateTime;
                 @UniqueConstraint(columnNames = {"submission_id", "exam_question_id"})
         }
 )
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class StudentAnswer {
 
     @Id
@@ -35,63 +41,4 @@ public class StudentAnswer {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
-
-    public StudentAnswer() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public ExamSubmission getSubmission() {
-        return submission;
-    }
-
-    public void setSubmission(ExamSubmission submission) {
-        this.submission = submission;
-    }
-
-    public ExamQuestion getExamQuestion() {
-        return examQuestion;
-    }
-
-    public void setExamQuestion(ExamQuestion examQuestion) {
-        this.examQuestion = examQuestion;
-    }
-
-    public Long getSelectedOptionId() {
-        return selectedOptionId;
-    }
-
-    public void setSelectedOptionId(Long selectedOptionId) {
-        this.selectedOptionId = selectedOptionId;
-    }
-
-    public String getDescriptiveAnswer() {
-        return descriptiveAnswer;
-    }
-
-    public void setDescriptiveAnswer(String descriptiveAnswer) {
-        this.descriptiveAnswer = descriptiveAnswer;
-    }
-
-    public Double getEarnedScore() {
-        return earnedScore;
-    }
-
-    public void setEarnedScore(Double earnedScore) {
-        this.earnedScore = earnedScore;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
 }

@@ -1,6 +1,9 @@
 package ir.maktabsharif.online_exam.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(
@@ -9,6 +12,9 @@ import jakarta.persistence.*;
                 @UniqueConstraint(columnNames = {"exam_id", "question_id"})
         }
 )
+@Getter
+@Setter
+@NoArgsConstructor
 public class ExamQuestion {
 
     @Id
@@ -29,53 +35,10 @@ public class ExamQuestion {
     @Column(nullable = false)
     private Integer questionOrder = 0;
 
-    public ExamQuestion() {
-    }
-
     public ExamQuestion(Exam exam, Question question, Double defaultScore, Integer questionOrder) {
         this.exam = exam;
         this.question = question;
         this.defaultScore = defaultScore;
-        this.questionOrder = questionOrder;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Exam getExam() {
-        return exam;
-    }
-
-    public void setExam(Exam exam) {
-        this.exam = exam;
-    }
-
-    public Question getQuestion() {
-        return question;
-    }
-
-    public void setQuestion(Question question) {
-        this.question = question;
-    }
-
-    public Double getDefaultScore() {
-        return defaultScore;
-    }
-
-    public void setDefaultScore(Double defaultScore) {
-        this.defaultScore = defaultScore;
-    }
-
-    public Integer getQuestionOrder() {
-        return questionOrder;
-    }
-
-    public void setQuestionOrder(Integer questionOrder) {
         this.questionOrder = questionOrder;
     }
 }

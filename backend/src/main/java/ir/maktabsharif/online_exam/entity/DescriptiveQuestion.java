@@ -1,10 +1,14 @@
 package ir.maktabsharif.online_exam.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "descriptive_questions")
 @PrimaryKeyJoinColumn(name = "question_id")
+@Getter
+@Setter
 public class DescriptiveQuestion extends Question {
 
     @Column(length = 3000)
@@ -12,13 +16,5 @@ public class DescriptiveQuestion extends Question {
 
     public DescriptiveQuestion() {
         super(QuestionType.DESCRIPTIVE);
-    }
-
-    public String getSampleAnswer() {
-        return sampleAnswer;
-    }
-
-    public void setSampleAnswer(String sampleAnswer) {
-        this.sampleAnswer = sampleAnswer;
     }
 }

@@ -1,9 +1,15 @@
 package ir.maktabsharif.online_exam.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "question_options")
+@Getter
+@Setter
+@NoArgsConstructor
 public class QuestionOption {
 
     @Id
@@ -23,53 +29,10 @@ public class QuestionOption {
     @JoinColumn(name = "question_id", nullable = false)
     private MultipleChoiceQuestion question;
 
-    public QuestionOption() {
-    }
-
     public QuestionOption(String text, boolean isCorrect, Integer optionOrder, MultipleChoiceQuestion question) {
         this.text = text;
         this.isCorrect = isCorrect;
         this.optionOrder = optionOrder;
-        this.question = question;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getText() {
-        return text;
-    }
-
-    public void setText(String text) {
-        this.text = text;
-    }
-
-    public boolean isCorrect() {
-        return isCorrect;
-    }
-
-    public void setCorrect(boolean correct) {
-        isCorrect = correct;
-    }
-
-    public Integer getOptionOrder() {
-        return optionOrder;
-    }
-
-    public void setOptionOrder(Integer optionOrder) {
-        this.optionOrder = optionOrder;
-    }
-
-    public MultipleChoiceQuestion getQuestion() {
-        return question;
-    }
-
-    public void setQuestion(MultipleChoiceQuestion question) {
         this.question = question;
     }
 }
