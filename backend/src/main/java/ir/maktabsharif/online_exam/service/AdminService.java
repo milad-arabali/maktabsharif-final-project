@@ -5,12 +5,16 @@ import ir.maktabsharif.online_exam.dto.CourseRequest;
 import ir.maktabsharif.online_exam.dto.UpdateUserRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
 import ir.maktabsharif.online_exam.entity.Course;
+import ir.maktabsharif.online_exam.entity.Exam;
+import ir.maktabsharif.online_exam.entity.ExamSubmission;
+import ir.maktabsharif.online_exam.entity.Question;
 import ir.maktabsharif.online_exam.entity.Role;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.entity.UserStatus;
 import ir.maktabsharif.online_exam.repository.CourseRepository;
 import ir.maktabsharif.online_exam.repository.ExamRepository;
 import ir.maktabsharif.online_exam.repository.ExamSubmissionRepository;
+import ir.maktabsharif.online_exam.repository.QuestionRepository;
 import ir.maktabsharif.online_exam.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +31,7 @@ public class AdminService {
     private final CourseRepository courseRepository;
     private final ExamRepository examRepository;
     private final ExamSubmissionRepository examSubmissionRepository;
+    private final QuestionRepository questionRepository;
 
     public List<UserDto> getAllUsers(Role role, UserStatus status, String search) {
         List<User> users = userRepository.findAll();
@@ -85,15 +90,42 @@ public class AdminService {
                 .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
 
         if (user.getRole() == Role.ADMIN) {
-            throw new IllegalStateException("حذف مدیر سامانه امکان‌پذیر نیست");
+            throw new IllegalArgumentException("حذف مدیر سامانه امکان‌پذیر نیست");
         }
 
-        if (!courseRepository.findByTeacherId(userId).isEmpty()) {
-            throw new IllegalStateException("این استاد به یک یا چند دوره تخصیص داده شده است؛ ابتدا استاد دوره را تغییر دهید");
+        List<Course> teachingCourses = courseRepository.findByTeacherId(userId);
+        for (Course course : teachingCourses) {
+            course.setTeacher(null);
+            courseRepository.save(course);
         }
 
-        if (!examRepository.findByTeacherId(userId).isEmpty() || !examSubmissionRepository.findByStudentId(userId).isEmpty()) {
-            throw new IllegalStateException("این کاربر دارای سوابق آزمون است و امکان حذف مستقیم آن وجود ندارد؛ می‌توانید وضعیت آن را به رد شده تغییر دهید");
+        List<Exam> createdExams = examRepository.findByTeacherId(userId);
+        if (!createdExams.isEmpty()) {
+            User adminFallback = userRepository.findByRole(Role.ADMIN).stream()
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("مدیر سامانه یافت نشد"));
+            for (Exam exam : createdExams) {
+                exam.setTeacher(adminFallback);
+                examRepository.save(exam);
+            }
+        }
+
+        List<Question> createdQuestions = questionRepository.findAll().stream()
+                .filter(q -> q.getTeacher() != null && q.getTeacher().getId().equals(userId))
+                .collect(Collectors.toList());
+        if (!createdQuestions.isEmpty()) {
+            User adminFallback = userRepository.findByRole(Role.ADMIN).stream()
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("مدیر سامانه یافت نشد"));
+            for (Question q : createdQuestions) {
+                q.setTeacher(adminFallback);
+                questionRepository.save(q);
+            }
+        }
+
+        List<ExamSubmission> submissions = examSubmissionRepository.findByStudentId(userId);
+        if (!submissions.isEmpty()) {
+            examSubmissionRepository.deleteAll(submissions);
         }
 
         List<Course> enrolledCourses = courseRepository.findCoursesByStudentId(userId);
