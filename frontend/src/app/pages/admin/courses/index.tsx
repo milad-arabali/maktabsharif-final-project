@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Page } from "@/components/shared/Page";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { JalaliDatePicker } from "@/components/shared/JalaliDatePicker";
 import { toJalaliDisplay } from "@/utils/jalali";
 import { Card, Button } from "@/components/ui";
@@ -141,14 +142,25 @@ export default function AdminCoursesPage() {
     }
   };
 
-  const handleDeleteCourse = async (id: number) => {
-    if (!confirm("آیا از حذف این دوره مطمئن هستید؟")) return;
+  const [deletingCourseId, setDeletingCourseId] = useState<number | null>(null);
+  const [deletingCourseLoading, setDeletingCourseLoading] = useState(false);
+
+  const handleDeleteCourse = (id: number) => {
+    setDeletingCourseId(id);
+  };
+
+  const executeDeleteCourse = async () => {
+    if (!deletingCourseId) return;
+    setDeletingCourseLoading(true);
     try {
-      await deleteCourse(id);
+      await deleteCourse(deletingCourseId);
       toast.success("دوره حذف شد");
+      setDeletingCourseId(null);
       fetchData();
     } catch (err: any) {
       toast.error(err.message || "خطا در حذف دوره");
+    } finally {
+      setDeletingCourseLoading(false);
     }
   };
 
@@ -493,6 +505,15 @@ export default function AdminCoursesPage() {
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={Boolean(deletingCourseId)}
+        title="تایید حذف دوره"
+        message="آیا از حذف این دوره مطمئن هستید؟ این عملیات قابل بازگشت نیست."
+        confirmLabel="بله، حذف شود"
+        loading={deletingCourseLoading}
+        onConfirm={executeDeleteCourse}
+        onCancel={() => setDeletingCourseId(null)}
+      />
     </Page>
   );
 }

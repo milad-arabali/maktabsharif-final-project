@@ -14,6 +14,7 @@ import {
 
 import { Page } from "@/components/shared/Page";
 import { Button, Card, Spinner } from "@/components/ui";
+import { toast } from "sonner";
 import { Course } from "@/types/course.types";
 import { Exam } from "@/types/exam.types";
 import {
@@ -123,7 +124,7 @@ export default function TeacherGradingPage() {
       });
       setScoreInputs(initial);
     } catch (err: any) {
-      alert(err?.response?.data?.message || "خطا در دریافت پاسخ‌های دانشجو");
+      toast.error(err?.response?.data?.message || "خطا در دریافت پاسخ‌های دانشجو");
     } finally {
       setLoadingDetail(false);
     }

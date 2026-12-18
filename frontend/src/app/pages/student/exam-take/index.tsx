@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Button, Card, Spinner } from "@/components/ui";
 import {
   ExamSession,
@@ -31,6 +32,7 @@ export default function StudentExamTakePage() {
   const [savingStatus, setSavingStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [submitting, setSubmitting] = useState(false);
   const [submittedResult, setSubmittedResult] = useState<StudentExamSummary | null>(null);
+  const [confirmSubmitMsg, setConfirmSubmitMsg] = useState<string | null>(null);
 
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoSubmittedRef = useRef(false);
@@ -149,10 +151,10 @@ export default function StudentExamTakePage() {
     setCurrentIndex(targetIndex);
   };
 
-  const handleSubmitExam = async (isAuto = false) => {
+  const handleSubmitExam = async (isAuto = false, confirmed = false) => {
     if (!id || submitting || submittedResult) return;
 
-    if (!isAuto) {
+    if (!isAuto && !confirmed) {
       const unansweredCount = questions.filter((q) =>
         q.type === "MULTIPLE_CHOICE"
           ? !q.selectedOptionId
@@ -164,11 +166,11 @@ export default function StudentExamTakePage() {
           ? `شما به ${unansweredCount} سوال پاسخ نداده‌اید (بدون نمره منفی). آیا از ارسال نهایی آزمون مطمئن هستید؟`
           : "آیا از ارسال نهایی و پایان آزمون مطمئن هستید؟";
 
-      if (!window.confirm(msg)) {
-        return;
-      }
+      setConfirmSubmitMsg(msg);
+      return;
     }
 
+    setConfirmSubmitMsg(null);
     setSubmitting(true);
     try {
 
@@ -425,6 +427,17 @@ export default function StudentExamTakePage() {
           </Card>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(confirmSubmitMsg)}
+        title="ارسال و پایان آزمون"
+        message={confirmSubmitMsg || ""}
+        confirmLabel="بله، ارسال شود"
+        variant="primary"
+        loading={submitting}
+        onConfirm={() => handleSubmitExam(false, true)}
+        onCancel={() => setConfirmSubmitMsg(null)}
+      />
     </Page>
   );
 }

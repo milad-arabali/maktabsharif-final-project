@@ -13,7 +13,9 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Button, Card, Input, Spinner } from "@/components/ui";
+import { toast } from "sonner";
 import { Course } from "@/types/course.types";
 import { Exam } from "@/types/exam.types";
 import {
@@ -296,61 +298,86 @@ export default function TeacherQuestionBankPage() {
     }
   };
 
+  const [confirmState, setConfirmState] = useState<{
+    type: "removeFromExam" | "deleteFromBank";
+    item: any;
+    title: string;
+    message: string;
+  } | null>(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+
   const handleUpdateScore = async (eq: ExamQuestionItem) => {
     const val = Number(scoreEdits[eq.examQuestionId]);
     if (!val || val <= 0) {
-      alert("نمره پیش‌فرض باید عددی مثبت باشد.");
+      toast.error("نمره پیش‌فرض باید عددی مثبت باشد.");
       return;
     }
     setSavingScoreId(eq.examQuestionId);
     try {
       await teacherService.updateExamQuestionScore(selectedExamId, eq.examQuestionId, val);
+      toast.success("نمره سوال بروزرسانی شد");
       await fetchExamQuestions(selectedExamId);
     } catch (err: any) {
-      alert(err?.response?.data?.message || "خطا در بروزرسانی نمره سوال");
+      toast.error(err?.response?.data?.message || "خطا در بروزرسانی نمره سوال");
     } finally {
       setSavingScoreId(null);
     }
   };
 
-  const handleRemoveFromExam = async (eq: ExamQuestionItem) => {
-    if (!window.confirm(`آیا سوال «${eq.question.title}» از این آزمون حذف شود؟ (در بانک سوالات باقی می‌ماند)`)) {
-      return;
-    }
-    try {
-      await teacherService.removeQuestionFromExam(selectedExamId, eq.examQuestionId);
-      fetchExamQuestions(selectedExamId);
-    } catch (err: any) {
-      alert(err?.response?.data?.message || "خطا در حذف سوال از آزمون");
-    }
+  const handleRemoveFromExam = (eq: ExamQuestionItem) => {
+    setConfirmState({
+      type: "removeFromExam",
+      item: eq,
+      title: "حذف سوال از آزمون",
+      message: `آیا سوال «${eq.question.title}» از این آزمون حذف شود؟ (در بانک سوالات باقی می‌ماند)`,
+    });
   };
 
   const handleAddFromBank = async (questionId: number) => {
     const score = Number(pickerScores[questionId] || "1");
     if (!score || score <= 0) {
-      alert("نمره پیش‌فرض باید عددی مثبت باشد.");
+      toast.error("نمره پیش‌فرض باید عددی مثبت باشد.");
       return;
     }
     setAddingBankQId(questionId);
     try {
       await teacherService.addQuestionFromBankToExam(selectedExamId, questionId, score);
+      toast.success("سوال به آزمون اضافه شد");
       await fetchExamQuestions(selectedExamId);
     } catch (err: any) {
-      alert(err?.response?.data?.message || "خطا در افزودن سوال از بانک به آزمون");
+      toast.error(err?.response?.data?.message || "خطا در افزودن سوال از بانک به آزمون");
     } finally {
       setAddingBankQId(null);
     }
   };
 
-  const handleDeleteFromBank = async (q: Question) => {
-    if (!window.confirm(`آیا سوال «${q.title}» به طور کامل از بانک سوالات حذف شود؟`)) {
-      return;
-    }
+  const handleDeleteFromBank = (q: Question) => {
+    setConfirmState({
+      type: "deleteFromBank",
+      item: q,
+      title: "حذف سوال از بانک سوالات",
+      message: `آیا سوال «${q.title}» به طور کامل از بانک سوالات حذف شود؟`,
+    });
+  };
+
+  const executeConfirm = async () => {
+    if (!confirmState) return;
+    setConfirmLoading(true);
     try {
-      await teacherService.deleteQuestionFromBank(q.id);
-      fetchBankQuestions(selectedCourseId);
+      if (confirmState.type === "removeFromExam") {
+        await teacherService.removeQuestionFromExam(selectedExamId, confirmState.item.examQuestionId);
+        toast.success("سوال از آزمون حذف شد");
+        fetchExamQuestions(selectedExamId);
+      } else {
+        await teacherService.deleteQuestionFromBank(confirmState.item.id);
+        toast.success("سوال از بانک سوالات حذف شد");
+        fetchBankQuestions(selectedCourseId);
+      }
+      setConfirmState(null);
     } catch (err: any) {
-      alert(err?.response?.data?.message || "خطا در حذف سوال از بانک سوالات");
+      toast.error(err?.response?.data?.message || "خطا در انجام عملیات");
+    } finally {
+      setConfirmLoading(false);
     }
   };
 
@@ -1058,6 +1085,16 @@ export default function TeacherQuestionBankPage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(confirmState)}
+        title={confirmState?.title || ""}
+        message={confirmState?.message || ""}
+        confirmLabel="بله، حذف شود"
+        loading={confirmLoading}
+        onConfirm={executeConfirm}
+        onCancel={() => setConfirmState(null)}
+      />
     </Page>
   );
 }

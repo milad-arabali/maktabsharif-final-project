@@ -12,7 +12,9 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Button, Card, Input, Spinner } from "@/components/ui";
+import { toast } from "sonner";
 import { Course } from "@/types/course.types";
 import { Exam, ExamPayload } from "@/types/exam.types";
 import { teacherService } from "@/services/teacher.service";
@@ -135,15 +137,25 @@ export default function TeacherExamsPage() {
     }
   };
 
-  const handleDeleteExam = async (examId: number, title: string) => {
-    if (!window.confirm(`آیا از حذف آزمون «${title}» مطمئن هستید؟`)) {
-      return;
-    }
+  const [deletingExam, setDeletingExam] = useState<{ id: number; title: string } | null>(null);
+  const [deletingLoading, setDeletingLoading] = useState(false);
+
+  const handleDeleteExam = (examId: number, title: string) => {
+    setDeletingExam({ id: examId, title });
+  };
+
+  const executeDeleteExam = async () => {
+    if (!deletingExam) return;
+    setDeletingLoading(true);
     try {
-      await teacherService.deleteExam(examId);
+      await teacherService.deleteExam(deletingExam.id);
+      toast.success("آزمون با موفقیت حذف شد");
+      setDeletingExam(null);
       fetchExams(selectedCourseId);
     } catch (err: any) {
-      alert(err?.response?.data?.message || "خطا در حذف آزمون");
+      toast.error(err?.response?.data?.message || "خطا در حذف آزمون");
+    } finally {
+      setDeletingLoading(false);
     }
   };
 
@@ -365,6 +377,16 @@ export default function TeacherExamsPage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(deletingExam)}
+        title="تایید حذف آزمون"
+        message={`آیا از حذف آزمون «${deletingExam?.title || ""}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`}
+        confirmLabel="بله، حذف شود"
+        loading={deletingLoading}
+        onConfirm={executeDeleteExam}
+        onCancel={() => setDeletingExam(null)}
+      />
     </Page>
   );
 }

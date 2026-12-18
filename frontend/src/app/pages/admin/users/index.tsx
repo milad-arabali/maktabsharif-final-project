@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Page } from "@/components/shared/Page";
-import { Card, Button, Badge } from "@/components/ui";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { Card, Button } from "@/components/ui";
 import {
   CheckIcon,
   XMarkIcon,
   PencilSquareIcon,
   TrashIcon,
   MagnifyingGlassIcon,
-  UserPlusIcon,
 } from "@heroicons/react/24/outline";
 import { getAdminUsers, approveUser, rejectUser, updateUser, deleteUser } from "@/services/admin.service";
 import { User } from "@/types/user.types";
@@ -92,25 +92,34 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleReject = async (id: number) => {
-    if (!confirm("آیا از رد ثبت‌نام این کاربر مطمئن هستید؟")) return;
-    try {
-      await rejectUser(id);
-      toast.success("ثبت‌نام کاربر رد شد");
-      fetchUsers();
-    } catch (err: any) {
-      toast.error(err.message || "خطا در رد کاربر");
-    }
+  const [confirmAction, setConfirmAction] = useState<{ type: "reject" | "delete"; id: number } | null>(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+
+  const handleReject = (id: number) => {
+    setConfirmAction({ type: "reject", id });
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("آیا از حذف این کاربر مطمئن هستید؟")) return;
+  const handleDelete = (id: number) => {
+    setConfirmAction({ type: "delete", id });
+  };
+
+  const executeConfirm = async () => {
+    if (!confirmAction) return;
+    setConfirmLoading(true);
     try {
-      await deleteUser(id);
-      toast.success("کاربر حذف شد");
+      if (confirmAction.type === "reject") {
+        await rejectUser(confirmAction.id);
+        toast.success("ثبت‌نام کاربر رد شد");
+      } else {
+        await deleteUser(confirmAction.id);
+        toast.success("کاربر حذف شد");
+      }
+      setConfirmAction(null);
       fetchUsers();
     } catch (err: any) {
-      toast.error(err.message || "خطا در حذف کاربر");
+      toast.error(err.message || (confirmAction.type === "reject" ? "خطا در رد کاربر" : "خطا در حذف کاربر"));
+    } finally {
+      setConfirmLoading(false);
     }
   };
 
@@ -369,6 +378,19 @@ export default function AdminUsersPage() {
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={Boolean(confirmAction)}
+        title={confirmAction?.type === "reject" ? "تایید رد ثبت‌نام" : "تایید حذف کاربر"}
+        message={
+          confirmAction?.type === "reject"
+            ? "آیا از رد ثبت‌نام این کاربر مطمئن هستید؟"
+            : "آیا از حذف این کاربر مطمئن هستید؟ این عملیات قابل بازگشت نیست."
+        }
+        confirmLabel={confirmAction?.type === "reject" ? "بله، رد شود" : "بله، حذف شود"}
+        loading={confirmLoading}
+        onConfirm={executeConfirm}
+        onCancel={() => setConfirmAction(null)}
+      />
     </Page>
   );
 }
