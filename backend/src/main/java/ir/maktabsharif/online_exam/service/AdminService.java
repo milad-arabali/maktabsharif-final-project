@@ -9,7 +9,10 @@ import ir.maktabsharif.online_exam.entity.Role;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.entity.UserStatus;
 import ir.maktabsharif.online_exam.repository.CourseRepository;
+import ir.maktabsharif.online_exam.repository.ExamRepository;
+import ir.maktabsharif.online_exam.repository.ExamSubmissionRepository;
 import ir.maktabsharif.online_exam.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,15 +20,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class AdminService {
 
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
-
-    public AdminService(UserRepository userRepository, CourseRepository courseRepository) {
-        this.userRepository = userRepository;
-        this.courseRepository = courseRepository;
-    }
+    private final ExamRepository examRepository;
+    private final ExamSubmissionRepository examSubmissionRepository;
 
     public List<UserDto> getAllUsers(Role role, UserStatus status, String search) {
         List<User> users = userRepository.findAll();
@@ -82,6 +83,25 @@ public class AdminService {
     public void deleteUser(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
+
+        if (user.getRole() == Role.ADMIN) {
+            throw new IllegalStateException("حذف مدیر سامانه امکان‌پذیر نیست");
+        }
+
+        if (!courseRepository.findByTeacherId(userId).isEmpty()) {
+            throw new IllegalStateException("این استاد به یک یا چند دوره تخصیص داده شده است؛ ابتدا استاد دوره را تغییر دهید");
+        }
+
+        if (!examRepository.findByTeacherId(userId).isEmpty() || !examSubmissionRepository.findByStudentId(userId).isEmpty()) {
+            throw new IllegalStateException("این کاربر دارای سوابق آزمون است و امکان حذف مستقیم آن وجود ندارد؛ می‌توانید وضعیت آن را به رد شده تغییر دهید");
+        }
+
+        List<Course> enrolledCourses = courseRepository.findCoursesByStudentId(userId);
+        for (Course course : enrolledCourses) {
+            course.getStudents().remove(user);
+            courseRepository.save(course);
+        }
+
         userRepository.delete(user);
     }
 

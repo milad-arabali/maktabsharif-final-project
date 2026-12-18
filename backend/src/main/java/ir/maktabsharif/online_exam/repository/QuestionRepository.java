@@ -18,7 +18,7 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
 
     @Query("SELECT q FROM Question q WHERE q.course.id = :courseId " +
            "AND (:type IS NULL OR q.type = :type) " +
-           "AND (:search IS NULL OR LOWER(q.title) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(q.content) LIKE LOWER(CONCAT('%', :search, '%'))) " +
+           "AND (:search IS NULL OR LOWER(q.title) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) OR LOWER(q.content) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))) " +
            "ORDER BY q.createdAt DESC")
     List<Question> searchCourseQuestionBank(@Param("courseId") Long courseId,
                                             @Param("type") QuestionType type,
