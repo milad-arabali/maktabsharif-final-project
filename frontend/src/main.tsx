@@ -8,7 +8,12 @@ import "simplebar-react/dist/simplebar.min.css";
 
 import "./styles/index.css";
 import "./styles/global.scss";
-// Auto-reload if dynamic chunks fail to load after a new deployment
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    regs.forEach((r) => r.unregister());
+  });
+}
+
 window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();
   window.location.reload();
