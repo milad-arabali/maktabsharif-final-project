@@ -12,6 +12,7 @@ import ir.maktabsharif.online_exam.enums.Role;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.enums.UserStatus;
 import ir.maktabsharif.online_exam.repository.CourseRepository;
+import ir.maktabsharif.online_exam.repository.ExamQuestionRepository;
 import ir.maktabsharif.online_exam.repository.ExamRepository;
 import ir.maktabsharif.online_exam.repository.ExamSubmissionRepository;
 import ir.maktabsharif.online_exam.repository.QuestionRepository;
@@ -30,6 +31,7 @@ public class AdminService {
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
     private final ExamRepository examRepository;
+    private final ExamQuestionRepository examQuestionRepository;
     private final ExamSubmissionRepository examSubmissionRepository;
     private final QuestionRepository questionRepository;
 
@@ -210,6 +212,22 @@ public class AdminService {
     public void deleteCourse(Long courseId) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new IllegalArgumentException("دوره با این شناسه یافت نشد"));
+
+        List<Exam> exams = examRepository.findByCourseId(courseId);
+        for (Exam exam : exams) {
+            examSubmissionRepository.deleteAll(
+                    examSubmissionRepository.findByExamIdOrderBySubmittedAtDesc(exam.getId())
+            );
+            examQuestionRepository.deleteAll(
+                    examQuestionRepository.findByExamIdOrderByQuestionOrderAscIdAsc(exam.getId())
+            );
+        }
+        examRepository.deleteAll(exams);
+
+        List<Question> bankQuestions = questionRepository.findByCourseIdOrderByCreatedAtDesc(courseId);
+        questionRepository.deleteAll(bankQuestions);
+
+        course.getStudents().clear();
         courseRepository.delete(course);
     }
 

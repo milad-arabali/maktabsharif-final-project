@@ -9,7 +9,9 @@ import ir.maktabsharif.online_exam.entity.Exam;
 import ir.maktabsharif.online_exam.enums.Role;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.repository.CourseRepository;
+import ir.maktabsharif.online_exam.repository.ExamQuestionRepository;
 import ir.maktabsharif.online_exam.repository.ExamRepository;
+import ir.maktabsharif.online_exam.repository.ExamSubmissionRepository;
 import ir.maktabsharif.online_exam.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,11 +25,19 @@ public class TeacherService {
 
     private final CourseRepository courseRepository;
     private final ExamRepository examRepository;
+    private final ExamQuestionRepository examQuestionRepository;
+    private final ExamSubmissionRepository examSubmissionRepository;
     private final UserRepository userRepository;
 
-    public TeacherService(CourseRepository courseRepository, ExamRepository examRepository, UserRepository userRepository) {
+    public TeacherService(CourseRepository courseRepository,
+                          ExamRepository examRepository,
+                          ExamQuestionRepository examQuestionRepository,
+                          ExamSubmissionRepository examSubmissionRepository,
+                          UserRepository userRepository) {
         this.courseRepository = courseRepository;
         this.examRepository = examRepository;
+        this.examQuestionRepository = examQuestionRepository;
+        this.examSubmissionRepository = examSubmissionRepository;
         this.userRepository = userRepository;
     }
 
@@ -113,6 +123,12 @@ public class TeacherService {
 
         validateTeacherExamAccess(exam, teacherId);
 
+        examSubmissionRepository.deleteAll(
+                examSubmissionRepository.findByExamIdOrderBySubmittedAtDesc(examId)
+        );
+        examQuestionRepository.deleteAll(
+                examQuestionRepository.findByExamIdOrderByQuestionOrderAscIdAsc(examId)
+        );
         examRepository.delete(exam);
     }
 
