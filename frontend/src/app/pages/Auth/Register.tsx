@@ -32,7 +32,6 @@ export default function Register() {
     const {
         register,
         handleSubmit,
-        watch,
         setError,
         formState: { errors },
     } = useForm<RegisterFormValues>({
@@ -41,8 +40,6 @@ export default function Register() {
             role: "STUDENT",
         },
     });
-
-    const selectedRole = watch("role");
 
     const onSubmit = async (data: RegisterFormValues) => {
         setServerError(null);
@@ -119,17 +116,11 @@ export default function Register() {
                             <form onSubmit={handleSubmit(onSubmit)} autoComplete="off" className="space-y-4">
 
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
+                                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-2">
                                         نقش کاربری
                                     </label>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <label
-                                            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-sm font-medium cursor-pointer transition-all ${
-                                                selectedRole === "STUDENT"
-                                                    ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-400 dark:border-primary-500"
-                                                    : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-dark-600 dark:text-dark-300"
-                                            }`}
-                                        >
+                                    <div className="flex items-center gap-6">
+                                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-dark-200 cursor-pointer">
                                             <input
                                                 type="radio"
                                                 value="STUDENT"
@@ -138,13 +129,7 @@ export default function Register() {
                                             />
                                             <span>دانشجو</span>
                                         </label>
-                                        <label
-                                            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-sm font-medium cursor-pointer transition-all ${
-                                                selectedRole === "TEACHER"
-                                                    ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-400 dark:border-primary-500"
-                                                    : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-dark-600 dark:text-dark-300"
-                                            }`}
-                                        >
+                                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-dark-200 cursor-pointer">
                                             <input
                                                 type="radio"
                                                 value="TEACHER"
