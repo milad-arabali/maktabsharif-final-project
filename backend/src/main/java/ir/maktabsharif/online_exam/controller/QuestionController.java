@@ -1,7 +1,7 @@
 package ir.maktabsharif.online_exam.controller;
 
 import ir.maktabsharif.online_exam.dto.*;
-import ir.maktabsharif.online_exam.entity.QuestionType;
+import ir.maktabsharif.online_exam.enums.QuestionType;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.service.QuestionService;
 import jakarta.validation.Valid;

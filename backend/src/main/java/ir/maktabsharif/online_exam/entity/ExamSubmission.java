@@ -1,5 +1,7 @@
 package ir.maktabsharif.online_exam.entity;
 
+import ir.maktabsharif.online_exam.enums.*;
+
 import jakarta.persistence.*;
 import lombok.*;
 

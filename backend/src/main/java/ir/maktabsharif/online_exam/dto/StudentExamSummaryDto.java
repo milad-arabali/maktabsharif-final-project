@@ -1,6 +1,6 @@
 package ir.maktabsharif.online_exam.dto;
 
-import ir.maktabsharif.online_exam.entity.SubmissionStatus;
+import ir.maktabsharif.online_exam.enums.SubmissionStatus;
 import lombok.Data;
 
 @Data

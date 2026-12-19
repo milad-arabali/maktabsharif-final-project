@@ -1,6 +1,6 @@
 package ir.maktabsharif.online_exam.dto;
 
-import ir.maktabsharif.online_exam.entity.QuestionType;
+import ir.maktabsharif.online_exam.enums.QuestionType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

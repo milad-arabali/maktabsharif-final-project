@@ -1,8 +1,8 @@
 package ir.maktabsharif.online_exam.dto;
 
-import ir.maktabsharif.online_exam.entity.Role;
+import ir.maktabsharif.online_exam.enums.Role;
 import ir.maktabsharif.online_exam.entity.User;
-import ir.maktabsharif.online_exam.entity.UserStatus;
+import ir.maktabsharif.online_exam.enums.UserStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

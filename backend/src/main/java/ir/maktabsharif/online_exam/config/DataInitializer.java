@@ -1,8 +1,8 @@
 package ir.maktabsharif.online_exam.config;
 
-import ir.maktabsharif.online_exam.entity.Role;
+import ir.maktabsharif.online_exam.enums.Role;
 import ir.maktabsharif.online_exam.entity.User;
-import ir.maktabsharif.online_exam.entity.UserStatus;
+import ir.maktabsharif.online_exam.enums.UserStatus;
 import ir.maktabsharif.online_exam.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

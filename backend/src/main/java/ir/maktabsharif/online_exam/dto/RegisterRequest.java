@@ -1,6 +1,6 @@
 package ir.maktabsharif.online_exam.dto;
 
-import ir.maktabsharif.online_exam.entity.Role;
+import ir.maktabsharif.online_exam.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

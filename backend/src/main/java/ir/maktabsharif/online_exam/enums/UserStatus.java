@@ -1,4 +1,4 @@
-package ir.maktabsharif.online_exam.entity;
+package ir.maktabsharif.online_exam.enums;
 
 public enum UserStatus {
     PENDING,

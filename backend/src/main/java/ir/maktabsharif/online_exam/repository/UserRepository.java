@@ -1,8 +1,8 @@
 package ir.maktabsharif.online_exam.repository;
 
-import ir.maktabsharif.online_exam.entity.Role;
+import ir.maktabsharif.online_exam.enums.Role;
 import ir.maktabsharif.online_exam.entity.User;
-import ir.maktabsharif.online_exam.entity.UserStatus;
+import ir.maktabsharif.online_exam.enums.UserStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

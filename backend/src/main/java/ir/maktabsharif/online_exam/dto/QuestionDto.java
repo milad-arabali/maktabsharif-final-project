@@ -3,7 +3,7 @@ package ir.maktabsharif.online_exam.dto;
 import ir.maktabsharif.online_exam.entity.DescriptiveQuestion;
 import ir.maktabsharif.online_exam.entity.MultipleChoiceQuestion;
 import ir.maktabsharif.online_exam.entity.Question;
-import ir.maktabsharif.online_exam.entity.QuestionType;
+import ir.maktabsharif.online_exam.enums.QuestionType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

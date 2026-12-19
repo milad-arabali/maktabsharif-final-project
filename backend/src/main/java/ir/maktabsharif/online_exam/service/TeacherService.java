@@ -6,7 +6,7 @@ import ir.maktabsharif.online_exam.dto.ExamRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
 import ir.maktabsharif.online_exam.entity.Course;
 import ir.maktabsharif.online_exam.entity.Exam;
-import ir.maktabsharif.online_exam.entity.Role;
+import ir.maktabsharif.online_exam.enums.Role;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.repository.CourseRepository;
 import ir.maktabsharif.online_exam.repository.ExamRepository;

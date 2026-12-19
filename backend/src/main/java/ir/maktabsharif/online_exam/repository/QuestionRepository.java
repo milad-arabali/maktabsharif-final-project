@@ -1,7 +1,7 @@
 package ir.maktabsharif.online_exam.repository;
 
 import ir.maktabsharif.online_exam.entity.Question;
-import ir.maktabsharif.online_exam.entity.QuestionType;
+import ir.maktabsharif.online_exam.enums.QuestionType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
