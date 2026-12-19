@@ -33,11 +33,11 @@ import { User } from "@/types/user.types";
 import { toast } from "sonner";
 
 const courseSchema = yup.object().shape({
-  title: yup.string().trim().required("عنوان دوره الزامی است"),
-  courseCode: yup.string().trim().required("شناسه یکتای دوره الزامی است"),
+  title: yup.string().trim().max(100, "عنوان دوره حداکثر ۱۰۰ کاراکتر می‌تواند باشد").required("عنوان دوره الزامی است"),
+  courseCode: yup.string().trim().max(50, "شناسه یکتا حداکثر ۵۰ کاراکتر می‌تواند باشد").required("شناسه یکتای دوره الزامی است"),
   startDate: yup.string().required("تاریخ شروع الزامی است"),
   endDate: yup.string().required("تاریخ پایان الزامی است"),
-  description: yup.string().optional().default(""),
+  description: yup.string().max(500, "توضیحات حداکثر ۵۰۰ کاراکتر می‌تواند باشد").optional().default(""),
   teacherId: yup.string().optional().default(""),
 });
 
@@ -60,6 +60,7 @@ export default function AdminCoursesPage() {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<CourseFormValues>({
+    mode: "all",
     resolver: yupResolver(courseSchema),
     defaultValues: {
       title: "",
@@ -355,7 +356,11 @@ export default function AdminCoursesPage() {
                       type="text"
                       placeholder="مثلاً برنامه‌نویسی پیشرفته جاوا"
                       {...register("title")}
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                      className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                        errors.title
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                      }`}
                     />
                     {errors.title && (
                       <p className="mt-1 text-[11px] text-red-500">{errors.title.message}</p>
@@ -367,7 +372,11 @@ export default function AdminCoursesPage() {
                       type="text"
                       placeholder="مثلاً CS-101"
                       {...register("courseCode")}
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                      className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                        errors.courseCode
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                      }`}
                     />
                     {errors.courseCode && (
                       <p className="mt-1 text-[11px] text-red-500">{errors.courseCode.message}</p>

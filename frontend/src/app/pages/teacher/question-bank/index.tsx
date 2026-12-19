@@ -33,14 +33,14 @@ import { teacherService } from "@/services/teacher.service";
 
 const questionSchema = yup.object().shape({
   type: yup.string().oneOf(["MULTIPLE_CHOICE", "DESCRIPTIVE"]).required(),
-  title: yup.string().trim().required("عنوان کوتاه سوال الزامی است"),
-  content: yup.string().trim().required("صورت سوال الزامی است"),
+  title: yup.string().trim().max(150, "عنوان سوال حداکثر ۱۵۰ کاراکتر می‌تواند باشد").required("عنوان کوتاه سوال الزامی است"),
+  content: yup.string().trim().max(3000, "صورت سوال حداکثر ۳۰۰۰ کاراکتر می‌تواند باشد").required("صورت سوال الزامی است"),
   defaultScore: yup
     .number()
     .typeError("نمره پیش‌فرض باید عدد باشد")
     .positive("نمره پیش‌فرض باید بیشتر از صفر باشد")
     .default(1),
-  sampleAnswer: yup.string().optional().default(""),
+  sampleAnswer: yup.string().max(3000, "پاسخ نمونه حداکثر ۳۰۰۰ کاراکتر می‌تواند باشد").optional().default(""),
 });
 
 type QuestionFormValues = yup.InferType<typeof questionSchema>;
@@ -85,6 +85,7 @@ export default function TeacherQuestionBankPage() {
     setValue: setQuestionValue,
     formState: { errors: questionErrors, isSubmitting: savingQuestion },
   } = useForm<QuestionFormValues>({
+    mode: "all",
     resolver: yupResolver(questionSchema),
     defaultValues: {
       type: "MULTIPLE_CHOICE",
@@ -937,7 +938,11 @@ export default function TeacherQuestionBankPage() {
                     rows={3}
                     placeholder="متن کامل سوال را اینجا بنویسید..."
                     {...registerQuestion("content")}
-                    className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 focus:outline-hidden dark:bg-dark-card dark:text-gray-200 ${
+                      questionErrors.content
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-gray-300 focus:border-primary-500 dark:border-dark-border"
+                    }`}
                   />
                   {questionErrors.content && (
                     <p className="mt-1 text-[11px] text-red-500">{questionErrors.content.message}</p>

@@ -23,13 +23,13 @@ import { Exam, ExamPayload } from "@/types/exam.types";
 import { teacherService } from "@/services/teacher.service";
 
 const examSchema = yup.object().shape({
-  title: yup.string().trim().required("عنوان آزمون الزامی است"),
+  title: yup.string().trim().max(150, "عنوان آزمون حداکثر ۱۵۰ کاراکتر می‌تواند باشد").required("عنوان آزمون الزامی است"),
   durationMinutes: yup
     .number()
     .typeError("مدت زمان باید عدد باشد")
     .min(1, "مدت زمان آزمون باید حداقل ۱ دقیقه باشد")
     .required("مدت زمان آزمون الزامی است"),
-  description: yup.string().optional().default(""),
+  description: yup.string().max(1000, "توضیحات حداکثر ۱۰۰۰ کاراکتر می‌تواند باشد").optional().default(""),
 });
 
 type ExamFormValues = yup.InferType<typeof examSchema>;
@@ -55,6 +55,7 @@ export default function TeacherExamsPage() {
     reset,
     formState: { errors: formErrors, isSubmitting: saving },
   } = useForm<ExamFormValues>({
+    mode: "all",
     resolver: yupResolver(examSchema),
     defaultValues: {
       title: "",
@@ -368,8 +369,15 @@ export default function TeacherExamsPage() {
                     rows={3}
                     placeholder="توضیحات لازم برای دانشجویان..."
                     {...register("description")}
-                    className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 shadow-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 shadow-xs focus:outline-hidden dark:bg-dark-card dark:text-gray-200 ${
+                      formErrors.description
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-gray-300 focus:border-primary-500 dark:border-dark-border"
+                    }`}
                   />
+                  {formErrors.description && (
+                    <p className="mt-1 text-[11px] text-red-500">{formErrors.description.message}</p>
+                  )}
                 </div>
 
                 <div className="mt-6 flex items-center justify-end gap-3 pt-2">

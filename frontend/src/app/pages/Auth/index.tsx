@@ -16,6 +16,7 @@ export default function SignIn() {
         handleSubmit,
         formState: {errors},
     } = useForm({
+        mode: "all",
         resolver: yupResolver(schema),
     });
 

@@ -17,8 +17,8 @@ import { User } from "@/types/user.types";
 import { toast } from "sonner";
 
 const editUserSchema = yup.object().shape({
-  firstName: yup.string().trim().required("نام الزامی است"),
-  lastName: yup.string().trim().required("نام خانوادگی الزامی است"),
+  firstName: yup.string().trim().max(50, "نام حداکثر ۵۰ کاراکتر می‌تواند باشد").required("نام الزامی است"),
+  lastName: yup.string().trim().max(50, "نام خانوادگی حداکثر ۵۰ کاراکتر می‌تواند باشد").required("نام خانوادگی الزامی است"),
   role: yup.string().oneOf(["TEACHER", "STUDENT"], "نقش نامعتبر است").required("نقش الزامی است"),
 });
 
@@ -39,6 +39,7 @@ export default function AdminUsersPage() {
     reset: resetEditForm,
     formState: { errors: editErrors, isSubmitting: savingEdit },
   } = useForm<EditUserFormValues>({
+    mode: "all",
     resolver: yupResolver(editUserSchema),
   });
 
@@ -359,7 +360,11 @@ export default function AdminUsersPage() {
                   <input
                     type="text"
                     {...registerEdit("firstName")}
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                      editErrors.firstName
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                    }`}
                   />
                   {editErrors.firstName && (
                     <p className="mt-1 text-[11px] text-red-500">{editErrors.firstName.message}</p>
@@ -370,7 +375,11 @@ export default function AdminUsersPage() {
                   <input
                     type="text"
                     {...registerEdit("lastName")}
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                      editErrors.lastName
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                    }`}
                   />
                   {editErrors.lastName && (
                     <p className="mt-1 text-[11px] text-red-500">{editErrors.lastName.message}</p>

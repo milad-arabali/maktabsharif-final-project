@@ -11,12 +11,27 @@ import logoImage from "@/assets/logo.png";
 import { registerUser } from "@/services";
 
 const registerSchema = yup.object().shape({
-    firstName: yup.string().required("نام الزامی است"),
-    lastName: yup.string().required("نام خانوادگی الزامی است"),
-    nationalCode: yup.string().matches(/^\d{10}$/, "کد ملی باید دقیقاً ۱۰ رقم عددی باشد").required("کد ملی الزامی است"),
-    username: yup.string().min(3, "نام کاربری حداقل ۳ کاراکتر باشد").required("نام کاربری الزامی است"),
-    password: yup.string().min(4, "رمز عبور حداقل ۴ کاراکتر باشد").required("رمز عبور الزامی است"),
-    email: yup.string().email("فرمت ایمیل نامعتبر است").optional().nullable(),
+    firstName: yup.string().trim().max(50, "نام حداکثر ۵۰ کاراکتر می‌تواند باشد").required("نام الزامی است"),
+    lastName: yup.string().trim().max(50, "نام خانوادگی حداکثر ۵۰ کاراکتر می‌تواند باشد").required("نام خانوادگی الزامی است"),
+    nationalCode: yup
+        .string()
+        .trim()
+        .matches(/^\d{10}$/, "کد ملی باید دقیقاً ۱۰ رقم عددی باشد")
+        .required("کد ملی الزامی است"),
+    username: yup
+        .string()
+        .trim()
+        .min(3, "نام کاربری حداقل ۳ کاراکتر باشد")
+        .max(50, "نام کاربری حداکثر ۵۰ کاراکتر باشد")
+        .required("نام کاربری الزامی است"),
+    password: yup.string().min(4, "رمز عبور باید حداقل ۴ کاراکتر باشد").required("رمز عبور الزامی است"),
+    email: yup
+        .string()
+        .trim()
+        .transform((v) => (v === "" ? undefined : v))
+        .email("فرمت ایمیل نامعتبر است")
+        .optional()
+        .nullable(),
     phoneNumber: yup.string().optional().nullable(),
     role: yup.string().oneOf(["STUDENT", "TEACHER"], "نقش نامعتبر است").required("انتخاب نقش الزامی است"),
 });
@@ -35,7 +50,8 @@ export default function Register() {
         setError,
         formState: { errors },
     } = useForm<RegisterFormValues>({
-        resolver: yupResolver(registerSchema),
+        mode: "all",
+        resolver: yupResolver(registerSchema) as any,
         defaultValues: {
             role: "STUDENT",
         },

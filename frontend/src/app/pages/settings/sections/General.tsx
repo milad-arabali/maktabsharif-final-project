@@ -16,9 +16,15 @@ import { getRoleLabel } from "@/utils/role-translator";
 import { changePassword, updateProfile } from "@/services/auth.service";
 
 const profileSchema = yup.object().shape({
-  firstName: yup.string().trim().required("نام نمی‌تواند خالی باشد"),
-  lastName: yup.string().trim().required("نام خانوادگی نمی‌تواند خالی باشد"),
-  email: yup.string().trim().email("فرمت ایمیل نامعتبر است").optional().default(""),
+  firstName: yup.string().trim().max(50, "نام حداکثر ۵۰ کاراکتر می‌تواند باشد").required("نام نمی‌تواند خالی باشد"),
+  lastName: yup.string().trim().max(50, "نام خانوادگی حداکثر ۵۰ کاراکتر می‌تواند باشد").required("نام خانوادگی نمی‌تواند خالی باشد"),
+  email: yup
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? undefined : v))
+    .email("فرمت ایمیل نامعتبر است")
+    .optional()
+    .default(""),
 });
 
 const passwordSchema = yup.object().shape({
@@ -48,7 +54,8 @@ export default function General() {
     reset: resetProfile,
     formState: { errors: profileErrors, isSubmitting: savingProfile },
   } = useForm<ProfileFormValues>({
-    resolver: yupResolver(profileSchema),
+    mode: "all",
+    resolver: yupResolver(profileSchema) as any,
     defaultValues: {
       firstName: user?.firstName || "",
       lastName: user?.lastName || "",
@@ -62,6 +69,7 @@ export default function General() {
     reset: resetPassword,
     formState: { errors: passwordErrors, isSubmitting: savingPassword },
   } = useForm<PasswordFormValues>({
+    mode: "all",
     resolver: yupResolver(passwordSchema),
     defaultValues: {
       currentPassword: "",
