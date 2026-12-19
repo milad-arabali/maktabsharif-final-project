@@ -13,11 +13,11 @@ import { registerUser } from "@/services";
 const registerSchema = yup.object().shape({
     firstName: yup.string().required("نام الزامی است"),
     lastName: yup.string().required("نام خانوادگی الزامی است"),
-    nationalCode: yup.string().length(10, "کد ملی باید ۱۰ رقم باشد").required("کد ملی الزامی است"),
+    nationalCode: yup.string().matches(/^\d{10}$/, "کد ملی باید دقیقاً ۱۰ رقم عددی باشد").required("کد ملی الزامی است"),
     username: yup.string().min(3, "نام کاربری حداقل ۳ کاراکتر باشد").required("نام کاربری الزامی است"),
     password: yup.string().min(4, "رمز عبور حداقل ۴ کاراکتر باشد").required("رمز عبور الزامی است"),
-    email: yup.string().email("فرمت ایمیل نامعتبر است").optional(),
-    phoneNumber: yup.string().optional(),
+    email: yup.string().email("فرمت ایمیل نامعتبر است").optional().nullable(),
+    phoneNumber: yup.string().optional().nullable(),
     role: yup.string().oneOf(["STUDENT", "TEACHER"], "نقش نامعتبر است").required("انتخاب نقش الزامی است"),
 });
 
@@ -33,7 +33,7 @@ export default function Register() {
         register,
         handleSubmit,
         watch,
-        setValue,
+        setError,
         formState: { errors },
     } = useForm<RegisterFormValues>({
         resolver: yupResolver(registerSchema),
@@ -64,7 +64,14 @@ export default function Register() {
                 navigate("/login");
             }, 3000);
         } catch (err: any) {
-            setServerError(err.response?.data?.message || "خطا در ثبت‌نام. لطفاً اطلاعات را بررسی کنید.");
+            if (err?.fieldErrors) {
+                Object.entries(err.fieldErrors).forEach(([field, msg]) => {
+                    if (field in data) {
+                        setError(field as keyof RegisterFormValues, { type: "server", message: String(msg) });
+                    }
+                });
+            }
+            setServerError(err?.response?.data?.message || err?.message || "خطا در ثبت‌نام. لطفاً اطلاعات را بررسی کنید.");
         } finally {
             setLoading(false);
         }
@@ -116,29 +123,40 @@ export default function Register() {
                                         نقش کاربری
                                     </label>
                                     <div className="grid grid-cols-2 gap-3">
-                                        <button
-                                            type="button"
-                                            onClick={() => setValue("role", "STUDENT")}
-                                            className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition-all ${
+                                        <label
+                                            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-sm font-medium cursor-pointer transition-all ${
                                                 selectedRole === "STUDENT"
                                                     ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-400 dark:border-primary-500"
                                                     : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-dark-600 dark:text-dark-300"
                                             }`}
                                         >
-                                            دانشجو
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setValue("role", "TEACHER")}
-                                            className={`py-2.5 px-3 rounded-lg border text-sm font-medium transition-all ${
+                                            <input
+                                                type="radio"
+                                                value="STUDENT"
+                                                {...register("role")}
+                                                className="size-4 accent-primary-600 cursor-pointer"
+                                            />
+                                            <span>دانشجو</span>
+                                        </label>
+                                        <label
+                                            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-sm font-medium cursor-pointer transition-all ${
                                                 selectedRole === "TEACHER"
                                                     ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-400 dark:border-primary-500"
                                                     : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-dark-600 dark:text-dark-300"
                                             }`}
                                         >
-                                            استاد
-                                        </button>
+                                            <input
+                                                type="radio"
+                                                value="TEACHER"
+                                                {...register("role")}
+                                                className="size-4 accent-primary-600 cursor-pointer"
+                                            />
+                                            <span>استاد</span>
+                                        </label>
                                     </div>
+                                    {errors?.role?.message && (
+                                        <p className="mt-1 text-xs text-red-500">{errors.role.message}</p>
+                                    )}
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

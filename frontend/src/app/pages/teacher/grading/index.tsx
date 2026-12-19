@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import {
   AcademicCapIcon,
   ArrowPathIcon,
@@ -24,6 +27,14 @@ import {
 } from "@/types/grading.types";
 import { teacherService } from "@/services/teacher.service";
 
+const gradingSchema = yup.object().shape({
+  scores: yup.object().default({}),
+});
+
+type GradingFormValues = {
+  scores: Record<string, string>;
+};
+
 export default function TeacherGradingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const paramCourseId = searchParams.get("courseId") || "";
@@ -40,9 +51,17 @@ export default function TeacherGradingPage() {
 
   const [selectedDetail, setSelectedDetail] = useState<SubmissionDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [scoreInputs, setScoreInputs] = useState<Record<number, string>>({});
   const [savingGrades, setSavingGrades] = useState(false);
   const [gradeError, setGradeError] = useState<string | null>(null);
+
+  const {
+    register: registerGrade,
+    handleSubmit: handleGradeSubmit,
+    reset: resetGradeForm,
+  } = useForm<GradingFormValues>({
+    resolver: yupResolver(gradingSchema) as any,
+    defaultValues: { scores: {} },
+  });
 
   useEffect(() => {
     const loadCourses = async () => {
@@ -113,16 +132,16 @@ export default function TeacherGradingPage() {
     try {
       const detail = await teacherService.getSubmissionDetail(submissionId);
       setSelectedDetail(detail);
-      const initial: Record<number, string> = {};
+      const initial: Record<string, string> = {};
       detail.answers.forEach((ans) => {
         if (ans.questionType === "DESCRIPTIVE") {
-          initial[ans.examQuestionId] =
+          initial[String(ans.examQuestionId)] =
             ans.earnedScore !== null && ans.earnedScore !== undefined
               ? String(ans.earnedScore)
               : "";
         }
       });
-      setScoreInputs(initial);
+      resetGradeForm({ scores: initial });
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "خطا در دریافت پاسخ‌های دانشجو");
     } finally {
@@ -130,15 +149,14 @@ export default function TeacherGradingPage() {
     }
   };
 
-  const handleSaveGrades = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveGrades = async (data: GradingFormValues) => {
     if (!selectedDetail) return;
     setGradeError(null);
 
     const items: GradeScoreItem[] = [];
     for (const ans of selectedDetail.answers) {
       if (ans.questionType === "DESCRIPTIVE") {
-        const raw = scoreInputs[ans.examQuestionId];
+        const raw = data.scores?.[String(ans.examQuestionId)];
         if (raw === "" || raw === undefined) {
 
           if (!ans.descriptiveAnswer || !ans.descriptiveAnswer.trim()) {
@@ -429,7 +447,7 @@ export default function TeacherGradingPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSaveGrades}>
+              <form onSubmit={handleGradeSubmit(handleSaveGrades)}>
                 <div className="mt-4 max-h-[60vh] overflow-y-auto space-y-4 pr-1">
                   {selectedDetail.answers.map((ans, idx) => (
                     <div
@@ -525,13 +543,7 @@ export default function TeacherGradingPage() {
                               min="0"
                               max={ans.defaultScore}
                               placeholder="0"
-                              value={scoreInputs[ans.examQuestionId] ?? ""}
-                              onChange={(e) =>
-                                setScoreInputs((prev) => ({
-                                  ...prev,
-                                  [ans.examQuestionId]: e.target.value,
-                                }))
-                              }
+                              {...registerGrade(`scores.${ans.examQuestionId}`)}
                               className="w-24 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-bold text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
                             />
                           </div>

@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import {
   EnvelopeIcon,
   IdentificationIcon,
@@ -12,85 +15,97 @@ import { useAuthContext } from "@/app/contexts/auth/context";
 import { getRoleLabel } from "@/utils/role-translator";
 import { changePassword, updateProfile } from "@/services/auth.service";
 
+const profileSchema = yup.object().shape({
+  firstName: yup.string().trim().required("نام نمی‌تواند خالی باشد"),
+  lastName: yup.string().trim().required("نام خانوادگی نمی‌تواند خالی باشد"),
+  email: yup.string().trim().email("فرمت ایمیل نامعتبر است").optional().default(""),
+});
+
+const passwordSchema = yup.object().shape({
+  currentPassword: yup.string().required("رمز عبور فعلی الزامی است"),
+  newPassword: yup.string().min(4, "رمز عبور جدید باید حداقل ۴ کاراکتر باشد").required("رمز عبور جدید الزامی است"),
+  confirmPassword: yup
+    .string()
+    .oneOf([yup.ref("newPassword")], "رمز عبور جدید و تکرار آن مطابقت ندارند")
+    .required("تکرار رمز عبور جدید الزامی است"),
+});
+
+type ProfileFormValues = yup.InferType<typeof profileSchema>;
+type PasswordFormValues = yup.InferType<typeof passwordSchema>;
+
 export default function General() {
   const { user } = useAuthContext();
 
-  const [firstName, setFirstName] = useState(user?.firstName || "");
-  const [lastName, setLastName] = useState(user?.lastName || "");
-  const [email, setEmail] = useState(user?.email || "");
-  const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
 
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [savingPassword, setSavingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
+  const {
+    register: registerProfile,
+    handleSubmit: handleProfileSubmit,
+    reset: resetProfile,
+    formState: { errors: profileErrors, isSubmitting: savingProfile },
+  } = useForm<ProfileFormValues>({
+    resolver: yupResolver(profileSchema),
+    defaultValues: {
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
+      email: user?.email || "",
+    },
+  });
+
+  const {
+    register: registerPassword,
+    handleSubmit: handlePasswordSubmit,
+    reset: resetPassword,
+    formState: { errors: passwordErrors, isSubmitting: savingPassword },
+  } = useForm<PasswordFormValues>({
+    resolver: yupResolver(passwordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
+
   useEffect(() => {
     if (user) {
-      setFirstName(user.firstName || "");
-      setLastName(user.lastName || "");
-      setEmail(user.email || "");
+      resetProfile({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+      });
     }
-  }, [user]);
+  }, [user, resetProfile]);
 
-  const handleProfileSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleProfileSave = async (data: ProfileFormValues) => {
     setProfileError(null);
     setProfileSuccess(null);
 
-    if (!firstName.trim() || !lastName.trim()) {
-      setProfileError("نام و نام خانوادگی نمی‌تواند خالی باشد.");
-      return;
-    }
-
-    setSavingProfile(true);
     try {
       await updateProfile({
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim() || undefined,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email || undefined,
       });
       setProfileSuccess("اطلاعات پروفایل با موفقیت بروزرسانی شد.");
     } catch (err: any) {
       setProfileError(err?.message || "خطا در بروزرسانی پروفایل");
-    } finally {
-      setSavingProfile(false);
     }
   };
 
-  const handlePasswordChange = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handlePasswordChange = async (data: PasswordFormValues) => {
     setPasswordError(null);
     setPasswordSuccess(null);
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("لطفاً تمام فیلدهای رمز عبور را وارد کنید.");
-      return;
-    }
-    if (newPassword.length < 4) {
-      setPasswordError("رمز عبور جدید باید حداقل ۴ کاراکتر باشد.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordError("رمز عبور جدید و تکرار آن مطابقت ندارند.");
-      return;
-    }
-
-    setSavingPassword(true);
     try {
-      const msg = await changePassword(currentPassword, newPassword);
+      const msg = await changePassword(data.currentPassword, data.newPassword);
       setPasswordSuccess(msg);
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+      resetPassword();
     } catch (err: any) {
       setPasswordError(err?.message || "خطا در تغییر رمز عبور");
-    } finally {
-      setSavingPassword(false);
     }
   };
 
@@ -108,7 +123,7 @@ export default function General() {
           </div>
 
           <Card className="rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-border dark:bg-dark-card">
-            <form onSubmit={handleProfileSave} className="space-y-5">
+            <form onSubmit={handleProfileSubmit(handleProfileSave)} className="space-y-5">
               <div>
                 <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">
                   مشخصات فردی
@@ -133,26 +148,24 @@ export default function General() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_.prefix]:pointer-events-none">
                 <Input
                   label="نام"
-                  value={firstName}
-                  onChange={(e: any) => setFirstName(e.target.value)}
+                  {...registerProfile("firstName")}
+                  error={profileErrors.firstName?.message}
                   className="rounded-xl"
                   prefix={<UserIcon className="size-4.5" />}
-                  required
                 />
                 <Input
                   label="نام خانوادگی"
-                  value={lastName}
-                  onChange={(e: any) => setLastName(e.target.value)}
+                  {...registerProfile("lastName")}
+                  error={profileErrors.lastName?.message}
                   className="rounded-xl"
                   prefix={<UserIcon className="size-4.5" />}
-                  required
                 />
                 <Input
                   label="ایمیل"
                   type="email"
                   placeholder="example@mail.com"
-                  value={email}
-                  onChange={(e: any) => setEmail(e.target.value)}
+                  {...registerProfile("email")}
+                  error={profileErrors.email?.message}
                   className="rounded-xl"
                   prefix={<EnvelopeIcon className="size-4.5" />}
                 />
@@ -188,7 +201,7 @@ export default function General() {
           </Card>
 
           <Card className="rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-border dark:bg-dark-card">
-            <form onSubmit={handlePasswordChange} className="space-y-4">
+            <form onSubmit={handlePasswordSubmit(handlePasswordChange)} className="space-y-4">
               <div>
                 <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">
                   تغییر رمز عبور
@@ -215,8 +228,8 @@ export default function General() {
                   label="رمز عبور فعلی"
                   type="password"
                   placeholder="********"
-                  value={currentPassword}
-                  onChange={(e: any) => setCurrentPassword(e.target.value)}
+                  {...registerPassword("currentPassword")}
+                  error={passwordErrors.currentPassword?.message}
                   prefix={<LockClosedIcon className="size-4.5" />}
                   className="rounded-xl"
                 />
@@ -224,8 +237,8 @@ export default function General() {
                   label="رمز عبور جدید"
                   type="password"
                   placeholder="حداقل ۴ کاراکتر"
-                  value={newPassword}
-                  onChange={(e: any) => setNewPassword(e.target.value)}
+                  {...registerPassword("newPassword")}
+                  error={passwordErrors.newPassword?.message}
                   prefix={<LockClosedIcon className="size-4.5" />}
                   className="rounded-xl"
                 />
@@ -233,8 +246,8 @@ export default function General() {
                   label="تکرار رمز عبور جدید"
                   type="password"
                   placeholder="********"
-                  value={confirmPassword}
-                  onChange={(e: any) => setConfirmPassword(e.target.value)}
+                  {...registerPassword("confirmPassword")}
+                  error={passwordErrors.confirmPassword?.message}
                   prefix={<LockClosedIcon className="size-4.5" />}
                   className="rounded-xl"
                 />

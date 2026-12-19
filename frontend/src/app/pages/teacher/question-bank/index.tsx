@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import {
   AcademicCapIcon,
   ArchiveBoxIcon,
@@ -28,6 +31,20 @@ import {
 } from "@/types/question.types";
 import { teacherService } from "@/services/teacher.service";
 
+const questionSchema = yup.object().shape({
+  type: yup.string().oneOf(["MULTIPLE_CHOICE", "DESCRIPTIVE"]).required(),
+  title: yup.string().trim().required("عنوان کوتاه سوال الزامی است"),
+  content: yup.string().trim().required("صورت سوال الزامی است"),
+  defaultScore: yup
+    .number()
+    .typeError("نمره پیش‌فرض باید عدد باشد")
+    .positive("نمره پیش‌فرض باید بیشتر از صفر باشد")
+    .default(1),
+  sampleAnswer: yup.string().optional().default(""),
+});
+
+type QuestionFormValues = yup.InferType<typeof questionSchema>;
+
 export default function TeacherQuestionBankPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const paramCourseId = searchParams.get("courseId") || "";
@@ -54,17 +71,31 @@ export default function TeacherQuestionBankPage() {
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [questionModalTarget, setQuestionModalTarget] = useState<"exam" | "bank">("exam");
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
-  const [qTitle, setQTitle] = useState("");
-  const [qContent, setQContent] = useState("");
-  const [qType, setQType] = useState<QuestionType>("MULTIPLE_CHOICE");
-  const [qDefaultScore, setQDefaultScore] = useState<string>("1");
-  const [qSampleAnswer, setQSampleAnswer] = useState("");
   const [qOptions, setQOptions] = useState<QuestionOption[]>([
     { text: "", isCorrect: true, optionOrder: 0 },
     { text: "", isCorrect: false, optionOrder: 1 },
   ]);
-  const [savingQuestion, setSavingQuestion] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+
+  const {
+    register: registerQuestion,
+    handleSubmit: handleQuestionSubmit,
+    reset: resetQuestionForm,
+    watch: watchQuestion,
+    setValue: setQuestionValue,
+    formState: { errors: questionErrors, isSubmitting: savingQuestion },
+  } = useForm<QuestionFormValues>({
+    resolver: yupResolver(questionSchema),
+    defaultValues: {
+      type: "MULTIPLE_CHOICE",
+      title: "",
+      content: "",
+      defaultScore: 1,
+      sampleAnswer: "",
+    },
+  });
+
+  const qType = watchQuestion("type") as QuestionType;
 
   const [isBankPickerOpen, setIsBankPickerOpen] = useState(false);
   const [pickerScores, setPickerScores] = useState<Record<number, string>>({});
@@ -174,11 +205,13 @@ export default function TeacherQuestionBankPage() {
   const openCreateQuestionModal = (target: "exam" | "bank") => {
     setQuestionModalTarget(target);
     setEditingQuestion(null);
-    setQTitle("");
-    setQContent("");
-    setQType("MULTIPLE_CHOICE");
-    setQDefaultScore("1");
-    setQSampleAnswer("");
+    resetQuestionForm({
+      title: "",
+      content: "",
+      type: "MULTIPLE_CHOICE",
+      defaultScore: 1,
+      sampleAnswer: "",
+    });
     setQOptions([
       { text: "", isCorrect: true, optionOrder: 0 },
       { text: "", isCorrect: false, optionOrder: 1 },
@@ -189,10 +222,13 @@ export default function TeacherQuestionBankPage() {
 
   const openEditQuestionModal = (q: Question) => {
     setEditingQuestion(q);
-    setQTitle(q.title);
-    setQContent(q.content);
-    setQType(q.type);
-    setQSampleAnswer(q.sampleAnswer || "");
+    resetQuestionForm({
+      title: q.title,
+      content: q.content,
+      type: q.type,
+      defaultScore: 1,
+      sampleAnswer: q.sampleAnswer || "",
+    });
     if (q.type === "MULTIPLE_CHOICE" && q.options && q.options.length > 0) {
       setQOptions(
         q.options.map((o, idx) => ({
@@ -239,16 +275,10 @@ export default function TeacherQuestionBankPage() {
     );
   };
 
-  const handleSaveQuestion = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveQuestion = async (data: QuestionFormValues) => {
     setModalError(null);
 
-    if (!qTitle.trim() || !qContent.trim()) {
-      setModalError("عنوان کوتاه سوال و صورت سوال هر دو الزامی هستند.");
-      return;
-    }
-
-    if (qType === "MULTIPLE_CHOICE") {
+    if (data.type === "MULTIPLE_CHOICE") {
       if (qOptions.some((o) => !o.text.trim())) {
         setModalError("متن تمام گزینه‌ها را وارد کنید یا گزینه‌های خالی را حذف نمایید.");
         return;
@@ -260,25 +290,24 @@ export default function TeacherQuestionBankPage() {
     }
 
     const payload: QuestionPayload = {
-      title: qTitle.trim(),
-      content: qContent.trim(),
-      type: qType,
+      title: data.title,
+      content: data.content,
+      type: data.type as QuestionType,
       options:
-        qType === "MULTIPLE_CHOICE"
+        data.type === "MULTIPLE_CHOICE"
           ? qOptions.map((o, idx) => ({
               text: o.text.trim(),
               isCorrect: o.isCorrect,
               optionOrder: idx,
             }))
           : undefined,
-      sampleAnswer: qType === "DESCRIPTIVE" ? qSampleAnswer.trim() || undefined : undefined,
+      sampleAnswer: data.type === "DESCRIPTIVE" ? data.sampleAnswer?.trim() || undefined : undefined,
       defaultScore:
         !editingQuestion && questionModalTarget === "exam"
-          ? Number(qDefaultScore) || 1
+          ? Number(data.defaultScore) || 1
           : undefined,
     };
 
-    setSavingQuestion(true);
     try {
       if (editingQuestion) {
         await teacherService.updateQuestion(editingQuestion.id, payload);
@@ -292,9 +321,7 @@ export default function TeacherQuestionBankPage() {
       if (selectedExamId) fetchExamQuestions(selectedExamId);
       if (selectedCourseId) fetchBankQuestions(selectedCourseId);
     } catch (err: any) {
-      setModalError(err?.response?.data?.message || "خطا در ذخیره سوال");
-    } finally {
-      setSavingQuestion(false);
+      setModalError(err?.response?.data?.message || err?.message || "خطا در ذخیره سوال");
     }
   };
 
@@ -845,7 +872,7 @@ export default function TeacherQuestionBankPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSaveQuestion} className="mt-4 space-y-4">
+              <form onSubmit={handleQuestionSubmit(handleSaveQuestion)} className="mt-4 space-y-4">
 
                 {!editingQuestion && (
                   <div>
@@ -855,7 +882,7 @@ export default function TeacherQuestionBankPage() {
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
-                        onClick={() => setQType("MULTIPLE_CHOICE")}
+                        onClick={() => setQuestionValue("type", "MULTIPLE_CHOICE")}
                         className={`rounded-lg border py-2 text-xs font-semibold transition-all ${
                           qType === "MULTIPLE_CHOICE"
                             ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
@@ -866,7 +893,7 @@ export default function TeacherQuestionBankPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setQType("DESCRIPTIVE")}
+                        onClick={() => setQuestionValue("type", "DESCRIPTIVE")}
                         className={`rounded-lg border py-2 text-xs font-semibold transition-all ${
                           qType === "DESCRIPTIVE"
                             ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
@@ -884,9 +911,8 @@ export default function TeacherQuestionBankPage() {
                     <Input
                       label="عنوان کوتاه سوال (الزامی برای بانک سوالات) *"
                       placeholder="مثال: تعریف وراثت در جاوا"
-                      value={qTitle}
-                      onChange={(e: any) => setQTitle(e.target.value)}
-                      required
+                      {...registerQuestion("title")}
+                      error={questionErrors.title?.message}
                     />
                   </div>
                   {!editingQuestion && questionModalTarget === "exam" && (
@@ -896,9 +922,8 @@ export default function TeacherQuestionBankPage() {
                         type="number"
                         step="0.25"
                         min="0.25"
-                        value={qDefaultScore}
-                        onChange={(e: any) => setQDefaultScore(e.target.value)}
-                        required
+                        {...registerQuestion("defaultScore")}
+                        error={questionErrors.defaultScore?.message}
                       />
                     </div>
                   )}
@@ -911,11 +936,12 @@ export default function TeacherQuestionBankPage() {
                   <textarea
                     rows={3}
                     placeholder="متن کامل سوال را اینجا بنویسید..."
-                    value={qContent}
-                    onChange={(e) => setQContent(e.target.value)}
-                    required
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                    {...registerQuestion("content")}
+                    className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
                   />
+                  {questionErrors.content && (
+                    <p className="mt-1 text-[11px] text-red-500">{questionErrors.content.message}</p>
+                  )}
                 </div>
 
                 {qType === "MULTIPLE_CHOICE" ? (
@@ -974,9 +1000,8 @@ export default function TeacherQuestionBankPage() {
                     <textarea
                       rows={2}
                       placeholder="پاسخ نمونه جهت راهنمایی هنگام تصحیح..."
-                      value={qSampleAnswer}
-                      onChange={(e) => setQSampleAnswer(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                      {...registerQuestion("sampleAnswer")}
+                      className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
                     />
                   </div>
                 )}

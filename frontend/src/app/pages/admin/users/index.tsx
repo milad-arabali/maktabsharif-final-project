@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Card, Button } from "@/components/ui";
@@ -13,6 +16,14 @@ import { getAdminUsers, approveUser, rejectUser, updateUser, deleteUser } from "
 import { User } from "@/types/user.types";
 import { toast } from "sonner";
 
+const editUserSchema = yup.object().shape({
+  firstName: yup.string().trim().required("نام الزامی است"),
+  lastName: yup.string().trim().required("نام خانوادگی الزامی است"),
+  role: yup.string().oneOf(["TEACHER", "STUDENT"], "نقش نامعتبر است").required("نقش الزامی است"),
+});
+
+type EditUserFormValues = yup.InferType<typeof editUserSchema>;
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -21,9 +32,15 @@ export default function AdminUsersPage() {
   const [statusFilter, setStatusFilter] = useState<string>("");
 
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [editFirstName, setEditFirstName] = useState("");
-  const [editLastName, setEditLastName] = useState("");
-  const [editRole, setEditRole] = useState<"TEACHER" | "STUDENT">("STUDENT");
+
+  const {
+    register: registerEdit,
+    handleSubmit: handleEditSubmit,
+    reset: resetEditForm,
+    formState: { errors: editErrors, isSubmitting: savingEdit },
+  } = useForm<EditUserFormValues>({
+    resolver: yupResolver(editUserSchema),
+  });
 
   const fetchUsers = async () => {
     try {
@@ -125,18 +142,20 @@ export default function AdminUsersPage() {
 
   const openEditModal = (u: User) => {
     setEditingUser(u);
-    setEditFirstName(u.firstName || "");
-    setEditLastName(u.lastName || "");
-    setEditRole((u.role === "TEACHER" ? "TEACHER" : "STUDENT") as any);
+    resetEditForm({
+      firstName: u.firstName || "",
+      lastName: u.lastName || "",
+      role: u.role === "TEACHER" ? "TEACHER" : "STUDENT",
+    });
   };
 
-  const handleSaveEdit = async () => {
+  const handleSaveEdit = async (data: EditUserFormValues) => {
     if (!editingUser) return;
     try {
       await updateUser(editingUser.id, {
-        firstName: editFirstName,
-        lastName: editLastName,
-        role: editRole,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        role: data.role as "TEACHER" | "STUDENT",
       });
       toast.success("اطلاعات کاربر بروزرسانی شد");
       setEditingUser(null);
@@ -334,46 +353,52 @@ export default function AdminUsersPage() {
                 می‌توانید اطلاعات فردی و نقش کاربر (استاد / دانشجو) را تغییر دهید.
               </p>
 
-              <div className="mt-4 space-y-3.5">
+              <form onSubmit={handleEditSubmit(handleSaveEdit)} className="mt-4 space-y-3.5">
                 <div>
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">نام</label>
                   <input
                     type="text"
-                    value={editFirstName}
-                    onChange={(e) => setEditFirstName(e.target.value)}
+                    {...registerEdit("firstName")}
                     className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                   />
+                  {editErrors.firstName && (
+                    <p className="mt-1 text-[11px] text-red-500">{editErrors.firstName.message}</p>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">نام خانوادگی</label>
                   <input
                     type="text"
-                    value={editLastName}
-                    onChange={(e) => setEditLastName(e.target.value)}
+                    {...registerEdit("lastName")}
                     className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                   />
+                  {editErrors.lastName && (
+                    <p className="mt-1 text-[11px] text-red-500">{editErrors.lastName.message}</p>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">نقش کاربر</label>
                   <select
-                    value={editRole}
-                    onChange={(e) => setEditRole(e.target.value as any)}
+                    {...registerEdit("role")}
                     className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                   >
                     <option value="TEACHER">استاد</option>
                     <option value="STUDENT">دانشجو</option>
                   </select>
+                  {editErrors.role && (
+                    <p className="mt-1 text-[11px] text-red-500">{editErrors.role.message}</p>
+                  )}
                 </div>
-              </div>
 
-              <div className="mt-6 flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-dark-border">
-                <Button variant="outlined" onClick={() => setEditingUser(null)} className="h-9 px-4 text-xs">
-                  انصراف
-                </Button>
-                <Button variant="filled" onClick={handleSaveEdit} className="h-9 px-5 text-xs">
-                  ذخیره تغییرات
-                </Button>
-              </div>
+                <div className="mt-6 flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-dark-border">
+                  <Button type="button" variant="outlined" onClick={() => setEditingUser(null)} className="h-9 px-4 text-xs">
+                    انصراف
+                  </Button>
+                  <Button type="submit" variant="filled" disabled={savingEdit} className="h-9 px-5 text-xs">
+                    {savingEdit ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                  </Button>
+                </div>
+              </form>
             </div>
           </div>
         )}

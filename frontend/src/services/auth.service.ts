@@ -17,8 +17,15 @@ export const registerUser = async (payload: RegisterPayload): Promise<AuthRespon
     const response = await apiClient.post<AuthResponse>(REST_ENDPOINTS.AUTH.REGISTER, payload);
     return response.data;
   } catch (error: any) {
-    const errorMsg = error.response?.data?.message || error.message || "ثبت‌نام با خطا مواجه شد.";
-    throw new Error(errorMsg);
+    const data = error.response?.data;
+    const fieldErrors = data?.errors as Record<string, string> | undefined;
+    const firstFieldError = fieldErrors ? Object.values(fieldErrors)[0] : undefined;
+    const errorMsg = firstFieldError || data?.message || error.message || "ثبت‌نام با خطا مواجه شد.";
+    const customError: any = new Error(errorMsg);
+    if (fieldErrors) {
+      customError.fieldErrors = fieldErrors;
+    }
+    throw customError;
   }
 };
 

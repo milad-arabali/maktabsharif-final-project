@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import {
   ClipboardDocumentCheckIcon,
   ClockIcon,
@@ -19,6 +22,18 @@ import { Course } from "@/types/course.types";
 import { Exam, ExamPayload } from "@/types/exam.types";
 import { teacherService } from "@/services/teacher.service";
 
+const examSchema = yup.object().shape({
+  title: yup.string().trim().required("عنوان آزمون الزامی است"),
+  durationMinutes: yup
+    .number()
+    .typeError("مدت زمان باید عدد باشد")
+    .min(1, "مدت زمان آزمون باید حداقل ۱ دقیقه باشد")
+    .required("مدت زمان آزمون الزامی است"),
+  description: yup.string().optional().default(""),
+});
+
+type ExamFormValues = yup.InferType<typeof examSchema>;
+
 export default function TeacherExamsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCourseId = searchParams.get("courseId");
@@ -32,11 +47,21 @@ export default function TeacherExamsPage() {
 
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
-  const [modalTitle, setModalTitle] = useState("");
-  const [modalDescription, setModalDescription] = useState("");
-  const [modalDuration, setModalDuration] = useState<number>(30);
-  const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors: formErrors, isSubmitting: saving },
+  } = useForm<ExamFormValues>({
+    resolver: yupResolver(examSchema),
+    defaultValues: {
+      title: "",
+      durationMinutes: 30,
+      description: "",
+    },
+  });
 
   const fetchTeacherCourses = async () => {
     setLoadingCourses(true);
@@ -86,40 +111,33 @@ export default function TeacherExamsPage() {
 
   const openCreateModal = () => {
     setEditingExam(null);
-    setModalTitle("");
-    setModalDescription("");
-    setModalDuration(30);
+    reset({
+      title: "",
+      description: "",
+      durationMinutes: 30,
+    });
     setModalError(null);
     setIsModalOpen(true);
   };
 
   const openEditModal = (exam: Exam) => {
     setEditingExam(exam);
-    setModalTitle(exam.title);
-    setModalDescription(exam.description || "");
-    setModalDuration(exam.durationMinutes);
+    reset({
+      title: exam.title,
+      description: exam.description || "",
+      durationMinutes: exam.durationMinutes,
+    });
     setModalError(null);
     setIsModalOpen(true);
   };
 
-  const handleSaveExam = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!modalTitle.trim()) {
-      setModalError("عنوان آزمون الزامی است");
-      return;
-    }
-    if (!modalDuration || modalDuration < 1) {
-      setModalError("مدت زمان آزمون باید حداقل ۱ دقیقه باشد");
-      return;
-    }
-
-    setSaving(true);
+  const handleSaveExam = async (data: ExamFormValues) => {
     setModalError(null);
 
     const payload: ExamPayload = {
-      title: modalTitle.trim(),
-      description: modalDescription.trim() || undefined,
-      durationMinutes: Number(modalDuration),
+      title: data.title,
+      description: data.description?.trim() || undefined,
+      durationMinutes: Number(data.durationMinutes),
     };
 
     try {
@@ -131,9 +149,7 @@ export default function TeacherExamsPage() {
       setIsModalOpen(false);
       fetchExams(selectedCourseId);
     } catch (err: any) {
-      setModalError(err?.response?.data?.message || "خطا در ذخیره آزمون");
-    } finally {
-      setSaving(false);
+      setModalError(err?.response?.data?.message || err?.message || "خطا در ذخیره آزمون");
     }
   };
 
@@ -323,14 +339,13 @@ export default function TeacherExamsPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSaveExam} className="mt-4 space-y-4">
+              <form onSubmit={handleSubmit(handleSaveExam)} className="mt-4 space-y-4">
                 <div>
                   <Input
                     label="عنوان آزمون *"
                     placeholder="مثال: آزمون میان‌ترم مبانی برنامه‌نویسی"
-                    value={modalTitle}
-                    onChange={(e: any) => setModalTitle(e.target.value)}
-                    required
+                    {...register("title")}
+                    error={formErrors.title?.message}
                   />
                 </div>
 
@@ -340,9 +355,8 @@ export default function TeacherExamsPage() {
                     type="number"
                     min={1}
                     placeholder="مثال: ۴۵"
-                    value={modalDuration}
-                    onChange={(e: any) => setModalDuration(Number(e.target.value))}
-                    required
+                    {...register("durationMinutes")}
+                    error={formErrors.durationMinutes?.message}
                   />
                 </div>
 
@@ -353,9 +367,8 @@ export default function TeacherExamsPage() {
                   <textarea
                     rows={3}
                     placeholder="توضیحات لازم برای دانشجویان..."
-                    value={modalDescription}
-                    onChange={(e) => setModalDescription(e.target.value)}
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 shadow-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                    {...register("description")}
+                    className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 shadow-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
                   />
                 </div>
 

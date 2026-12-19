@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { JalaliDatePicker } from "@/components/shared/JalaliDatePicker";
@@ -29,6 +32,17 @@ import { Course, CoursePayload } from "@/types/course.types";
 import { User } from "@/types/user.types";
 import { toast } from "sonner";
 
+const courseSchema = yup.object().shape({
+  title: yup.string().trim().required("عنوان دوره الزامی است"),
+  courseCode: yup.string().trim().required("شناسه یکتای دوره الزامی است"),
+  startDate: yup.string().required("تاریخ شروع الزامی است"),
+  endDate: yup.string().required("تاریخ پایان الزامی است"),
+  description: yup.string().optional().default(""),
+  teacherId: yup.string().optional().default(""),
+});
+
+type CourseFormValues = yup.InferType<typeof courseSchema>;
+
 export default function AdminCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [teachers, setTeachers] = useState<User[]>([]);
@@ -37,14 +51,28 @@ export default function AdminCoursesPage() {
 
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
-  const [formData, setFormData] = useState<CoursePayload>({
-    title: "",
-    courseCode: "",
-    startDate: "",
-    endDate: "",
-    description: "",
-    teacherId: null,
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<CourseFormValues>({
+    resolver: yupResolver(courseSchema),
+    defaultValues: {
+      title: "",
+      courseCode: "",
+      startDate: "",
+      endDate: "",
+      description: "",
+      teacherId: "",
+    },
   });
+
+  const startDateValue = watch("startDate");
+  const endDateValue = watch("endDate");
 
   const [selectedCourseForMembers, setSelectedCourseForMembers] = useState<Course | null>(null);
   const [selectedStudentToAdd, setSelectedStudentToAdd] = useState<string>("");
@@ -101,38 +129,45 @@ export default function AdminCoursesPage() {
 
   const openCreateModal = () => {
     setEditingCourse(null);
-    setFormData({
+    reset({
       title: "",
       courseCode: "",
       startDate: "",
       endDate: "",
       description: "",
-      teacherId: null,
+      teacherId: "",
     });
     setIsCourseModalOpen(true);
   };
 
   const openEditModal = (c: Course) => {
     setEditingCourse(c);
-    setFormData({
+    reset({
       title: c.title,
       courseCode: c.courseCode,
       startDate: c.startDate,
       endDate: c.endDate,
       description: c.description || "",
-      teacherId: c.teacher?.id || null,
+      teacherId: c.teacher?.id ? String(c.teacher.id) : "",
     });
     setIsCourseModalOpen(true);
   };
 
-  const handleSaveCourse = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveCourse = async (data: CourseFormValues) => {
+    const payload: CoursePayload = {
+      title: data.title,
+      courseCode: data.courseCode,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      description: data.description || "",
+      teacherId: data.teacherId ? Number(data.teacherId) : null,
+    };
     try {
       if (editingCourse) {
-        await updateCourse(editingCourse.id, formData);
+        await updateCourse(editingCourse.id, payload);
         toast.success("دوره با موفقیت ویرایش شد");
       } else {
-        await createCourse(formData);
+        await createCourse(payload);
         toast.success("دوره جدید با موفقیت ایجاد شد");
       }
       setIsCourseModalOpen(false);
@@ -312,52 +347,61 @@ export default function AdminCoursesPage() {
                 {editingCourse ? "ویرایش دوره آموزشی" : "تعریف دوره جدید (Course)"}
               </h3>
 
-              <form onSubmit={handleSaveCourse} className="mt-4 space-y-3.5">
+              <form onSubmit={handleSubmit(handleSaveCourse)} className="mt-4 space-y-3.5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="text-xs font-medium text-gray-700 dark:text-gray-300">عنوان دوره *</label>
                     <input
                       type="text"
-                      required
                       placeholder="مثلاً برنامه‌نویسی پیشرفته جاوا"
-                      value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      {...register("title")}
                       className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                     />
+                    {errors.title && (
+                      <p className="mt-1 text-[11px] text-red-500">{errors.title.message}</p>
+                    )}
                   </div>
                   <div>
                     <label className="text-xs font-medium text-gray-700 dark:text-gray-300">شناسه یکتای دوره *</label>
                     <input
                       type="text"
-                      required
                       placeholder="مثلاً CS-101"
-                      value={formData.courseCode}
-                      onChange={(e) => setFormData({ ...formData, courseCode: e.target.value })}
+                      {...register("courseCode")}
                       className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                     />
+                    {errors.courseCode && (
+                      <p className="mt-1 text-[11px] text-red-500">{errors.courseCode.message}</p>
+                    )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <JalaliDatePicker
-                    label="تاریخ شروع *"
-                    required
-                    value={formData.startDate}
-                    onChange={(iso) => setFormData({ ...formData, startDate: iso })}
-                  />
-                  <JalaliDatePicker
-                    label="تاریخ پایان *"
-                    required
-                    value={formData.endDate}
-                    onChange={(iso) => setFormData({ ...formData, endDate: iso })}
-                  />
+                  <div>
+                    <JalaliDatePicker
+                      label="تاریخ شروع *"
+                      value={startDateValue}
+                      onChange={(iso) => setValue("startDate", iso, { shouldValidate: true })}
+                    />
+                    {errors.startDate && (
+                      <p className="mt-1 text-[11px] text-red-500">{errors.startDate.message}</p>
+                    )}
+                  </div>
+                  <div>
+                    <JalaliDatePicker
+                      label="تاریخ پایان *"
+                      value={endDateValue}
+                      onChange={(iso) => setValue("endDate", iso, { shouldValidate: true })}
+                    />
+                    {errors.endDate && (
+                      <p className="mt-1 text-[11px] text-red-500">{errors.endDate.message}</p>
+                    )}
+                  </div>
                 </div>
 
                 <div>
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">استاد دوره</label>
                   <select
-                    value={formData.teacherId || ""}
-                    onChange={(e) => setFormData({ ...formData, teacherId: e.target.value ? Number(e.target.value) : null })}
+                    {...register("teacherId")}
                     className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                   >
                     <option value="">-- بدون استاد / انتخاب بعداً --</option>
@@ -373,8 +417,7 @@ export default function AdminCoursesPage() {
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">توضیحات دوره</label>
                   <textarea
                     rows={2}
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    {...register("description")}
                     className="mt-1 w-full resize-none rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
                   />
                 </div>
@@ -383,8 +426,8 @@ export default function AdminCoursesPage() {
                   <Button variant="outlined" type="button" onClick={() => setIsCourseModalOpen(false)} className="h-9 px-4 text-xs">
                     انصراف
                   </Button>
-                  <Button variant="filled" type="submit" className="h-9 px-5 text-xs">
-                    {editingCourse ? "ذخیره تغییرات" : "ایجاد دوره"}
+                  <Button variant="filled" type="submit" disabled={isSubmitting} className="h-9 px-5 text-xs">
+                    {isSubmitting ? "در حال ذخیره..." : editingCourse ? "ذخیره تغییرات" : "ایجاد دوره"}
                   </Button>
                 </div>
               </form>
