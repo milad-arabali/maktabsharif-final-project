@@ -7,15 +7,23 @@ export default function GhostGuard() {
   const outlet = useOutlet();
   const { isAuthenticated } = useAuthContext();
 
-  const url = `${new URLSearchParams(window.location.search).get(
+  const rawUrl = new URLSearchParams(window.location.search).get(
     REDIRECT_URL_KEY,
-  )}`;
+  );
+  const safeRedirectUrl =
+    rawUrl &&
+    rawUrl.startsWith("/") &&
+    !rawUrl.startsWith("//") &&
+    rawUrl !== "/null" &&
+    rawUrl !== "/undefined"
+      ? rawUrl
+      : null;
 
   if (isAuthenticated) {
-    if (url && url !== "") {
-      return <Navigate to={url} />;
+    if (safeRedirectUrl) {
+      return <Navigate to={safeRedirectUrl} replace />;
     }
-    return <Navigate to={HOME_PATH} />;
+    return <Navigate to={HOME_PATH} replace />;
   }
 
   return <>{outlet}</>;
