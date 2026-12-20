@@ -83,19 +83,14 @@ export default function AdminCoursesPage() {
   const [selectedCourseForMembers, setSelectedCourseForMembers] = useState<Course | null>(null);
   const [selectedStudentToAdd, setSelectedStudentToAdd] = useState<string>("");
 
-  const fetchData = async (targetPage = page, targetSize = size) => {
+  const fetchCourses = async (targetPage = page, targetSize = size) => {
     try {
       setLoading(true);
-      const [coursesRes, usersRes] = await Promise.all([
-        getAdminCourses({ page: targetPage, size: targetSize }),
-        getAdminUsers({ page: 0, size: 100 }),
-      ]);
+      const coursesRes = await getAdminCourses({ page: targetPage, size: targetSize });
       setCourses(coursesRes.content);
       setTotalElements(coursesRes.totalElements);
       setTotalPages(coursesRes.totalPages);
       setPage(coursesRes.page);
-      setTeachers(usersRes.content.filter((u) => u.role === "TEACHER" && u.status === "APPROVED"));
-      setStudents(usersRes.content.filter((u) => u.role === "STUDENT" && u.status === "APPROVED"));
     } catch {
       setCourses([]);
       setTotalElements(0);
@@ -105,8 +100,28 @@ export default function AdminCoursesPage() {
     }
   };
 
+  const ensureTeachersLoaded = async () => {
+    if (teachers.length > 0) return;
+    try {
+      const res = await getAdminUsers({ role: "TEACHER", status: "APPROVED", page: 0, size: 100 });
+      setTeachers(res.content);
+    } catch {
+      // ignore
+    }
+  };
+
+  const ensureStudentsLoaded = async () => {
+    if (students.length > 0) return;
+    try {
+      const res = await getAdminUsers({ role: "STUDENT", status: "APPROVED", page: 0, size: 100 });
+      setStudents(res.content);
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
-    fetchData(page, size);
+    fetchCourses(page, size);
   }, [page, size]);
 
   const openCreateModal = () => {
@@ -120,6 +135,7 @@ export default function AdminCoursesPage() {
       teacherId: "",
     });
     setIsCourseModalOpen(true);
+    ensureTeachersLoaded();
   };
 
   const openEditModal = (c: Course) => {
@@ -133,6 +149,7 @@ export default function AdminCoursesPage() {
       teacherId: c.teacher?.id ? String(c.teacher.id) : "",
     });
     setIsCourseModalOpen(true);
+    ensureTeachersLoaded();
   };
 
   const handleSaveCourse = async (data: CourseFormValues) => {
@@ -146,14 +163,15 @@ export default function AdminCoursesPage() {
     };
     try {
       if (editingCourse) {
-        await updateCourse(editingCourse.id, payload);
+        const updated = await updateCourse(editingCourse.id, payload);
+        setCourses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
         toast.success("دوره با موفقیت ویرایش شد");
       } else {
         await createCourse(payload);
         toast.success("دوره جدید با موفقیت ایجاد شد");
+        fetchCourses(0, size);
       }
       setIsCourseModalOpen(false);
-      fetchData();
     } catch (err: any) {
       toast.error(err.message || "خطا در ذخیره دوره");
     }
@@ -173,7 +191,7 @@ export default function AdminCoursesPage() {
       await deleteCourse(deletingCourseId);
       toast.success("دوره حذف شد");
       setDeletingCourseId(null);
-      fetchData();
+      fetchCourses(page, size);
     } catch (err: any) {
       toast.error(err.message || "خطا در حذف دوره");
     } finally {
@@ -183,7 +201,10 @@ export default function AdminCoursesPage() {
 
   const openMembersModal = async (course: Course) => {
     try {
-      const detailed = await getAdminCourseById(course.id);
+      const [detailed] = await Promise.all([
+        getAdminCourseById(course.id),
+        ensureStudentsLoaded(),
+      ]);
       setSelectedCourseForMembers(detailed);
     } catch {
       setSelectedCourseForMembers(course);
@@ -195,9 +216,11 @@ export default function AdminCoursesPage() {
     try {
       const updated = await addStudentToCourse(selectedCourseForMembers.id, selectedStudentToAdd);
       setSelectedCourseForMembers(updated);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === updated.id ? { ...c, studentCount: updated.students?.length ?? updated.studentCount } : c))
+      );
       setSelectedStudentToAdd("");
       toast.success("دانشجو به دوره اضافه شد");
-      fetchData();
     } catch (err: any) {
       toast.error(err.message || "خطا در افزودن دانشجو");
     }
@@ -208,8 +231,10 @@ export default function AdminCoursesPage() {
     try {
       const updated = await removeStudentFromCourse(selectedCourseForMembers.id, studentId);
       setSelectedCourseForMembers(updated);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === updated.id ? { ...c, studentCount: updated.students?.length ?? updated.studentCount } : c))
+      );
       toast.success("دانشجو از دوره حذف شد");
-      fetchData();
     } catch (err: any) {
       toast.error(err.message || "خطا در حذف دانشجو");
     }
