@@ -4,6 +4,9 @@ import ir.maktabsharif.online_exam.dto.*;
 import ir.maktabsharif.online_exam.entity.*;
 import ir.maktabsharif.online_exam.enums.*;
 import ir.maktabsharif.online_exam.repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,24 +40,32 @@ public class StudentService {
     }
 
     @Transactional(readOnly = true)
-    public List<CourseDto> getMyCourses(Long studentId) {
-        return courseRepository.findCoursesByStudentId(studentId)
-                .stream()
-                .map(c -> CourseDto.fromEntity(c, false))
-                .collect(Collectors.toList());
+    public PageResponse<CourseDto> getMyCourses(Long studentId, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<Course> coursePage = courseRepository.findCoursesByStudentId(
+                studentId,
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "id"))
+        );
+        return PageResponse.fromPage(coursePage, c -> CourseDto.fromEntity(c, false));
     }
 
     @Transactional
-    public List<StudentExamSummaryDto> getCourseExams(Long courseId, Long studentId) {
+    public PageResponse<StudentExamSummaryDto> getCourseExams(Long courseId, Long studentId, int page, int size) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new IllegalArgumentException("دوره مورد نظر یافت نشد"));
 
         validateStudentEnrollment(course, studentId);
 
-        List<Exam> exams = examRepository.findByCourseId(courseId);
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<Exam> examPage = examRepository.findByCourseId(
+                courseId,
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "id"))
+        );
         List<StudentExamSummaryDto> result = new ArrayList<>();
 
-        for (Exam exam : exams) {
+        for (Exam exam : examPage.getContent()) {
             List<ExamQuestion> eqs = examQuestionRepository.findByExamIdOrderByQuestionOrderAscIdAsc(exam.getId());
             double totalScore = eqs.stream()
                     .mapToDouble(eq -> eq.getDefaultScore() != null ? eq.getDefaultScore() : 0.0)
@@ -92,7 +103,7 @@ public class StudentService {
             result.add(dto);
         }
 
-        return result;
+        return PageResponse.fromMappedPage(examPage, result);
     }
 
     @Transactional

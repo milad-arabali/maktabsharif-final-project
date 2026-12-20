@@ -26,12 +26,14 @@ public class QuestionController {
     }
 
     @GetMapping("/courses/{courseId}/question-bank")
-    public ResponseEntity<List<QuestionDto>> getCourseQuestionBank(
+    public ResponseEntity<PageResponse<QuestionDto>> getCourseQuestionBank(
             @PathVariable Long courseId,
             @RequestParam(required = false) QuestionType type,
             @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(questionService.getCourseQuestionBank(courseId, user.getId(), type, search));
+        return ResponseEntity.ok(questionService.getCourseQuestionBank(courseId, user.getId(), type, search, page, size));
     }
 
     @PostMapping("/courses/{courseId}/question-bank")

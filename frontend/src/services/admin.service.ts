@@ -2,15 +2,18 @@ import { apiClient } from "@/utils/axios";
 import { REST_ENDPOINTS } from "@/constants/rest.const";
 import { User } from "@/types/user.types";
 import { Course, CoursePayload, UpdateUserPayload } from "@/types/course.types";
+import { PageResponse } from "@/types/pagination.types";
 
 export interface UserFilterParams {
   role?: string;
   status?: string;
   search?: string;
+  page?: number;
+  size?: number;
 }
 
-export const getAdminUsers = async (params?: UserFilterParams): Promise<User[]> => {
-  const response = await apiClient.get<User[]>(REST_ENDPOINTS.ADMIN.USERS, { params });
+export const getAdminUsers = async (params?: UserFilterParams): Promise<PageResponse<User>> => {
+  const response = await apiClient.get<PageResponse<User>>(REST_ENDPOINTS.ADMIN.USERS, { params });
   return response.data;
 };
 
@@ -33,8 +36,8 @@ export const deleteUser = async (id: number | string): Promise<void> => {
   await apiClient.delete(`${REST_ENDPOINTS.ADMIN.USERS}/${id}`);
 };
 
-export const getAdminCourses = async (): Promise<Course[]> => {
-  const response = await apiClient.get<Course[]>(REST_ENDPOINTS.ADMIN.COURSES);
+export const getAdminCourses = async (params?: { page?: number; size?: number }): Promise<PageResponse<Course>> => {
+  const response = await apiClient.get<PageResponse<Course>>(REST_ENDPOINTS.ADMIN.COURSES, { params });
   return response.data;
 };
 

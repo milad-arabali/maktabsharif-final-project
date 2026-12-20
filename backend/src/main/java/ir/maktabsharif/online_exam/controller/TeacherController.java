@@ -3,6 +3,7 @@ package ir.maktabsharif.online_exam.controller;
 import ir.maktabsharif.online_exam.dto.CourseDto;
 import ir.maktabsharif.online_exam.dto.ExamDto;
 import ir.maktabsharif.online_exam.dto.ExamRequest;
+import ir.maktabsharif.online_exam.dto.PageResponse;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.service.TeacherService;
 import jakarta.validation.Valid;
@@ -27,8 +28,11 @@ public class TeacherController {
     }
 
     @GetMapping("/courses")
-    public ResponseEntity<List<CourseDto>> getMyCourses(@AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(teacherService.getTeacherCourses(user.getId()));
+    public ResponseEntity<PageResponse<CourseDto>> getMyCourses(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(teacherService.getTeacherCourses(user.getId(), page, size));
     }
 
     @GetMapping("/courses/{courseId}")
@@ -38,9 +42,12 @@ public class TeacherController {
     }
 
     @GetMapping("/courses/{courseId}/exams")
-    public ResponseEntity<List<ExamDto>> getCourseExams(@PathVariable Long courseId,
-                                                        @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(teacherService.getCourseExams(courseId, user.getId()));
+    public ResponseEntity<PageResponse<ExamDto>> getCourseExams(
+            @PathVariable Long courseId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(teacherService.getCourseExams(courseId, user.getId(), page, size));
     }
 
     @GetMapping("/exams/{examId}")

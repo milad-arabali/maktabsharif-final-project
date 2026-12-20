@@ -2,6 +2,7 @@ package ir.maktabsharif.online_exam.controller;
 
 import ir.maktabsharif.online_exam.dto.ExamSubmissionSummaryDto;
 import ir.maktabsharif.online_exam.dto.GradeSubmissionRequest;
+import ir.maktabsharif.online_exam.dto.PageResponse;
 import ir.maktabsharif.online_exam.dto.SubmissionDetailDto;
 import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.service.GradingService;
@@ -25,10 +26,12 @@ public class GradingController {
     }
 
     @GetMapping("/exams/{examId}/submissions")
-    public ResponseEntity<List<ExamSubmissionSummaryDto>> getExamSubmissions(
+    public ResponseEntity<PageResponse<ExamSubmissionSummaryDto>> getExamSubmissions(
             @PathVariable Long examId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(gradingService.getExamSubmissions(examId, user.getId()));
+        return ResponseEntity.ok(gradingService.getExamSubmissions(examId, user.getId(), page, size));
     }
 
     @GetMapping("/submissions/{submissionId}")

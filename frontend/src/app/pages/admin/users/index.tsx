@@ -4,6 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { Pagination } from "@/components/shared/Pagination";
 import { Card, Button } from "@/components/ui";
 import {
   CheckIcon,
@@ -30,6 +31,10 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState<string>("");
   const [roleFilter, setRoleFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [page, setPage] = useState<number>(0);
+  const [size, setSize] = useState<number>(10);
+  const [totalElements, setTotalElements] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(0);
 
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
@@ -43,61 +48,40 @@ export default function AdminUsersPage() {
     resolver: yupResolver(editUserSchema),
   });
 
-  const fetchUsers = async () => {
+  const fetchUsers = async (targetPage = page, targetSize = size) => {
     try {
       setLoading(true);
-      const data = await getAdminUsers({
+      const res = await getAdminUsers({
         search: search || undefined,
         role: roleFilter || undefined,
         status: statusFilter || undefined,
+        page: targetPage,
+        size: targetSize,
       });
-      setUsers(data);
+      setUsers(res.content);
+      setTotalElements(res.totalElements);
+      setTotalPages(res.totalPages);
+      setPage(res.page);
     } catch {
-
-      setUsers([
-        {
-          id: 1,
-          username: "teacher_rezaei",
-          firstName: "علیرضا",
-          lastName: "رضایی",
-          nationalCode: "0012345678",
-          email: "rezaei@maktab.ir",
-          role: "TEACHER",
-          status: "PENDING",
-        },
-        {
-          id: 2,
-          username: "student_ahmadi",
-          firstName: "سارا",
-          lastName: "احمدی",
-          nationalCode: "0087654321",
-          email: "ahmadi@student.ir",
-          role: "STUDENT",
-          status: "APPROVED",
-        },
-        {
-          id: 3,
-          username: "student_karimi",
-          firstName: "محمد",
-          lastName: "کریمی",
-          nationalCode: "0098765432",
-          email: "karimi@student.ir",
-          role: "STUDENT",
-          status: "PENDING",
-        },
-      ]);
+      setUsers([]);
+      setTotalElements(0);
+      setTotalPages(0);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchUsers();
-  }, [roleFilter, statusFilter]);
+    fetchUsers(page, size);
+  }, [page, size, roleFilter, statusFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchUsers();
+    if (page !== 0) {
+      setPage(0);
+    } else {
+      fetchUsers(0, size);
+    }
   };
 
   const handleApprove = async (id: number) => {
@@ -343,6 +327,18 @@ export default function AdminUsersPage() {
             </table>
           </div>
         </Card>
+
+        <Pagination
+          page={page}
+          size={size}
+          totalElements={totalElements}
+          totalPages={totalPages}
+          onPageChange={(newPage) => setPage(newPage)}
+          onSizeChange={(newSize) => {
+            setSize(newSize);
+            setPage(0);
+          }}
+        />
 
         {editingUser && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">

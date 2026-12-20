@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { Pagination } from "@/components/shared/Pagination";
 import { toJalaliDisplay } from "@/utils/jalali";
 import { Button, Card, Spinner } from "@/components/ui";
 import { Course } from "@/types/course.types";
@@ -19,13 +20,20 @@ export default function TeacherCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState<number>(0);
+  const [size, setSize] = useState<number>(9);
+  const [totalElements, setTotalElements] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(0);
 
-  const fetchCourses = async () => {
+  const fetchCourses = async (targetPage = page, targetSize = size) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await teacherService.getMyCourses();
-      setCourses(data);
+      const res = await teacherService.getMyCourses({ page: targetPage, size: targetSize });
+      setCourses(res.content);
+      setTotalElements(res.totalElements);
+      setTotalPages(res.totalPages);
+      setPage(res.page);
     } catch (err: any) {
       setError(err?.response?.data?.message || "خطا در دریافت دوره‌های استاد");
     } finally {
@@ -34,8 +42,8 @@ export default function TeacherCoursesPage() {
   };
 
   useEffect(() => {
-    fetchCourses();
-  }, []);
+    fetchCourses(page, size);
+  }, [page, size]);
 
   return (
     <Page title="دوره‌های تدریس من">
@@ -50,7 +58,7 @@ export default function TeacherCoursesPage() {
               مشاهده دوره‌های تخصیص داده شده به شما توسط مدیر سامانه و دسترسی به آزمون‌های هر دوره
             </p>
           </div>
-          <Button variant="outlined" onClick={fetchCourses} className="self-start sm:self-auto">
+          <Button variant="outlined" onClick={() => fetchCourses(page, size)} className="self-start sm:self-auto">
             بروزرسانی
           </Button>
         </div>
@@ -76,6 +84,7 @@ export default function TeacherCoursesPage() {
             </p>
           </div>
         ) : (
+          <>
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {courses.map((course) => (
               <Card
@@ -122,6 +131,19 @@ export default function TeacherCoursesPage() {
               </Card>
             ))}
           </div>
+          <Pagination
+            page={page}
+            size={size}
+            totalElements={totalElements}
+            totalPages={totalPages}
+            pageSizeOptions={[6, 9, 12, 24]}
+            onPageChange={(newPage) => setPage(newPage)}
+            onSizeChange={(newSize) => {
+              setSize(newSize);
+              setPage(0);
+            }}
+          />
+          </>
         )}
       </div>
     </Page>

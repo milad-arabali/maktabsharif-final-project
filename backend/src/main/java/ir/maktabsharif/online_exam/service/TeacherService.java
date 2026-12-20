@@ -3,6 +3,7 @@ package ir.maktabsharif.online_exam.service;
 import ir.maktabsharif.online_exam.dto.CourseDto;
 import ir.maktabsharif.online_exam.dto.ExamDto;
 import ir.maktabsharif.online_exam.dto.ExamRequest;
+import ir.maktabsharif.online_exam.dto.PageResponse;
 import ir.maktabsharif.online_exam.dto.UserDto;
 import ir.maktabsharif.online_exam.entity.Course;
 import ir.maktabsharif.online_exam.entity.Exam;
@@ -13,6 +14,9 @@ import ir.maktabsharif.online_exam.repository.ExamQuestionRepository;
 import ir.maktabsharif.online_exam.repository.ExamRepository;
 import ir.maktabsharif.online_exam.repository.ExamSubmissionRepository;
 import ir.maktabsharif.online_exam.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,11 +46,14 @@ public class TeacherService {
     }
 
     @Transactional(readOnly = true)
-    public List<CourseDto> getTeacherCourses(Long teacherId) {
-        return courseRepository.findByTeacherId(teacherId)
-                .stream()
-                .map(this::mapCourseToDto)
-                .collect(Collectors.toList());
+    public PageResponse<CourseDto> getTeacherCourses(Long teacherId, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<Course> coursePage = courseRepository.findByTeacherId(
+                teacherId,
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "id"))
+        );
+        return PageResponse.fromPage(coursePage, this::mapCourseToDto);
     }
 
     @Transactional(readOnly = true)
@@ -60,16 +67,19 @@ public class TeacherService {
     }
 
     @Transactional(readOnly = true)
-    public List<ExamDto> getCourseExams(Long courseId, Long teacherId) {
+    public PageResponse<ExamDto> getCourseExams(Long courseId, Long teacherId, int page, int size) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new IllegalArgumentException("دوره مورد نظر یافت نشد"));
 
         validateTeacherCourseAccess(course, teacherId);
 
-        return examRepository.findByCourseId(courseId)
-                .stream()
-                .map(this::mapExamToDto)
-                .collect(Collectors.toList());
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<Exam> examPage = examRepository.findByCourseId(
+                courseId,
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "id"))
+        );
+        return PageResponse.fromPage(examPage, this::mapExamToDto);
     }
 
     @Transactional(readOnly = true)

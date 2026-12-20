@@ -24,15 +24,20 @@ public class StudentController {
     }
 
     @GetMapping("/courses")
-    public ResponseEntity<List<CourseDto>> getMyCourses(@AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(studentService.getMyCourses(user.getId()));
+    public ResponseEntity<PageResponse<CourseDto>> getMyCourses(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(studentService.getMyCourses(user.getId(), page, size));
     }
 
     @GetMapping("/courses/{courseId}/exams")
-    public ResponseEntity<List<StudentExamSummaryDto>> getCourseExams(
+    public ResponseEntity<PageResponse<StudentExamSummaryDto>> getCourseExams(
             @PathVariable Long courseId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(studentService.getCourseExams(courseId, user.getId()));
+        return ResponseEntity.ok(studentService.getCourseExams(courseId, user.getId(), page, size));
     }
 
     @PostMapping("/exams/{examId}/start")

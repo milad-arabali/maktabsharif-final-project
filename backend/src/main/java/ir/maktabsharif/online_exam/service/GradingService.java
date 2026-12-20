@@ -4,6 +4,8 @@ import ir.maktabsharif.online_exam.dto.*;
 import ir.maktabsharif.online_exam.entity.*;
 import ir.maktabsharif.online_exam.enums.*;
 import ir.maktabsharif.online_exam.repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +35,7 @@ public class GradingService {
     }
 
     @Transactional
-    public List<ExamSubmissionSummaryDto> getExamSubmissions(Long examId, Long teacherId) {
+    public PageResponse<ExamSubmissionSummaryDto> getExamSubmissions(Long examId, Long teacherId, int page, int size) {
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new IllegalArgumentException("آزمون مورد نظر یافت نشد"));
         validateTeacherExamAccess(exam, teacherId);
@@ -43,11 +45,16 @@ public class GradingService {
                 .mapToDouble(eq -> eq.getDefaultScore() != null ? eq.getDefaultScore() : 0.0)
                 .sum();
 
-        List<ExamSubmission> submissions = submissionRepository.findByExamIdOrderBySubmittedAtDesc(examId);
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<ExamSubmission> submissionPage = submissionRepository.findByExamIdOrderBySubmittedAtDesc(
+                examId,
+                PageRequest.of(safePage, safeSize)
+        );
         List<ExamSubmissionSummaryDto> result = new ArrayList<>();
 
         LocalDateTime now = LocalDateTime.now();
-        for (ExamSubmission sub : submissions) {
+        for (ExamSubmission sub : submissionPage.getContent()) {
             if (sub.getStatus() == SubmissionStatus.IN_PROGRESS && now.isAfter(sub.getExpiresAt())) {
                 finalizeExpiredSubmission(sub, examQuestions);
             }
@@ -68,7 +75,7 @@ public class GradingService {
             result.add(dto);
         }
 
-        return result;
+        return PageResponse.fromMappedPage(submissionPage, result);
     }
 
     @Transactional(readOnly = true)

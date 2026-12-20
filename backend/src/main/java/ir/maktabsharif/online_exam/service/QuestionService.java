@@ -4,6 +4,8 @@ import ir.maktabsharif.online_exam.dto.*;
 import ir.maktabsharif.online_exam.entity.*;
 import ir.maktabsharif.online_exam.enums.*;
 import ir.maktabsharif.online_exam.repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,16 +35,21 @@ public class QuestionService {
     }
 
     @Transactional(readOnly = true)
-    public List<QuestionDto> getCourseQuestionBank(Long courseId, Long teacherId, QuestionType type, String search) {
+    public PageResponse<QuestionDto> getCourseQuestionBank(Long courseId, Long teacherId, QuestionType type, String search, int page, int size) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new IllegalArgumentException("دوره مورد نظر یافت نشد"));
         validateTeacherCourseAccess(course, teacherId);
 
         String normalizedSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
-        return questionRepository.searchCourseQuestionBank(courseId, type, normalizedSearch)
-                .stream()
-                .map(QuestionDto::fromEntity)
-                .collect(Collectors.toList());
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<Question> questionPage = questionRepository.searchCourseQuestionBank(
+                courseId,
+                type,
+                normalizedSearch,
+                PageRequest.of(safePage, safeSize)
+        );
+        return PageResponse.fromPage(questionPage, QuestionDto::fromEntity);
     }
 
     @Transactional

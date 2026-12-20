@@ -2,6 +2,7 @@ package ir.maktabsharif.online_exam.service;
 
 import ir.maktabsharif.online_exam.dto.CourseDto;
 import ir.maktabsharif.online_exam.dto.CourseRequest;
+import ir.maktabsharif.online_exam.dto.PageResponse;
 import ir.maktabsharif.online_exam.dto.UpdateUserRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
 import ir.maktabsharif.online_exam.entity.Course;
@@ -18,6 +19,9 @@ import ir.maktabsharif.online_exam.repository.ExamSubmissionRepository;
 import ir.maktabsharif.online_exam.repository.QuestionRepository;
 import ir.maktabsharif.online_exam.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,22 +39,17 @@ public class AdminService {
     private final ExamSubmissionRepository examSubmissionRepository;
     private final QuestionRepository questionRepository;
 
-    public List<UserDto> getAllUsers(Role role, UserStatus status, String search) {
-        List<User> users = userRepository.findAll();
-
-        return users.stream()
-                .filter(u -> role == null || u.getRole() == role)
-                .filter(u -> status == null || u.getStatus() == status)
-                .filter(u -> {
-                    if (search == null || search.trim().isEmpty()) return true;
-                    String s = search.trim().toLowerCase();
-                    return (u.getFirstName() != null && u.getFirstName().toLowerCase().contains(s)) ||
-                            (u.getLastName() != null && u.getLastName().toLowerCase().contains(s)) ||
-                            (u.getUsername() != null && u.getUsername().toLowerCase().contains(s)) ||
-                            (u.getNationalCode() != null && u.getNationalCode().contains(s));
-                })
-                .map(UserDto::fromEntity)
-                .collect(Collectors.toList());
+    public PageResponse<UserDto> getAllUsers(Role role, UserStatus status, String search, int page, int size) {
+        String normalizedSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<User> userPage = userRepository.searchUsers(
+                role,
+                status,
+                normalizedSearch,
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "id"))
+        );
+        return PageResponse.fromPage(userPage, UserDto::fromEntity);
     }
 
     @Transactional
@@ -139,10 +138,13 @@ public class AdminService {
         userRepository.delete(user);
     }
 
-    public List<CourseDto> getAllCourses() {
-        return courseRepository.findAll().stream()
-                .map(c -> CourseDto.fromEntity(c, false))
-                .collect(Collectors.toList());
+    public PageResponse<CourseDto> getAllCourses(int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<Course> coursePage = courseRepository.findAll(
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "id"))
+        );
+        return PageResponse.fromPage(coursePage, c -> CourseDto.fromEntity(c, false));
     }
 
     public CourseDto getCourseById(Long courseId) {

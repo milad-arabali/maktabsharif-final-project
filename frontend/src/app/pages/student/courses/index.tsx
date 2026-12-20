@@ -11,6 +11,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { Pagination } from "@/components/shared/Pagination";
 import { toJalaliDisplay } from "@/utils/jalali";
 import { Button, Card, Spinner } from "@/components/ui";
 import { Course } from "@/types/course.types";
@@ -19,22 +20,39 @@ import { studentService } from "@/services/student.service";
 
 export default function StudentCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
+  const [coursePage, setCoursePage] = useState(0);
+  const [courseSize, setCourseSize] = useState(5);
+  const [courseTotalElements, setCourseTotalElements] = useState(0);
+  const [courseTotalPages, setCourseTotalPages] = useState(0);
+
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
-  const [examsByCourse, setExamsByCourse] = useState<Record<number, StudentExamSummary[]>>({});
+  const [exams, setExams] = useState<StudentExamSummary[]>([]);
+  const [examPage, setExamPage] = useState(0);
+  const [examSize, setExamSize] = useState(5);
+  const [examTotalElements, setExamTotalElements] = useState(0);
+  const [examTotalPages, setExamTotalPages] = useState(0);
+
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [loadingExams, setLoadingExams] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCourses = async () => {
+  const fetchCourses = async (targetPage = coursePage, targetSize = courseSize) => {
     setLoadingCourses(true);
     setError(null);
     try {
-      const data = await studentService.getMyCourses();
-      setCourses(data);
-      if (data.length > 0) {
-        const firstId = data[0].id;
+      const res = await studentService.getMyCourses({ page: targetPage, size: targetSize });
+      setCourses(res.content);
+      setCourseTotalElements(res.totalElements);
+      setCourseTotalPages(res.totalPages);
+      setCoursePage(res.page);
+      if (res.content.length > 0) {
+        const firstId = res.content[0].id;
         setSelectedCourseId(firstId);
-        fetchCourseExams(firstId);
+        setExamPage(0);
+        fetchCourseExams(firstId, 0, examSize);
+      } else {
+        setSelectedCourseId(null);
+        setExams([]);
       }
     } catch (err: any) {
       setError(err?.response?.data?.message || "خطا در دریافت دوره‌های دانشجو");
@@ -43,11 +61,14 @@ export default function StudentCoursesPage() {
     }
   };
 
-  const fetchCourseExams = async (courseId: number) => {
+  const fetchCourseExams = async (courseId: number, targetPage = examPage, targetSize = examSize) => {
     setLoadingExams(true);
     try {
-      const exams = await studentService.getCourseExams(courseId);
-      setExamsByCourse((prev) => ({ ...prev, [courseId]: exams }));
+      const res = await studentService.getCourseExams(courseId, { page: targetPage, size: targetSize });
+      setExams(res.content);
+      setExamTotalElements(res.totalElements);
+      setExamTotalPages(res.totalPages);
+      setExamPage(res.page);
     } catch (err: any) {
       setError(err?.response?.data?.message || "خطا در دریافت لیست آزمون‌های دوره");
     } finally {
@@ -56,16 +77,17 @@ export default function StudentCoursesPage() {
   };
 
   useEffect(() => {
-    fetchCourses();
-  }, []);
+    fetchCourses(coursePage, courseSize);
+  }, [coursePage, courseSize]);
 
   const handleSelectCourse = (courseId: number) => {
     setSelectedCourseId(courseId);
-    fetchCourseExams(courseId);
+    setExamPage(0);
+    fetchCourseExams(courseId, 0, examSize);
   };
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId);
-  const currentExams = selectedCourseId ? examsByCourse[selectedCourseId] || [] : [];
+  const currentExams = exams;
 
   return (
     <Page title="دوره‌ها و آزمون‌های من">
@@ -80,7 +102,7 @@ export default function StudentCoursesPage() {
               دوره مورد نظر را انتخاب کنید تا آزمون‌های فعال آن نمایش داده شود
             </p>
           </div>
-          <Button variant="outlined" onClick={fetchCourses} className="self-start sm:self-auto">
+          <Button variant="outlined" onClick={() => fetchCourses(coursePage, courseSize)} className="self-start sm:self-auto">
             بروزرسانی
           </Button>
         </div>
@@ -110,7 +132,7 @@ export default function StudentCoursesPage() {
 
             <div className="lg:col-span-4 space-y-3">
               <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300">
-                دوره‌های ثبت‌نام‌شده ({courses.length})
+                دوره‌های ثبت‌نام‌شده ({courseTotalElements})
               </h2>
               {courses.map((course) => {
                 const isSelected = course.id === selectedCourseId;
@@ -146,6 +168,18 @@ export default function StudentCoursesPage() {
                   </button>
                 );
               })}
+              <Pagination
+                page={coursePage}
+                size={courseSize}
+                totalElements={courseTotalElements}
+                totalPages={courseTotalPages}
+                pageSizeOptions={[5, 10, 20]}
+                onPageChange={(p) => setCoursePage(p)}
+                onSizeChange={(s) => {
+                  setCourseSize(s);
+                  setCoursePage(0);
+                }}
+              />
             </div>
 
             <div className="lg:col-span-8">
@@ -166,6 +200,7 @@ export default function StudentCoursesPage() {
                   </p>
                 </Card>
               ) : (
+                <>
                 <div className="space-y-4">
                   {currentExams.map((exam) => {
                     const alreadyDone =
@@ -244,6 +279,23 @@ export default function StudentCoursesPage() {
                     );
                   })}
                 </div>
+                <Pagination
+                  page={examPage}
+                  size={examSize}
+                  totalElements={examTotalElements}
+                  totalPages={examTotalPages}
+                  pageSizeOptions={[5, 10, 20]}
+                  onPageChange={(p) => {
+                    setExamPage(p);
+                    if (selectedCourseId) fetchCourseExams(selectedCourseId, p, examSize);
+                  }}
+                  onSizeChange={(s) => {
+                    setExamSize(s);
+                    setExamPage(0);
+                    if (selectedCourseId) fetchCourseExams(selectedCourseId, 0, s);
+                  }}
+                />
+                </>
               )}
             </div>
           </div>

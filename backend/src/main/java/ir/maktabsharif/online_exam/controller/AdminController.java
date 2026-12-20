@@ -2,6 +2,7 @@ package ir.maktabsharif.online_exam.controller;
 
 import ir.maktabsharif.online_exam.dto.CourseDto;
 import ir.maktabsharif.online_exam.dto.CourseRequest;
+import ir.maktabsharif.online_exam.dto.PageResponse;
 import ir.maktabsharif.online_exam.dto.UpdateUserRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
 import ir.maktabsharif.online_exam.enums.Role;
@@ -28,11 +29,13 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<List<UserDto>> getUsers(
+    public ResponseEntity<PageResponse<UserDto>> getUsers(
             @RequestParam(required = false) Role role,
             @RequestParam(required = false) UserStatus status,
-            @RequestParam(required = false) String search) {
-        return ResponseEntity.ok(adminService.getAllUsers(role, status, search));
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(adminService.getAllUsers(role, status, search, page, size));
     }
 
     @PatchMapping("/users/{id}/approve")
@@ -57,8 +60,10 @@ public class AdminController {
     }
 
     @GetMapping("/courses")
-    public ResponseEntity<List<CourseDto>> getCourses() {
-        return ResponseEntity.ok(adminService.getAllCourses());
+    public ResponseEntity<PageResponse<CourseDto>> getCourses(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(adminService.getAllCourses(page, size));
     }
 
     @GetMapping("/courses/{id}")

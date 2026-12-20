@@ -4,6 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { Pagination } from "@/components/shared/Pagination";
 import { JalaliDatePicker } from "@/components/shared/JalaliDatePicker";
 import { toJalaliDisplay } from "@/utils/jalali";
 import { Card, Button } from "@/components/ui";
@@ -48,6 +49,10 @@ export default function AdminCoursesPage() {
   const [teachers, setTeachers] = useState<User[]>([]);
   const [students, setStudents] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [page, setPage] = useState<number>(0);
+  const [size, setSize] = useState<number>(9);
+  const [totalElements, setTotalElements] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(0);
 
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
@@ -78,55 +83,31 @@ export default function AdminCoursesPage() {
   const [selectedCourseForMembers, setSelectedCourseForMembers] = useState<Course | null>(null);
   const [selectedStudentToAdd, setSelectedStudentToAdd] = useState<string>("");
 
-  const fetchData = async () => {
+  const fetchData = async (targetPage = page, targetSize = size) => {
     try {
       setLoading(true);
-      const [coursesData, usersData] = await Promise.all([
-        getAdminCourses(),
-        getAdminUsers(),
+      const [coursesRes, usersRes] = await Promise.all([
+        getAdminCourses({ page: targetPage, size: targetSize }),
+        getAdminUsers({ page: 0, size: 100 }),
       ]);
-      setCourses(coursesData);
-      setTeachers(usersData.filter((u) => u.role === "TEACHER" && u.status === "APPROVED"));
-      setStudents(usersData.filter((u) => u.role === "STUDENT" && u.status === "APPROVED"));
+      setCourses(coursesRes.content);
+      setTotalElements(coursesRes.totalElements);
+      setTotalPages(coursesRes.totalPages);
+      setPage(coursesRes.page);
+      setTeachers(usersRes.content.filter((u) => u.role === "TEACHER" && u.status === "APPROVED"));
+      setStudents(usersRes.content.filter((u) => u.role === "STUDENT" && u.status === "APPROVED"));
     } catch {
-
-      setCourses([
-        {
-          id: 1,
-          title: "برنامه‌نویسی پیشرفته جاوا",
-          courseCode: "CS-101",
-          startDate: "1403-07-01",
-          endDate: "1403-11-30",
-          description: "مفاهیم عمیق شی‌گرایی، چندریختی و فریم‌ورک اسپرینگ بوت",
-          teacher: {
-            id: 1,
-            username: "teacher_rezaei",
-            firstName: "علیرضا",
-            lastName: "رضایی",
-            role: "TEACHER",
-            status: "APPROVED",
-          },
-          studentCount: 28,
-        },
-        {
-          id: 2,
-          title: "طراحی الگوریتم و ساختمان داده",
-          courseCode: "CS-102",
-          startDate: "1403-07-15",
-          endDate: "1403-12-15",
-          description: "تحلیل پیچیدگی زمانی و ساختارهای داده پیشرفته",
-          teacher: null,
-          studentCount: 15,
-        },
-      ]);
+      setCourses([]);
+      setTotalElements(0);
+      setTotalPages(0);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(page, size);
+  }, [page, size]);
 
   const openCreateModal = () => {
     setEditingCourse(null);
@@ -340,6 +321,19 @@ export default function AdminCoursesPage() {
             ))
           )}
         </div>
+
+        <Pagination
+          page={page}
+          size={size}
+          totalElements={totalElements}
+          totalPages={totalPages}
+          pageSizeOptions={[6, 9, 12, 24]}
+          onPageChange={(newPage) => setPage(newPage)}
+          onSizeChange={(newSize) => {
+            setSize(newSize);
+            setPage(0);
+          }}
+        />
 
         {isCourseModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">

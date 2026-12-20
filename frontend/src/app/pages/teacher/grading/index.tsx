@@ -16,6 +16,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
+import { Pagination } from "@/components/shared/Pagination";
 import { Button, Card, Spinner } from "@/components/ui";
 import { toast } from "sonner";
 import { Course } from "@/types/course.types";
@@ -48,6 +49,10 @@ export default function TeacherGradingPage() {
   const [submissions, setSubmissions] = useState<ExamSubmissionSummary[]>([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
   const [selectedDetail, setSelectedDetail] = useState<SubmissionDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -66,10 +71,10 @@ export default function TeacherGradingPage() {
   useEffect(() => {
     const loadCourses = async () => {
       try {
-        const list = await teacherService.getMyCourses();
-        setCourses(list);
-        if (!selectedCourseId && list.length > 0) {
-          const firstId = String(list[0].id);
+        const res = await teacherService.getMyCourses({ page: 0, size: 100 });
+        setCourses(res.content);
+        if (!selectedCourseId && res.content.length > 0) {
+          const firstId = String(res.content[0].id);
           setSelectedCourseId(firstId);
           setSearchParams((prev) => {
             prev.set("courseId", firstId);
@@ -87,7 +92,8 @@ export default function TeacherGradingPage() {
     if (!selectedCourseId) return;
     const loadExams = async () => {
       try {
-        const list = await teacherService.getCourseExams(selectedCourseId);
+        const examRes = await teacherService.getCourseExams(selectedCourseId, { page: 0, size: 100 });
+        const list = examRes.content;
         setExams(list);
         if (list.length > 0) {
           const valid = list.some((e) => String(e.id) === selectedExamId);
@@ -109,16 +115,19 @@ export default function TeacherGradingPage() {
 
   useEffect(() => {
     if (selectedExamId) {
-      fetchSubmissions(selectedExamId);
+      fetchSubmissions(selectedExamId, page, size);
     }
-  }, [selectedExamId]);
+  }, [selectedExamId, page, size]);
 
-  const fetchSubmissions = async (examId: string) => {
+  const fetchSubmissions = async (examId: string, targetPage = page, targetSize = size) => {
     setLoadingSubmissions(true);
     setError(null);
     try {
-      const data = await teacherService.getExamSubmissions(examId);
-      setSubmissions(data);
+      const res = await teacherService.getExamSubmissions(examId, { page: targetPage, size: targetSize });
+      setSubmissions(res.content);
+      setTotalElements(res.totalElements);
+      setTotalPages(res.totalPages);
+      setPage(res.page);
     } catch (err: any) {
       setError(err?.response?.data?.message || "خطا در دریافت لیست شرکت‌کنندگان آزمون");
     } finally {
@@ -337,6 +346,7 @@ export default function TeacherGradingPage() {
             </h3>
           </div>
         ) : (
+          <>
           <Card className="mt-6 overflow-hidden rounded-xl border border-gray-200 dark:border-dark-border">
             <div className="overflow-x-auto">
               <table className="w-full text-right text-sm">
@@ -418,6 +428,18 @@ export default function TeacherGradingPage() {
               </table>
             </div>
           </Card>
+          <Pagination
+            page={page}
+            size={size}
+            totalElements={totalElements}
+            totalPages={totalPages}
+            onPageChange={(p) => setPage(p)}
+            onSizeChange={(s) => {
+              setSize(s);
+              setPage(0);
+            }}
+          />
+          </>
         )}
 
         {selectedDetail && (

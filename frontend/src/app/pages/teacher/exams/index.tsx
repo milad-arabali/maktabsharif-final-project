@@ -16,6 +16,7 @@ import {
 
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { Pagination } from "@/components/shared/Pagination";
 import { Button, Card, Input, Spinner } from "@/components/ui";
 import { toast } from "sonner";
 import { Course } from "@/types/course.types";
@@ -44,6 +45,10 @@ export default function TeacherExamsPage() {
   const [loadingCourses, setLoadingCourses] = useState<boolean>(true);
   const [loadingExams, setLoadingExams] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState<number>(0);
+  const [size, setSize] = useState<number>(10);
+  const [totalElements, setTotalElements] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(0);
 
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
@@ -67,10 +72,10 @@ export default function TeacherExamsPage() {
   const fetchTeacherCourses = async () => {
     setLoadingCourses(true);
     try {
-      const data = await teacherService.getMyCourses();
-      setCourses(data);
-      if (!selectedCourseId && data.length > 0) {
-        const firstId = String(data[0].id);
+      const res = await teacherService.getMyCourses({ page: 0, size: 100 });
+      setCourses(res.content);
+      if (!selectedCourseId && res.content.length > 0) {
+        const firstId = String(res.content[0].id);
         setSelectedCourseId(firstId);
         setSearchParams({ courseId: firstId });
       }
@@ -81,13 +86,16 @@ export default function TeacherExamsPage() {
     }
   };
 
-  const fetchExams = async (courseId: string) => {
+  const fetchExams = async (courseId: string, targetPage = page, targetSize = size) => {
     if (!courseId) return;
     setLoadingExams(true);
     setError(null);
     try {
-      const data = await teacherService.getCourseExams(courseId);
-      setExams(data);
+      const res = await teacherService.getCourseExams(courseId, { page: targetPage, size: targetSize });
+      setExams(res.content);
+      setTotalElements(res.totalElements);
+      setTotalPages(res.totalPages);
+      setPage(res.page);
     } catch (err: any) {
       setError(err?.response?.data?.message || "خطا در بارگذاری آزمون‌های دوره");
     } finally {
@@ -101,11 +109,12 @@ export default function TeacherExamsPage() {
 
   useEffect(() => {
     if (selectedCourseId) {
-      fetchExams(selectedCourseId);
+      fetchExams(selectedCourseId, page, size);
     }
-  }, [selectedCourseId]);
+  }, [selectedCourseId, page, size]);
 
   const handleCourseChange = (id: string) => {
+    setPage(0);
     setSelectedCourseId(id);
     setSearchParams({ courseId: id });
   };
@@ -259,6 +268,7 @@ export default function TeacherExamsPage() {
             </Button>
           </div>
         ) : (
+          <>
           <div className="mt-6 space-y-4">
             {exams.map((exam) => (
               <Card
@@ -322,6 +332,18 @@ export default function TeacherExamsPage() {
               </Card>
             ))}
           </div>
+          <Pagination
+            page={page}
+            size={size}
+            totalElements={totalElements}
+            totalPages={totalPages}
+            onPageChange={(newPage) => setPage(newPage)}
+            onSizeChange={(newSize) => {
+              setSize(newSize);
+              setPage(0);
+            }}
+          />
+          </>
         )}
 
         {isModalOpen && (

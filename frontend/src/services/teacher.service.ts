@@ -2,6 +2,7 @@ import { apiClient } from "@/utils/axios";
 import { REST_ENDPOINTS } from "@/constants/rest.const";
 import { Course } from "@/types/course.types";
 import { Exam, ExamPayload } from "@/types/exam.types";
+import { PageResponse } from "@/types/pagination.types";
 import {
   ExamQuestionItem,
   ExamQuestionsSummary,
@@ -17,8 +18,8 @@ import {
 
 export const teacherService = {
 
-  getMyCourses: async (): Promise<Course[]> => {
-    const res = await apiClient.get<Course[]>(REST_ENDPOINTS.TEACHER.COURSES);
+  getMyCourses: async (params?: { page?: number; size?: number }): Promise<PageResponse<Course>> => {
+    const res = await apiClient.get<PageResponse<Course>>(REST_ENDPOINTS.TEACHER.COURSES, { params });
     return res.data;
   },
 
@@ -27,8 +28,14 @@ export const teacherService = {
     return res.data;
   },
 
-  getCourseExams: async (courseId: number | string): Promise<Exam[]> => {
-    const res = await apiClient.get<Exam[]>(REST_ENDPOINTS.TEACHER.COURSE_EXAMS(courseId));
+  getCourseExams: async (
+    courseId: number | string,
+    params?: { page?: number; size?: number }
+  ): Promise<PageResponse<Exam>> => {
+    const res = await apiClient.get<PageResponse<Exam>>(
+      REST_ENDPOINTS.TEACHER.COURSE_EXAMS(courseId),
+      { params }
+    );
     return res.data;
   },
 
@@ -53,9 +60,9 @@ export const teacherService = {
 
   getCourseQuestionBank: async (
     courseId: number | string,
-    params?: { type?: QuestionType; search?: string }
-  ): Promise<Question[]> => {
-    const res = await apiClient.get<Question[]>(
+    params?: { type?: QuestionType; search?: string; page?: number; size?: number }
+  ): Promise<PageResponse<Question>> => {
+    const res = await apiClient.get<PageResponse<Question>>(
       REST_ENDPOINTS.TEACHER.QUESTION_BANK(courseId),
       { params }
     );
@@ -139,9 +146,13 @@ export const teacherService = {
     );
   },
 
-  getExamSubmissions: async (examId: number | string): Promise<ExamSubmissionSummary[]> => {
-    const res = await apiClient.get<ExamSubmissionSummary[]>(
-      REST_ENDPOINTS.TEACHER.GRADING(examId)
+  getExamSubmissions: async (
+    examId: number | string,
+    params?: { page?: number; size?: number }
+  ): Promise<PageResponse<ExamSubmissionSummary>> => {
+    const res = await apiClient.get<PageResponse<ExamSubmissionSummary>>(
+      REST_ENDPOINTS.TEACHER.GRADING(examId),
+      { params }
     );
     return res.data;
   },

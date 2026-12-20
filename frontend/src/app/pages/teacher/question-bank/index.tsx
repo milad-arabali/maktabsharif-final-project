@@ -17,6 +17,7 @@ import {
 
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { Pagination } from "@/components/shared/Pagination";
 import { Button, Card, Input, Spinner } from "@/components/ui";
 import { toast } from "sonner";
 import { Course } from "@/types/course.types";
@@ -65,6 +66,10 @@ export default function TeacherQuestionBankPage() {
   const [loadingBank, setLoadingBank] = useState(false);
   const [bankSearch, setBankSearch] = useState("");
   const [bankTypeFilter, setBankTypeFilter] = useState<"" | QuestionType>("");
+  const [bankPage, setBankPage] = useState(0);
+  const [bankSize, setBankSize] = useState(10);
+  const [bankTotalElements, setBankTotalElements] = useState(0);
+  const [bankTotalPages, setBankTotalPages] = useState(0);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -105,10 +110,10 @@ export default function TeacherQuestionBankPage() {
   useEffect(() => {
     const loadCourses = async () => {
       try {
-        const list = await teacherService.getMyCourses();
-        setCourses(list);
-        if (!selectedCourseId && list.length > 0) {
-          const firstId = String(list[0].id);
+        const res = await teacherService.getMyCourses({ page: 0, size: 100 });
+        setCourses(res.content);
+        if (!selectedCourseId && res.content.length > 0) {
+          const firstId = String(res.content[0].id);
           setSelectedCourseId(firstId);
           setSearchParams((prev) => {
             prev.set("courseId", firstId);
@@ -127,10 +132,10 @@ export default function TeacherQuestionBankPage() {
 
     const loadCourseData = async () => {
       try {
-        const examList = await teacherService.getCourseExams(selectedCourseId);
-        setExams(examList);
+        const examRes = await teacherService.getCourseExams(selectedCourseId, { page: 0, size: 100 });
+        setExams(examRes.content);
 
-        if (selectedExamId && !examList.some((e) => String(e.id) === selectedExamId)) {
+        if (selectedExamId && !examRes.content.some((e) => String(e.id) === selectedExamId)) {
           setSelectedExamId("");
         }
       } catch (err: any) {
@@ -139,7 +144,8 @@ export default function TeacherQuestionBankPage() {
     };
 
     loadCourseData();
-    fetchBankQuestions(selectedCourseId);
+    setBankPage(0);
+    fetchBankQuestions(selectedCourseId, undefined, undefined, 0, bankSize);
   }, [selectedCourseId]);
 
   useEffect(() => {
@@ -169,15 +175,26 @@ export default function TeacherQuestionBankPage() {
     }
   };
 
-  const fetchBankQuestions = async (courseId: string, search?: string, type?: "" | QuestionType) => {
+  const fetchBankQuestions = async (
+    courseId: string,
+    search?: string,
+    type?: "" | QuestionType,
+    targetPage = bankPage,
+    targetSize = bankSize
+  ) => {
     if (!courseId) return;
     setLoadingBank(true);
     try {
-      const data = await teacherService.getCourseQuestionBank(courseId, {
+      const res = await teacherService.getCourseQuestionBank(courseId, {
         search: search !== undefined ? search : bankSearch || undefined,
         type: (type !== undefined ? type : bankTypeFilter) || undefined,
+        page: targetPage,
+        size: targetSize,
       });
-      setBankQuestions(data);
+      setBankQuestions(res.content);
+      setBankTotalElements(res.totalElements);
+      setBankTotalPages(res.totalPages);
+      setBankPage(res.page);
     } catch (err: any) {
       setError(err?.response?.data?.message || "خطا در دریافت بانک سوالات دوره");
     } finally {
@@ -711,6 +728,21 @@ export default function TeacherQuestionBankPage() {
                 ))}
               </div>
             )}
+            <Pagination
+              page={bankPage}
+              size={bankSize}
+              totalElements={bankTotalElements}
+              totalPages={bankTotalPages}
+              onPageChange={(p) => {
+                setBankPage(p);
+                fetchBankQuestions(selectedCourseId, undefined, undefined, p, bankSize);
+              }}
+              onSizeChange={(s) => {
+                setBankSize(s);
+                setBankPage(0);
+                fetchBankQuestions(selectedCourseId, undefined, undefined, 0, s);
+              }}
+            />
           </div>
         )}
 
@@ -845,6 +877,21 @@ export default function TeacherQuestionBankPage() {
                 ))}
               </div>
             )}
+            <Pagination
+              page={bankPage}
+              size={bankSize}
+              totalElements={bankTotalElements}
+              totalPages={bankTotalPages}
+              onPageChange={(p) => {
+                setBankPage(p);
+                fetchBankQuestions(selectedCourseId, undefined, undefined, p, bankSize);
+              }}
+              onSizeChange={(s) => {
+                setBankSize(s);
+                setBankPage(0);
+                fetchBankQuestions(selectedCourseId, undefined, undefined, 0, s);
+              }}
+            />
           </div>
         )}
 

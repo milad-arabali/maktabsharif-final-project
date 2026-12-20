@@ -1,6 +1,7 @@
 import { apiClient } from "@/utils/axios";
 import { REST_ENDPOINTS } from "@/constants/rest.const";
 import { Course } from "@/types/course.types";
+import { PageResponse } from "@/types/pagination.types";
 import {
   ExamSession,
   SaveAnswerPayload,
@@ -9,14 +10,18 @@ import {
 
 export const studentService = {
 
-  getMyCourses: async (): Promise<Course[]> => {
-    const res = await apiClient.get<Course[]>(REST_ENDPOINTS.STUDENT.COURSES);
+  getMyCourses: async (params?: { page?: number; size?: number }): Promise<PageResponse<Course>> => {
+    const res = await apiClient.get<PageResponse<Course>>(REST_ENDPOINTS.STUDENT.COURSES, { params });
     return res.data;
   },
 
-  getCourseExams: async (courseId: number | string): Promise<StudentExamSummary[]> => {
-    const res = await apiClient.get<StudentExamSummary[]>(
-      REST_ENDPOINTS.STUDENT.COURSE_EXAMS(courseId)
+  getCourseExams: async (
+    courseId: number | string,
+    params?: { page?: number; size?: number }
+  ): Promise<PageResponse<StudentExamSummary>> => {
+    const res = await apiClient.get<PageResponse<StudentExamSummary>>(
+      REST_ENDPOINTS.STUDENT.COURSE_EXAMS(courseId),
+      { params }
     );
     return res.data;
   },
