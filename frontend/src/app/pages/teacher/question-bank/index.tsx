@@ -728,21 +728,6 @@ export default function TeacherQuestionBankPage() {
                 ))}
               </div>
             )}
-            <Pagination
-              page={bankPage}
-              size={bankSize}
-              totalElements={bankTotalElements}
-              totalPages={bankTotalPages}
-              onPageChange={(p) => {
-                setBankPage(p);
-                fetchBankQuestions(selectedCourseId, undefined, undefined, p, bankSize);
-              }}
-              onSizeChange={(s) => {
-                setBankSize(s);
-                setBankPage(0);
-                fetchBankQuestions(selectedCourseId, undefined, undefined, 0, s);
-              }}
-            />
           </div>
         )}
 
@@ -758,17 +743,35 @@ export default function TeacherQuestionBankPage() {
                     value={bankSearch}
                     onChange={(e) => setBankSearch(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") fetchBankQuestions(selectedCourseId);
+                      if (e.key === "Enter") {
+                        setBankPage(0);
+                        fetchBankQuestions(selectedCourseId, bankSearch, bankTypeFilter, 0, bankSize);
+                      }
                     }}
-                    className="w-full rounded-lg border border-gray-300 bg-white pr-9 pl-3 py-2 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                    className="w-full rounded-lg border border-gray-300 bg-white pr-9 pl-8 py-2 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
                   />
+                  {bankSearch && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBankSearch("");
+                        setBankPage(0);
+                        fetchBankQuestions(selectedCourseId, "", bankTypeFilter, 0, bankSize);
+                      }}
+                      title="پاک کردن متن جستجو"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-700"
+                    >
+                      <XMarkIcon className="size-3.5" />
+                    </button>
+                  )}
                 </div>
                 <select
                   value={bankTypeFilter}
                   onChange={(e) => {
                     const val = e.target.value as "" | QuestionType;
                     setBankTypeFilter(val);
-                    fetchBankQuestions(selectedCourseId, bankSearch, val);
+                    setBankPage(0);
+                    fetchBankQuestions(selectedCourseId, bankSearch, val, 0, bankSize);
                   }}
                   className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
                 >
@@ -776,9 +779,32 @@ export default function TeacherQuestionBankPage() {
                   <option value="MULTIPLE_CHOICE">چند گزینه‌ای</option>
                   <option value="DESCRIPTIVE">تشریحی</option>
                 </select>
-                <Button variant="outlined" size="sm" onClick={() => fetchBankQuestions(selectedCourseId)}>
+                <Button
+                  variant="outlined"
+                  size="sm"
+                  onClick={() => {
+                    setBankPage(0);
+                    fetchBankQuestions(selectedCourseId, bankSearch, bankTypeFilter, 0, bankSize);
+                  }}
+                >
                   جستجو
                 </Button>
+                {(bankSearch || bankTypeFilter) && (
+                  <Button
+                    variant="outlined"
+                    size="sm"
+                    onClick={() => {
+                      setBankSearch("");
+                      setBankTypeFilter("");
+                      setBankPage(0);
+                      fetchBankQuestions(selectedCourseId, "", "", 0, bankSize);
+                    }}
+                    className="flex items-center gap-1 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
+                  >
+                    <XMarkIcon className="size-3.5" />
+                    پاک کردن فیلتر
+                  </Button>
+                )}
               </div>
 
               {selectedCourseId && (

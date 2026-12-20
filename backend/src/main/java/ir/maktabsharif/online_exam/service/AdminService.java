@@ -40,7 +40,9 @@ public class AdminService {
     private final QuestionRepository questionRepository;
 
     public PageResponse<UserDto> getAllUsers(Role role, UserStatus status, String search, int page, int size) {
-        String normalizedSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
+        String normalizedSearch = (search != null && !search.trim().isEmpty())
+                ? search.trim().replaceAll("\\s+", " ").replace('ي', 'ی').replace('ك', 'ک')
+                : null;
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 100);
         Page<User> userPage = userRepository.searchUsers(

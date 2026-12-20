@@ -33,6 +33,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
            "(:status IS NULL OR u.status = :status) AND " +
            "(:search IS NULL OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) " +
            "OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) " +
+           "OR LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) " +
            "OR LOWER(u.username) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) " +
            "OR u.nationalCode LIKE CONCAT('%', CAST(:search AS string), '%'))")
     Page<User> searchUsers(@Param("role") Role role,

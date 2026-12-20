@@ -40,7 +40,9 @@ public class QuestionService {
                 .orElseThrow(() -> new IllegalArgumentException("دوره مورد نظر یافت نشد"));
         validateTeacherCourseAccess(course, teacherId);
 
-        String normalizedSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
+        String normalizedSearch = (search != null && !search.trim().isEmpty())
+                ? search.trim().replaceAll("\\s+", " ").replace('ي', 'ی').replace('ك', 'ک')
+                : null;
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 100);
         Page<Question> questionPage = questionRepository.searchCourseQuestionBank(

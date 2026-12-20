@@ -84,6 +84,27 @@ export default function AdminUsersPage() {
     }
   };
 
+  const handleClearFilters = () => {
+    setSearch("");
+    setRoleFilter("");
+    setStatusFilter("");
+    setPage(0);
+    setLoading(true);
+    getAdminUsers({ page: 0, size })
+      .then((res) => {
+        setUsers(res.content);
+        setTotalElements(res.totalElements);
+        setTotalPages(res.totalPages);
+        setPage(res.page);
+      })
+      .catch(() => {
+        setUsers([]);
+        setTotalElements(0);
+        setTotalPages(0);
+      })
+      .finally(() => setLoading(false));
+  };
+
   const handleApprove = async (id: number) => {
     try {
       await approveUser(id);
@@ -180,9 +201,38 @@ export default function AdminUsersPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="جستجو بر اساس نام، نام خانوادگی، کدملی یا نام‌کاربری..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2.5 pr-10 pl-4 text-xs font-medium focus:border-primary-500 focus:bg-white focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2.5 pr-10 pl-9 text-xs font-medium focus:border-primary-500 focus:bg-white focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
               />
               <MagnifyingGlassIcon className="pointer-events-none absolute right-3 top-3 size-4 text-gray-400" />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    if (page !== 0) setPage(0);
+                    else {
+                      setLoading(true);
+                      getAdminUsers({
+                        role: roleFilter || undefined,
+                        status: statusFilter || undefined,
+                        page: 0,
+                        size,
+                      })
+                        .then((res) => {
+                          setUsers(res.content);
+                          setTotalElements(res.totalElements);
+                          setTotalPages(res.totalPages);
+                          setPage(res.page);
+                        })
+                        .finally(() => setLoading(false));
+                    }
+                  }}
+                  title="پاک کردن متن جستجو"
+                  className="absolute left-2.5 top-2.5 rounded-md p-0.5 text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-dark-700 dark:hover:text-gray-200"
+                >
+                  <XMarkIcon className="size-4" />
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -210,6 +260,17 @@ export default function AdminUsersPage() {
               <Button type="submit" variant="filled" className="h-9 px-4 text-xs">
                 اعمال فیلتر
               </Button>
+              {(search || roleFilter || statusFilter) && (
+                <Button
+                  type="button"
+                  variant="outlined"
+                  onClick={handleClearFilters}
+                  className="h-9 px-3 text-xs flex items-center gap-1 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
+                >
+                  <XMarkIcon className="size-3.5" />
+                  پاک کردن فیلتر
+                </Button>
+              )}
             </div>
           </form>
         </Card>
