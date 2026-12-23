@@ -247,7 +247,7 @@ export default function StudentExamTakePage() {
                 </span>
               </div>
               {submittedResult.graded ? (
-                <div className="flex justify-between border-t border-gray-200 pt-2 dark:border-dark-border">
+                <div className="flex justify-between border-t border-gray-200 pt-2 dark:border-dark-600">
                   <span className="text-gray-600 font-semibold">نمره نهایی شما:</span>
                   <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
                     {submittedResult.earnedScore} از {submittedResult.totalScore}
@@ -281,7 +281,7 @@ export default function StudentExamTakePage() {
     <Page title={session?.examTitle || "برگزاری آزمون"}>
       <div className="transition-content px-(--margin-x) pb-10 pt-5">
 
-        <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-dark-border dark:bg-dark-card">
+        <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-dark-600 dark:bg-dark-700">
           <div>
             <span className="text-xs text-primary-600 font-semibold dark:text-primary-400">
               {session?.courseTitle}
@@ -334,7 +334,7 @@ export default function StudentExamTakePage() {
                     ? "border-primary-600 bg-primary-600 text-white shadow-xs"
                     : answered
                     ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-dark-border dark:bg-dark-card dark:text-gray-300"
+                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-300"
                 }`}
               >
                 {idx + 1}
@@ -344,7 +344,7 @@ export default function StudentExamTakePage() {
         </div>
 
         {currentQuestion && (
-          <Card className="mt-5 rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-border dark:bg-dark-card">
+          <Card className="mt-5 rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-600 dark:bg-dark-700">
             <div className="text-base font-semibold leading-relaxed text-gray-900 dark:text-gray-100 whitespace-pre-line">
               {currentQuestion.content}
             </div>
@@ -360,7 +360,7 @@ export default function StudentExamTakePage() {
                       className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition-all ${
                         isSelected
                           ? "border-primary-600 bg-primary-50/70 dark:border-primary-500 dark:bg-primary-950/30"
-                          : "border-gray-200 hover:bg-gray-50 dark:border-dark-border dark:hover:bg-dark-sidebar/60"
+                          : "border-gray-200 hover:bg-gray-50 dark:border-dark-600 dark:hover:bg-dark-800/60"
                       }`}
                     >
                       <input
@@ -385,12 +385,12 @@ export default function StudentExamTakePage() {
                   placeholder="پاسخ خود را اینجا بنویسید (به صورت خودکار ذخیره موقت می‌شود)..."
                   value={currentQuestion.descriptiveAnswer || ""}
                   onChange={(e) => handleDescriptiveChange(e.target.value)}
-                  className="w-full rounded-xl border border-gray-300 p-3.5 text-sm text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                  className="w-full rounded-xl border border-gray-300 p-3.5 text-sm text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                 />
               </div>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5 dark:border-dark-border">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5 dark:border-dark-600">
               <Button
                 variant="outlined"
                 disabled={currentIndex === 0}

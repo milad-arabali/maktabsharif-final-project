@@ -120,7 +120,7 @@ export default function StudentCoursesPage() {
             <Spinner className="size-8 text-primary-600" />
           </div>
         ) : courses.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+          <div className="mt-10 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-600">
             <BookOpenIcon className="mx-auto size-12 text-gray-400" />
             <h3 className="mt-4 text-base font-medium text-gray-800 dark:text-gray-200">
               شما هنوز در هیچ دوره‌ای ثبت‌نام نشده‌اید
@@ -146,7 +146,7 @@ export default function StudentCoursesPage() {
                     className={`w-full text-right rounded-xl border p-4 transition-all ${
                       isSelected
                         ? "border-primary-600 bg-primary-50/70 shadow-xs dark:border-primary-500 dark:bg-primary-950/30"
-                        : "border-gray-200 bg-white hover:border-primary-300 dark:border-dark-border dark:bg-dark-card"
+                        : "border-gray-200 bg-white hover:border-primary-300 dark:border-dark-600 dark:bg-dark-700"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -196,7 +196,7 @@ export default function StudentCoursesPage() {
                   <Spinner className="size-7 text-primary-600" />
                 </div>
               ) : currentExams.length === 0 ? (
-                <Card className="rounded-xl border border-dashed border-gray-200 p-10 text-center dark:border-dark-border">
+                <Card className="rounded-xl border border-dashed border-gray-200 p-10 text-center dark:border-dark-600">
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     هنوز آزمونی برای این دوره تعریف نشده است.
                   </p>
@@ -212,7 +212,7 @@ export default function StudentCoursesPage() {
                     return (
                       <Card
                         key={exam.id}
-                        className="flex flex-col gap-4 rounded-xl border border-gray-200 p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-dark-border dark:bg-dark-card"
+                        className="flex flex-col gap-4 rounded-xl border border-gray-200 p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-dark-600 dark:bg-dark-700"
                       >
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center gap-2">

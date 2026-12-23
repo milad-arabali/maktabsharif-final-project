@@ -132,7 +132,7 @@ export default function General() {
             </p>
           </div>
 
-          <Card className="rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-border dark:bg-dark-card">
+          <Card className="rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-600 dark:bg-dark-700">
             <form onSubmit={handleProfileSubmit(handleProfileSave)} className="space-y-5">
               <div>
                 <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">
@@ -210,7 +210,7 @@ export default function General() {
             </form>
           </Card>
 
-          <Card className="rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-border dark:bg-dark-card">
+          <Card className="rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-600 dark:bg-dark-700">
             <form onSubmit={handlePasswordSubmit(handlePasswordChange)} className="space-y-4">
               <div>
                 <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">

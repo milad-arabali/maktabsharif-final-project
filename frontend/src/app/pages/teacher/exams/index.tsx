@@ -227,7 +227,7 @@ export default function TeacherExamsPage() {
             value={selectedCourseId}
             onChange={(e) => handleCourseChange(e.target.value)}
             disabled={loadingCourses || courses.length === 0}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
           >
             {courses.length === 0 && <option value="">دوره‌ای یافت نشد</option>}
             {courses.map((c) => (
@@ -249,11 +249,11 @@ export default function TeacherExamsPage() {
             <Spinner className="size-8 text-primary-600" />
           </div>
         ) : !selectedCourseId ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+          <div className="mt-10 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-600">
             <p className="text-sm text-gray-500">لطفاً ابتدا یک دوره را انتخاب کنید.</p>
           </div>
         ) : exams.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+          <div className="mt-10 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-600">
             <DocumentTextIcon className="mx-auto size-12 text-gray-400" />
             <h3 className="mt-4 text-base font-medium text-gray-800 dark:text-gray-200">
               هنوز آزمونی برای این دوره تعریف نشده است
@@ -272,7 +272,7 @@ export default function TeacherExamsPage() {
             {exams.map((exam) => (
               <Card
                 key={exam.id}
-                className="flex flex-col gap-4 rounded-xl border border-gray-200 p-5 shadow-xs transition-shadow hover:shadow-md md:flex-row md:items-center md:justify-between dark:border-dark-border dark:bg-dark-card"
+                className="flex flex-col gap-4 rounded-xl border border-gray-200 p-5 shadow-xs transition-shadow hover:shadow-md md:flex-row md:items-center md:justify-between dark:border-dark-600 dark:bg-dark-700"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -296,7 +296,7 @@ export default function TeacherExamsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3 md:border-t-0 md:pt-0 dark:border-dark-border">
+                <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3 md:border-t-0 md:pt-0 dark:border-dark-600">
                   <Link
                     to={`/teacher/question-bank?examId=${exam.id}&courseId=${selectedCourseId}`}
                     className="flex items-center gap-1 rounded-lg bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 dark:bg-primary-950/50 dark:text-primary-300"
@@ -347,7 +347,7 @@ export default function TeacherExamsPage() {
 
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-700 border dark:border-dark-600">
               <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
                 {editingExam ? "ویرایش آزمون" : "تعریف آزمون جدید"}
               </h2>
@@ -390,10 +390,10 @@ export default function TeacherExamsPage() {
                     rows={3}
                     placeholder="توضیحات لازم برای دانشجویان..."
                     {...register("description")}
-                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 shadow-xs focus:outline-hidden dark:bg-dark-card dark:text-gray-200 ${
+                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 shadow-xs focus:outline-hidden dark:bg-dark-700 dark:text-gray-200 ${
                       formErrors.description
                         ? "border-red-500 focus:border-red-500"
-                        : "border-gray-300 focus:border-primary-500 dark:border-dark-border"
+                        : "border-gray-300 focus:border-primary-500 dark:border-dark-600"
                     }`}
                   />
                   {formErrors.description && (

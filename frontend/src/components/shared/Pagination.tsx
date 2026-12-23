@@ -40,7 +40,7 @@ export function Pagination({
   };
 
   return (
-    <div className="mt-4 flex flex-col gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 text-xs dark:border-dark-border dark:bg-dark-card sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-4 flex flex-col gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 text-xs dark:border-dark-600 dark:bg-dark-700 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3 text-gray-600 dark:text-gray-300">
         <span>
           {t("common.pagination.showing")}{" "}
@@ -59,7 +59,7 @@ export function Pagination({
             onChange={(e) => {
               onSizeChange(Number(e.target.value));
             }}
-            className="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+            className="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
           >
             {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -75,7 +75,7 @@ export function Pagination({
           type="button"
           disabled={page <= 0}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-border dark:text-gray-300 dark:hover:bg-dark-sidebar"
+          className="inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-600 dark:text-gray-300 dark:hover:bg-dark-800"
           title={t("common.pagination.prev")}
         >
           <ChevronRightIcon className="size-4 ltr:rotate-180" />
@@ -89,7 +89,7 @@ export function Pagination({
             className={`inline-flex size-8 items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
               p === page
                 ? "bg-primary-600 text-white shadow-xs"
-                : "border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-dark-border dark:text-gray-300 dark:hover:bg-dark-sidebar"
+                : "border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-dark-600 dark:text-gray-300 dark:hover:bg-dark-800"
             }`}
           >
             {p + 1}
@@ -100,7 +100,7 @@ export function Pagination({
           type="button"
           disabled={page >= safeTotalPages - 1 || totalElements === 0}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-border dark:text-gray-300 dark:hover:bg-dark-sidebar"
+          className="inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-600 dark:text-gray-300 dark:hover:bg-dark-800"
           title={t("common.pagination.next")}
         >
           <ChevronLeftIcon className="size-4 ltr:rotate-180" />

@@ -473,7 +473,7 @@ export default function TeacherQuestionBankPage() {
           </div>
         </div>
 
-        <Card className="mt-5 p-4 rounded-xl border border-gray-200 dark:border-dark-border dark:bg-dark-card">
+        <Card className="mt-5 p-4 rounded-xl border border-gray-200 dark:border-dark-600 dark:bg-dark-700">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
@@ -482,7 +482,7 @@ export default function TeacherQuestionBankPage() {
               <select
                 value={selectedCourseId}
                 onChange={(e) => handleCourseSelect(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
               >
                 {courses.length === 0 && <option value="">دوره‌ای یافت نشد</option>}
                 {courses.map((c) => (
@@ -500,7 +500,7 @@ export default function TeacherQuestionBankPage() {
               <select
                 value={selectedExamId}
                 onChange={(e) => handleExamSelect(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
               >
                 <option value="">-- فقط مشاهده بانک سوالات دوره --</option>
                 {exams.map((ex) => (
@@ -519,7 +519,7 @@ export default function TeacherQuestionBankPage() {
           </div>
         )}
 
-        <div className="mt-6 flex border-b border-gray-200 dark:border-dark-border gap-4">
+        <div className="mt-6 flex border-b border-gray-200 dark:border-dark-600 gap-4">
           {selectedExamId && (
             <button
               onClick={() => setActiveTab("exam")}
@@ -585,7 +585,7 @@ export default function TeacherQuestionBankPage() {
                 <Button
                   variant="outlined"
                   onClick={() => setIsBankPickerOpen(true)}
-                  className="flex items-center gap-1.5 bg-white dark:bg-dark-card"
+                  className="flex items-center gap-1.5 bg-white dark:bg-dark-700"
                 >
                   <ArchiveBoxIcon className="size-4" />
                   انتخاب از بانک سوالات
@@ -606,7 +606,7 @@ export default function TeacherQuestionBankPage() {
                 <Spinner className="size-8 text-primary-600" />
               </div>
             ) : !examSummary || examSummary.questions.length === 0 ? (
-              <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+              <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-600">
                 <ClipboardDocumentListIcon className="mx-auto size-12 text-gray-400" />
                 <h3 className="mt-3 text-base font-medium text-gray-800 dark:text-gray-200">
                   هنوز سوالی به این آزمون اضافه نشده است
@@ -620,7 +620,7 @@ export default function TeacherQuestionBankPage() {
                 {examSummary.questions.map((eq, index) => (
                   <Card
                     key={eq.examQuestionId}
-                    className="rounded-xl border border-gray-200 p-5 shadow-xs dark:border-dark-border dark:bg-dark-card"
+                    className="rounded-xl border border-gray-200 p-5 shadow-xs dark:border-dark-600 dark:bg-dark-700"
                   >
                     <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                       <div className="flex-1">
@@ -674,7 +674,7 @@ export default function TeacherQuestionBankPage() {
                         )}
                       </div>
 
-                      <div className="flex flex-col items-end gap-3 border-t border-gray-100 pt-3 md:border-t-0 md:border-r md:pr-4 md:pt-0 dark:border-dark-border min-w-[210px]">
+                      <div className="flex flex-col items-end gap-3 border-t border-gray-100 pt-3 md:border-t-0 md:border-r md:pr-4 md:pt-0 dark:border-dark-600 min-w-[210px]">
                         <div className="w-full">
                           <label className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
                             نمره پیش‌فرض در این آزمون
@@ -691,7 +691,7 @@ export default function TeacherQuestionBankPage() {
                                   [eq.examQuestionId]: e.target.value,
                                 }))
                               }
-                              className="w-20 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                              className="w-20 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                             />
                             <Button
                               size="sm"
@@ -750,7 +750,7 @@ export default function TeacherQuestionBankPage() {
                         fetchBankQuestions(selectedCourseId, bankSearch, bankTypeFilter, 0, bankSize);
                       }
                     }}
-                    className="w-full rounded-lg border border-gray-300 bg-white pr-9 pl-8 py-2 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                    className="w-full rounded-lg border border-gray-300 bg-white pr-9 pl-8 py-2 text-xs text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                   />
                   {bankSearch && (
                     <button
@@ -775,7 +775,7 @@ export default function TeacherQuestionBankPage() {
                     setBankPage(0);
                     fetchBankQuestions(selectedCourseId, bankSearch, val, 0, bankSize);
                   }}
-                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                 >
                   <option value="">همه انواع سوال</option>
                   <option value="MULTIPLE_CHOICE">چند گزینه‌ای</option>
@@ -826,7 +826,7 @@ export default function TeacherQuestionBankPage() {
                 <Spinner className="size-8 text-primary-600" />
               </div>
             ) : bankQuestions.length === 0 ? (
-              <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+              <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-600">
                 <ArchiveBoxIcon className="mx-auto size-12 text-gray-400" />
                 <h3 className="mt-3 text-base font-medium text-gray-800 dark:text-gray-200">
                   سوالی در بانک سوالات این دوره یافت نشد
@@ -840,7 +840,7 @@ export default function TeacherQuestionBankPage() {
                 {bankQuestions.map((q) => (
                   <Card
                     key={q.id}
-                    className="rounded-xl border border-gray-200 p-5 shadow-xs dark:border-dark-border dark:bg-dark-card"
+                    className="rounded-xl border border-gray-200 p-5 shadow-xs dark:border-dark-600 dark:bg-dark-700"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex-1">
@@ -925,7 +925,7 @@ export default function TeacherQuestionBankPage() {
 
         {isQuestionModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">
+            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-700 border dark:border-dark-600 my-8">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
                   {editingQuestion
@@ -1013,10 +1013,10 @@ export default function TeacherQuestionBankPage() {
                     rows={3}
                     placeholder="متن کامل سوال را اینجا بنویسید..."
                     {...registerQuestion("content")}
-                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 focus:outline-hidden dark:bg-dark-card dark:text-gray-200 ${
+                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 focus:outline-hidden dark:bg-dark-700 dark:text-gray-200 ${
                       questionErrors.content
                         ? "border-red-500 focus:border-red-500"
-                        : "border-gray-300 focus:border-primary-500 dark:border-dark-border"
+                        : "border-gray-300 focus:border-primary-500 dark:border-dark-600"
                     }`}
                   />
                   {questionErrors.content && (
@@ -1025,7 +1025,7 @@ export default function TeacherQuestionBankPage() {
                 </div>
 
                 {qType === "MULTIPLE_CHOICE" ? (
-                  <div className="space-y-2.5 rounded-xl border border-gray-200 p-4 dark:border-dark-border">
+                  <div className="space-y-2.5 rounded-xl border border-gray-200 p-4 dark:border-dark-600">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                         گزینه‌های سوال (پاسخ صحیح را علامت بزنید)
@@ -1058,7 +1058,7 @@ export default function TeacherQuestionBankPage() {
                             placeholder={`گزینه ${idx + 1}`}
                             value={opt.text}
                             onChange={(e) => handleOptionTextChange(idx, e.target.value)}
-                            className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                            className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                           />
                           <button
                             type="button"
@@ -1081,7 +1081,7 @@ export default function TeacherQuestionBankPage() {
                       rows={2}
                       placeholder="پاسخ نمونه جهت راهنمایی هنگام تصحیح..."
                       {...registerQuestion("sampleAnswer")}
-                      className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                      className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                     />
                   </div>
                 )}
@@ -1112,8 +1112,8 @@ export default function TeacherQuestionBankPage() {
 
         {isBankPickerOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-dark-border">
+            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-700 border dark:border-dark-600 my-8">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-dark-600">
                 <div>
                   <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
                     انتخاب سوال از بانک سوالات دوره
@@ -1139,7 +1139,7 @@ export default function TeacherQuestionBankPage() {
                   availableBankForPicker.map((q) => (
                     <div
                       key={q.id}
-                      className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-dark-border"
+                      className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-dark-600"
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
@@ -1165,7 +1165,7 @@ export default function TeacherQuestionBankPage() {
                           onChange={(e) =>
                             setPickerScores((prev) => ({ ...prev, [q.id]: e.target.value }))
                           }
-                          className="w-16 rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                          className="w-16 rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                         />
                         <Button
                           size="sm"
@@ -1181,7 +1181,7 @@ export default function TeacherQuestionBankPage() {
                 )}
               </div>
 
-              <div className="mt-5 flex justify-end border-t border-gray-100 pt-3 dark:border-dark-border">
+              <div className="mt-5 flex justify-end border-t border-gray-100 pt-3 dark:border-dark-600">
                 <Button variant="outlined" onClick={() => setIsBankPickerOpen(false)}>
                   بستن
                 </Button>

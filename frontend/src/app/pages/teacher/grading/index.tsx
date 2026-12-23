@@ -254,7 +254,7 @@ export default function TeacherGradingPage() {
           )}
         </div>
 
-        <Card className="mt-5 p-4 rounded-xl border border-gray-200 dark:border-dark-border dark:bg-dark-card">
+        <Card className="mt-5 p-4 rounded-xl border border-gray-200 dark:border-dark-600 dark:bg-dark-700">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
@@ -267,7 +267,7 @@ export default function TeacherGradingPage() {
                   setSelectedExamId("");
                   setSearchParams({ courseId: e.target.value });
                 }}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
               >
                 {courses.length === 0 && <option value="">دوره‌ای یافت نشد</option>}
                 {courses.map((c) => (
@@ -289,7 +289,7 @@ export default function TeacherGradingPage() {
                   setSearchParams({ courseId: selectedCourseId, examId: e.target.value });
                 }}
                 disabled={exams.length === 0}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
               >
                 {exams.length === 0 && <option value="">آزمونی یافت نشد</option>}
                 {exams.map((ex) => (
@@ -310,19 +310,19 @@ export default function TeacherGradingPage() {
 
         {selectedExamId && !loadingSubmissions && (
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-4">
-            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-border">
+            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-600">
               <span className="text-xs text-gray-500">کل شرکت‌کنندگان</span>
               <p className="mt-1 text-xl font-bold text-gray-900 dark:text-gray-100">{submissions.length} نفر</p>
             </Card>
-            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-border">
+            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-600">
               <span className="text-xs text-gray-500">آزمون‌های پایان‌یافته</span>
               <p className="mt-1 text-xl font-bold text-primary-600">{finishedCount} نفر</p>
             </Card>
-            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-border">
+            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-600">
               <span className="text-xs text-gray-500">تصحیح کامل شده</span>
               <p className="mt-1 text-xl font-bold text-emerald-600">{gradedCount} نفر</p>
             </Card>
-            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-border">
+            <Card className="p-4 rounded-xl border border-gray-200 dark:border-dark-600">
               <span className="text-xs text-gray-500">سقف نمره آزمون</span>
               <p className="mt-1 text-xl font-bold text-gray-900 dark:text-gray-100">{maxExamScore} نمره</p>
             </Card>
@@ -334,11 +334,11 @@ export default function TeacherGradingPage() {
             <Spinner className="size-8 text-primary-600" />
           </div>
         ) : !selectedExamId ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+          <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-600">
             <p className="text-sm text-gray-500">لطفاً یک آزمون را انتخاب کنید.</p>
           </div>
         ) : submissions.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
+          <div className="mt-8 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-600">
             <DocumentMagnifyingGlassIcon className="mx-auto size-12 text-gray-400" />
             <h3 className="mt-3 text-base font-medium text-gray-800 dark:text-gray-200">
               هنوز هیچ دانشجویی در این آزمون شرکت نکرده است
@@ -346,7 +346,7 @@ export default function TeacherGradingPage() {
           </div>
         ) : (
           <>
-          <Card className="mt-6 overflow-hidden rounded-xl border border-gray-200 dark:border-dark-border">
+          <Card className="mt-6 overflow-hidden rounded-xl border border-gray-200 dark:border-dark-600">
             <div className="overflow-x-auto">
               <table className="w-full text-right text-sm">
                 <thead className="bg-gray-50 text-xs text-gray-600 dark:bg-dark-700/40 dark:text-gray-300">
@@ -359,7 +359,7 @@ export default function TeacherGradingPage() {
                     <th className="px-4 py-3 font-semibold text-left">عملیات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
+                <tbody className="divide-y divide-gray-100 dark:divide-dark-600">
                   {submissions.map((sub) => {
                     const isFinished = sub.status !== "IN_PROGRESS";
                     return (
@@ -443,8 +443,8 @@ export default function TeacherGradingPage() {
 
         {selectedDetail && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-            <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-card border dark:border-dark-border my-8">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-4 dark:border-dark-border">
+            <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl dark:bg-dark-700 border dark:border-dark-600 my-8">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-4 dark:border-dark-600">
                 <div>
                   <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
                     برگه آزمون: {selectedDetail.studentName}
@@ -473,7 +473,7 @@ export default function TeacherGradingPage() {
                   {selectedDetail.answers.map((ans, idx) => (
                     <div
                       key={ans.examQuestionId}
-                      className="rounded-xl border border-gray-200 p-4 dark:border-dark-border"
+                      className="rounded-xl border border-gray-200 p-4 dark:border-dark-600"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -565,7 +565,7 @@ export default function TeacherGradingPage() {
                               max={ans.defaultScore}
                               placeholder="0"
                               {...registerGrade(`scores.${ans.examQuestionId}`)}
-                              className="w-24 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-bold text-gray-800 dark:border-dark-border dark:bg-dark-card dark:text-gray-200"
+                              className="w-24 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-bold text-gray-800 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
                             />
                           </div>
                         </div>
@@ -574,7 +574,7 @@ export default function TeacherGradingPage() {
                   ))}
                 </div>
 
-                <div className="mt-5 flex items-center justify-end gap-3 border-t border-gray-100 pt-4 dark:border-dark-border">
+                <div className="mt-5 flex items-center justify-end gap-3 border-t border-gray-100 pt-4 dark:border-dark-600">
                   <Button
                     type="button"
                     variant="outlined"

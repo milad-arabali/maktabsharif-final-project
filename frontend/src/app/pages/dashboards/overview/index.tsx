@@ -256,7 +256,7 @@ export default function Overview() {
                     />
                   </div>
                 ) : (
-                  <div className="flex h-72 items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-dark-border">
+                  <div className="flex h-72 items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-dark-600">
                     {t("dashboard.chartEmpty")}
                   </div>
                 )}
@@ -273,7 +273,7 @@ export default function Overview() {
                   </h2>
 
                   {!data || data.recentExams.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-gray-200 p-6 text-center text-xs text-gray-400 dark:border-dark-border">
+                    <div className="rounded-xl border border-dashed border-gray-200 p-6 text-center text-xs text-gray-400 dark:border-dark-600">
                       {t("dashboard.recentEmpty")}
                     </div>
                   ) : (
@@ -281,7 +281,7 @@ export default function Overview() {
                       {data.recentExams.map((ex) => (
                         <div
                           key={ex.id}
-                          className="flex items-center justify-between rounded-xl border border-gray-100 p-3 dark:border-dark-border dark:bg-dark-sidebar/40"
+                          className="flex items-center justify-between rounded-xl border border-gray-100 p-3 dark:border-dark-600 dark:bg-dark-800/40"
                         >
                           <div>
                             <h4 className="text-xs font-bold text-gray-800 dark:text-gray-200">

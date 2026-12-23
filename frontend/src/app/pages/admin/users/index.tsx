@@ -219,7 +219,7 @@ export default function AdminUsersPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("admin.users.searchPlaceholder")}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2.5 pr-10 pl-9 text-xs font-medium focus:border-primary-500 focus:bg-white focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2.5 pr-10 pl-9 text-xs font-medium focus:border-primary-500 focus:bg-white focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
               />
               <MagnifyingGlassIcon className="pointer-events-none absolute right-3 top-3 size-4 text-gray-400" />
               {search && (
@@ -257,7 +257,7 @@ export default function AdminUsersPage() {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
               >
                 <option value="">{t("admin.users.allRoles")}</option>
                 <option value="TEACHER">{t("admin.users.teachers")}</option>
@@ -267,7 +267,7 @@ export default function AdminUsersPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
               >
                 <option value="">{t("admin.users.allStatuses")}</option>
                 <option value="PENDING">{t("common.status.PENDING")}</option>
@@ -296,7 +296,7 @@ export default function AdminUsersPage() {
         <Card className="mt-5 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-xs">
-              <thead className="border-b border-gray-100 bg-gray-50/70 text-gray-500 dark:border-dark-border dark:bg-dark-sidebar/60 dark:text-gray-400">
+              <thead className="border-b border-gray-100 bg-gray-50/70 text-gray-500 dark:border-dark-600 dark:bg-dark-800/60 dark:text-gray-400">
                 <tr>
                   <th className="px-5 py-3.5 font-bold">{t("admin.users.fullName")}</th>
                   <th className="px-5 py-3.5 font-bold">{t("admin.users.username")}</th>
@@ -306,7 +306,7 @@ export default function AdminUsersPage() {
                   <th className="px-5 py-3.5 font-bold text-center">{t("common.actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
+              <tbody className="divide-y divide-gray-100 dark:divide-dark-600">
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
@@ -321,7 +321,7 @@ export default function AdminUsersPage() {
                   </tr>
                 ) : (
                   users.map((u) => (
-                    <tr key={u.id} className="hover:bg-gray-50/50 dark:hover:bg-dark-sidebar/30 transition-colors">
+                    <tr key={u.id} className="hover:bg-gray-50/50 dark:hover:bg-dark-800/30 transition-colors">
                       <td className="px-5 py-4 font-bold text-gray-900 dark:text-gray-100">
                         {u.firstName} {u.lastName}
                       </td>
@@ -380,7 +380,7 @@ export default function AdminUsersPage() {
                           <button
                             onClick={() => openEditModal(u)}
                             title="ویرایش اطلاعات و نقش"
-                            className="rounded-lg bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 dark:bg-dark-sidebar dark:text-gray-300"
+                            className="rounded-lg bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 dark:bg-dark-800 dark:text-gray-300"
                           >
                             <PencilSquareIcon className="size-4" />
                           </button>
@@ -424,7 +424,7 @@ export default function AdminUsersPage() {
 
         {editingUser && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-700 border border-gray-100 dark:border-dark-600">
               <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">
                 ویرایش اطلاعات کاربر ({editingUser.username})
               </h3>
@@ -438,10 +438,10 @@ export default function AdminUsersPage() {
                   <input
                     type="text"
                     {...registerEdit("firstName")}
-                    className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                    className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-800 dark:text-gray-200 ${
                       editErrors.firstName
                         ? "border-red-500 focus:border-red-500"
-                        : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                        : "border-gray-200 focus:border-primary-500 dark:border-dark-600"
                     }`}
                   />
                   {editErrors.firstName && (
@@ -453,10 +453,10 @@ export default function AdminUsersPage() {
                   <input
                     type="text"
                     {...registerEdit("lastName")}
-                    className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                    className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-800 dark:text-gray-200 ${
                       editErrors.lastName
                         ? "border-red-500 focus:border-red-500"
-                        : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                        : "border-gray-200 focus:border-primary-500 dark:border-dark-600"
                     }`}
                   />
                   {editErrors.lastName && (
@@ -467,7 +467,7 @@ export default function AdminUsersPage() {
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">نقش کاربر</label>
                   <select
                     {...registerEdit("role")}
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
                   >
                     <option value="TEACHER">استاد</option>
                     <option value="STUDENT">دانشجو</option>
@@ -477,7 +477,7 @@ export default function AdminUsersPage() {
                   )}
                 </div>
 
-                <div className="mt-6 flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-dark-border">
+                <div className="mt-6 flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-dark-600">
                   <Button type="button" variant="outlined" onClick={() => setEditingUser(null)} className="h-9 px-4 text-xs">
                     انصراف
                   </Button>

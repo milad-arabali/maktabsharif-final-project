@@ -299,7 +299,7 @@ export default function AdminCoursesPage() {
                     {course.description || "بدون توضیحات تکمیلی"}
                   </p>
 
-                  <div className="mt-4 space-y-2 rounded-xl bg-gray-50/70 p-3.5 text-xs text-gray-600 dark:bg-dark-sidebar/40 dark:text-gray-300">
+                  <div className="mt-4 space-y-2 rounded-xl bg-gray-50/70 p-3.5 text-xs text-gray-600 dark:bg-dark-800/40 dark:text-gray-300">
                     <div className="flex items-center gap-2">
                       <AcademicCapIcon className="size-4 text-primary-500" />
                       <span>
@@ -326,7 +326,7 @@ export default function AdminCoursesPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3.5 dark:border-dark-border">
+                <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3.5 dark:border-dark-600">
                   <button
                     onClick={() => openMembersModal(course)}
                     className="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400"
@@ -338,7 +338,7 @@ export default function AdminCoursesPage() {
                     <button
                       onClick={() => openEditModal(course)}
                       title="ویرایش دوره"
-                      className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-dark-sidebar dark:text-gray-400"
+                      className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-dark-800 dark:text-gray-400"
                     >
                       <PencilSquareIcon className="size-4" />
                     </button>
@@ -371,7 +371,7 @@ export default function AdminCoursesPage() {
 
         {isCourseModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border">
+            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-700 border border-gray-100 dark:border-dark-600">
               <h3 className="text-base font-bold text-gray-800 dark:text-gray-100">
                 {editingCourse ? "ویرایش دوره آموزشی" : "تعریف دوره جدید (Course)"}
               </h3>
@@ -384,10 +384,10 @@ export default function AdminCoursesPage() {
                       type="text"
                       placeholder="مثلاً برنامه‌نویسی پیشرفته جاوا"
                       {...register("title")}
-                      className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                      className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-800 dark:text-gray-200 ${
                         errors.title
                           ? "border-red-500 focus:border-red-500"
-                          : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                          : "border-gray-200 focus:border-primary-500 dark:border-dark-600"
                       }`}
                     />
                     {errors.title && (
@@ -400,10 +400,10 @@ export default function AdminCoursesPage() {
                       type="text"
                       placeholder="مثلاً CS-101"
                       {...register("courseCode")}
-                      className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-sidebar dark:text-gray-200 ${
+                      className={`mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:outline-hidden dark:bg-dark-800 dark:text-gray-200 ${
                         errors.courseCode
                           ? "border-red-500 focus:border-red-500"
-                          : "border-gray-200 focus:border-primary-500 dark:border-dark-border"
+                          : "border-gray-200 focus:border-primary-500 dark:border-dark-600"
                       }`}
                     />
                     {errors.courseCode && (
@@ -439,7 +439,7 @@ export default function AdminCoursesPage() {
                   <label className="text-xs font-medium text-gray-700 dark:text-gray-300">استاد دوره</label>
                   <select
                     {...register("teacherId")}
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
                   >
                     <option value="">-- بدون استاد / انتخاب بعداً --</option>
                     {teachers.map((t) => (
@@ -455,11 +455,11 @@ export default function AdminCoursesPage() {
                   <textarea
                     rows={2}
                     {...register("description")}
-                    className="mt-1 w-full resize-none rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    className="mt-1 w-full resize-none rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
                   />
                 </div>
 
-                <div className="mt-6 flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-dark-border">
+                <div className="mt-6 flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-dark-600">
                   <Button variant="outlined" type="button" onClick={() => setIsCourseModalOpen(false)} className="h-9 px-4 text-xs">
                     انصراف
                   </Button>
@@ -474,8 +474,8 @@ export default function AdminCoursesPage() {
 
         {selectedCourseForMembers && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-            <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-card border border-gray-100 dark:border-dark-border max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-dark-border">
+            <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-700 border border-gray-100 dark:border-dark-600 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-dark-600">
                 <div>
                   <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">
                     اعضای دوره: {selectedCourseForMembers.title} ({selectedCourseForMembers.courseCode})
@@ -486,7 +486,7 @@ export default function AdminCoursesPage() {
                 </div>
                 <button
                   onClick={() => setSelectedCourseForMembers(null)}
-                  className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-sidebar"
+                  className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-800"
                 >
                   <XMarkIcon className="size-5" />
                 </button>
@@ -505,7 +505,7 @@ export default function AdminCoursesPage() {
                 </p>
               </div>
 
-              <div className="mt-5 border-t border-gray-100 pt-4 dark:border-dark-border">
+              <div className="mt-5 border-t border-gray-100 pt-4 dark:border-dark-600">
                 <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
                   افزودن دانشجو به این دوره:
                 </label>
@@ -513,7 +513,7 @@ export default function AdminCoursesPage() {
                   <select
                     value={selectedStudentToAdd}
                     onChange={(e) => setSelectedStudentToAdd(e.target.value)}
-                    className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+                    className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
                   >
                     <option value="">-- انتخاب دانشجو از لیست افراد تایید شده --</option>
                     {students
@@ -535,16 +535,16 @@ export default function AdminCoursesPage() {
                   لیست دانشجویان عضو دوره ({selectedCourseForMembers.students?.length || 0} نفر):
                 </h4>
 
-                <div className="mt-2.5 max-h-56 overflow-y-auto rounded-xl border border-gray-100 dark:border-dark-border">
+                <div className="mt-2.5 max-h-56 overflow-y-auto rounded-xl border border-gray-100 dark:border-dark-600">
                   <table className="w-full text-right text-xs">
-                    <thead className="bg-gray-50 text-gray-500 dark:bg-dark-sidebar dark:text-gray-400">
+                    <thead className="bg-gray-50 text-gray-500 dark:bg-dark-800 dark:text-gray-400">
                       <tr>
                         <th className="px-3.5 py-2">نام و نام خانوادگی</th>
                         <th className="px-3.5 py-2">کد ملی</th>
                         <th className="px-3.5 py-2 text-center">عملیات</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
+                    <tbody className="divide-y divide-gray-100 dark:divide-dark-600">
                       {(!selectedCourseForMembers.students || selectedCourseForMembers.students.length === 0) ? (
                         <tr>
                           <td colSpan={3} className="py-4 text-center text-gray-400">
@@ -576,7 +576,7 @@ export default function AdminCoursesPage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex justify-end border-t border-gray-100 pt-4 dark:border-dark-border">
+              <div className="mt-6 flex justify-end border-t border-gray-100 pt-4 dark:border-dark-600">
                 <Button variant="outlined" onClick={() => setSelectedCourseForMembers(null)} className="h-9 px-5 text-xs">
                   بستن
                 </Button>

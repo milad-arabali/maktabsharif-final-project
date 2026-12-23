@@ -101,7 +101,7 @@ export function JalaliDatePicker({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="mt-1 flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 hover:border-primary-400 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
+        className="mt-1 flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 hover:border-primary-400 focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
       >
         <span className={value ? "font-medium" : "text-gray-400"}>
           {value ? toJalaliDisplay(value) : placeholder}
@@ -121,8 +121,8 @@ export function JalaliDatePicker({
       )}
 
       {open && (
-        <div className="absolute right-0 z-50 mt-1.5 w-72 rounded-xl border border-gray-200 bg-white p-3.5 shadow-lg dark:border-dark-border dark:bg-dark-card">
-          <div className="flex items-center justify-between pb-2.5 border-b border-gray-100 dark:border-dark-border">
+        <div className="absolute right-0 z-50 mt-1.5 w-72 rounded-xl border border-gray-200 bg-white p-3.5 shadow-lg dark:border-dark-600 dark:bg-dark-700">
+          <div className="flex items-center justify-between pb-2.5 border-b border-gray-100 dark:border-dark-600">
             <button
               type="button"
               onClick={handlePrevMonth}
@@ -137,10 +137,10 @@ export function JalaliDatePicker({
               <select
                 value={viewYear}
                 onChange={(e) => setViewYear(Number(e.target.value))}
-                className="rounded border border-gray-200 bg-transparent px-1 py-0.5 text-xs font-bold dark:border-dark-border"
+                className="rounded border border-gray-200 bg-transparent px-1 py-0.5 text-xs font-bold dark:border-dark-600"
               >
                 {Array.from({ length: 15 }, (_, idx) => viewYear - 5 + idx).map((yr) => (
-                  <option key={yr} value={yr} className="dark:bg-dark-card">
+                  <option key={yr} value={yr} className="dark:bg-dark-700">
                     {yr}
                   </option>
                 ))}
@@ -193,7 +193,7 @@ export function JalaliDatePicker({
             })}
           </div>
 
-          <div className="mt-3 flex justify-between border-t border-gray-100 pt-2 dark:border-dark-border">
+          <div className="mt-3 flex justify-between border-t border-gray-100 pt-2 dark:border-dark-600">
             <button
               type="button"
               onClick={handleToday}
