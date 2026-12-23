@@ -111,6 +111,7 @@ export default function TeacherQuestionBankPage() {
   const [addingBankQId, setAddingBankQId] = useState<number | null>(null);
 
   const openBankPicker = async () => {
+    setPickerScores({});
     setIsBankPickerOpen(true);
     if (!selectedCourseId) return;
     setLoadingPicker(true);
@@ -405,6 +406,11 @@ export default function TeacherQuestionBankPage() {
     try {
       await teacherService.addQuestionFromBankToExam(selectedExamId, questionId, score);
       toast.success("سوال به آزمون اضافه شد");
+      setPickerScores((prev) => {
+        const next = { ...prev };
+        delete next[questionId];
+        return next;
+      });
       await fetchExamQuestions(selectedExamId);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "خطا در افزودن سوال از بانک به آزمون");
