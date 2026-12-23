@@ -63,7 +63,7 @@ export function Profile() {
             >
                 <PopoverPanel
                     anchor={{to: "right end", gap: 12}}
-                    className="z-70 flex w-64 flex-col rounded-lg border border-gray-150 bg-white shadow-soft transition dark:border-dark-600 dark:bg-dark-700 dark:shadow-none"
+                    className="z-70 flex w-72 flex-col rounded-lg border border-gray-150 bg-white shadow-soft transition dark:border-dark-600 dark:bg-dark-700 dark:shadow-none"
                 >
                     {({close}) => (
                         <>
@@ -104,11 +104,11 @@ export function Profile() {
                                         >
                                             <link.Icon className="size-4.5"/>
                                         </Avatar>
-                                        <div>
+                                        <div className="min-w-0 flex-1">
                                             <h2 className="font-medium text-gray-800 transition-colors group-hover:text-primary-600 group-focus:text-primary-600 dark:text-dark-100 dark:group-hover:text-primary-400 dark:group-focus:text-primary-400">
                                                 {link.title}
                                             </h2>
-                                            <div className="truncate text-xs text-gray-400 dark:text-dark-300">
+                                            <div className="mt-0.5 text-xs leading-relaxed text-gray-400 dark:text-dark-300">
                                                 {link.description}
                                             </div>
                                         </div>

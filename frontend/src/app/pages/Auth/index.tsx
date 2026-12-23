@@ -8,6 +8,8 @@ import {Button, Card, Checkbox, Input, InputErrorMsg} from "@/components/ui";
 import {useAuthContext} from "@/app/contexts/auth/context";
 import {AuthFormValues, schema} from "./schema";
 import {Page} from "@/components/shared/Page";
+import {ThemeToggle} from "@/components/template/ThemeToggle";
+import {LanguageSelector} from "@/components/template/LanguageSelector";
 import logoImage from "@/assets/logo.png";
 
 export default function SignIn() {
@@ -31,7 +33,11 @@ export default function SignIn() {
 
     return (
         <Page title={t("auth.login.pageTitle")}>
-            <main className="min-h-100vh grid w-full grow grid-cols-1 place-items-center">
+            <main className="min-h-100vh relative grid w-full grow grid-cols-1 place-items-center">
+                <div className="absolute top-4 end-4 flex items-center gap-2">
+                    <ThemeToggle />
+                    <LanguageSelector />
+                </div>
                 <div className="w-full max-w-[26rem] p-4 sm:px-5">
                     <div className="text-center">
                         <img src={logoImage} alt={t("common.appName")} className="mx-auto size-16 object-contain"/>

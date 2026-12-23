@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useThemeContext } from "@/app/contexts/theme/context";
 import { LanguageSelector } from "@/components/template/LanguageSelector";
+import { ThemeToggle } from "@/components/template/ThemeToggle";
 import { SidebarToggleBtn } from "@/components/shared/SidebarToggleBtn";
 import { useAuthContext } from "@/app/contexts/auth/context.ts";
 import { getRoleLabel } from "@/utils/role-translator";
@@ -28,6 +29,7 @@ export function Header() {
             {user?.role ? getRoleLabel(user.role) : ""}
           </span>
         </div>
+        <ThemeToggle />
         <LanguageSelector />
       </div>
     </header>

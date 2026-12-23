@@ -8,6 +8,8 @@ import * as yup from "yup";
 
 import { Button, Card, Input } from "@/components/ui";
 import { Page } from "@/components/shared/Page";
+import { ThemeToggle } from "@/components/template/ThemeToggle";
+import { LanguageSelector } from "@/components/template/LanguageSelector";
 import logoImage from "@/assets/logo.png";
 import { registerUser } from "@/services";
 
@@ -94,7 +96,11 @@ export default function Register() {
 
     return (
         <Page title={t("auth.register.pageTitle")}>
-            <main className="min-h-100vh grid w-full grow grid-cols-1 place-items-center py-8">
+            <main className="min-h-100vh relative grid w-full grow grid-cols-1 place-items-center py-8">
+                <div className="absolute top-4 end-4 flex items-center gap-2">
+                    <ThemeToggle />
+                    <LanguageSelector />
+                </div>
                 <div className="w-full max-w-[32rem] p-4 sm:px-5">
                     <div className="text-center">
                         <img src={logoImage} alt="logo" className="mx-auto size-16" />
