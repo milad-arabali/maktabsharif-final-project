@@ -65,7 +65,7 @@ const protectedRoutes: RouteObject = {
 
         {
           path: "teacher",
-          element: <RoleGuard allowedRoles={[UserRole.TEACHER, UserRole.ADMIN]} />,
+          element: <RoleGuard allowedRoles={[UserRole.TEACHER]} />,
           children: [
             {
               index: true,

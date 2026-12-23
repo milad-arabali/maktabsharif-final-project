@@ -7,7 +7,7 @@ export const teacherNavigation: NavigationTree = {
   path: "/teacher",
   title: "پنل استاد",
   icon: "teacher",
-  roles: [UserRole.TEACHER, UserRole.ADMIN],
+  roles: [UserRole.TEACHER],
   childs: [
     {
       id: "teacher.courses",
@@ -15,7 +15,7 @@ export const teacherNavigation: NavigationTree = {
       type: "item",
       title: "دوره‌های من",
       icon: "teacher.courses",
-      roles: [UserRole.TEACHER, UserRole.ADMIN],
+      roles: [UserRole.TEACHER],
     },
     {
       id: "teacher.exams",
@@ -23,7 +23,7 @@ export const teacherNavigation: NavigationTree = {
       type: "item",
       title: "آزمون‌ها",
       icon: "teacher.exams",
-      roles: [UserRole.TEACHER, UserRole.ADMIN],
+      roles: [UserRole.TEACHER],
     },
     {
       id: "teacher.question-bank",
@@ -31,7 +31,7 @@ export const teacherNavigation: NavigationTree = {
       type: "item",
       title: "بانک سوالات",
       icon: "teacher.question-bank",
-      roles: [UserRole.TEACHER, UserRole.ADMIN],
+      roles: [UserRole.TEACHER],
     },
     {
       id: "teacher.grading",
@@ -39,7 +39,7 @@ export const teacherNavigation: NavigationTree = {
       type: "item",
       title: "نمره‌دهی و نتایج",
       icon: "teacher.grading",
-      roles: [UserRole.TEACHER, UserRole.ADMIN],
+      roles: [UserRole.TEACHER],
     },
   ],
 };
