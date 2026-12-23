@@ -153,14 +153,14 @@ export default function Overview() {
               <Card className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-dark-300">
-                    {t("dashboard.totalCourses")}
+                    {role === "ADMIN" ? t("dashboard.totalCourses") : t("dashboard.myCourses")}
                   </p>
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {data?.totalCourses ?? 0}
                   </p>
                   <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1 font-medium">
                     <CheckCircleIcon className="size-4" />
-                    <span>ثبت‌شده در سامانه</span>
+                    <span>{t("common.status.APPROVED")}</span>
                   </p>
                 </div>
                 <Avatar size={12} initialColor="primary" classNames={{ display: "rounded-xl" }}>
@@ -171,14 +171,18 @@ export default function Overview() {
               <Card className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-dark-300">
-                    {t("dashboard.totalExams")}
+                    {role === "ADMIN"
+                      ? t("dashboard.totalExams")
+                      : role === "TEACHER"
+                      ? t("dashboard.myExams")
+                      : t("dashboard.availableExams")}
                   </p>
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {data?.totalExams ?? 0}
                   </p>
                   <p className="mt-2 text-xs text-amber-600 flex items-center gap-1 font-medium">
                     <ClockIcon className="size-4" />
-                    <span>فعال در دوره‌ها</span>
+                    <span>{t("dashboard.chartSubtitle")}</span>
                   </p>
                 </div>
                 <Avatar size={12} initialColor="warning" classNames={{ display: "rounded-xl" }}>
@@ -189,7 +193,11 @@ export default function Overview() {
               <Card className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-dark-300">
-                    {t("dashboard.totalUsers")}
+                    {role === "ADMIN"
+                      ? t("dashboard.totalUsers")
+                      : role === "TEACHER"
+                      ? t("dashboard.teacherStudents")
+                      : t("dashboard.studentParticipated")}
                   </p>
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {role === "STUDENT" ? data?.totalSubmissions ?? 0 : data?.totalUsers ?? 0}
@@ -198,8 +206,8 @@ export default function Overview() {
                     <UserGroupIcon className="size-4" />
                     <span>
                       {role === "ADMIN"
-                        ? `${data?.pendingUsers ?? 0} در انتظار تایید`
-                        : "آمار واقعی پایگاه داده"}
+                        ? `${data?.pendingUsers ?? 0} ${t("dashboard.pendingApprovals")}`
+                        : t("dashboard.chartSubtitle")}
                     </span>
                   </p>
                 </div>
@@ -211,16 +219,16 @@ export default function Overview() {
               <Card className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-dark-300">
-                    {role === "STUDENT" ? "آزمون‌های تصحیح‌شده" : "آزمون‌های ثبت‌شده دانشجویان"}
+                    {role === "STUDENT" ? t("dashboard.studentGraded") : t("dashboard.totalSubmissions")}
                   </p>
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {role === "STUDENT"
-                      ? `${data?.gradedSubmissions ?? 0} مورد`
-                      : `${data?.totalSubmissions ?? 0} برگه`}
+                      ? data?.gradedSubmissions ?? 0
+                      : data?.totalSubmissions ?? 0}
                   </p>
                   <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1 font-medium">
                     <DocumentCheckIcon className="size-4" />
-                    <span>{data?.gradedSubmissions ?? 0} تصحیح کامل</span>
+                    <span>{data?.gradedSubmissions ?? 0} {t("dashboard.gradedCount")}</span>
                   </p>
                 </div>
                 <Avatar size={12} initialColor="success" classNames={{ display: "rounded-xl" }}>
@@ -234,10 +242,14 @@ export default function Overview() {
                 <div className="mb-4 flex items-center justify-between">
                   <div>
                     <h2 className="text-base font-bold text-gray-800 dark:text-dark-50">
-                      آمار مشارکت و تصحیح آزمون‌ها
+                      {role === "ADMIN"
+                        ? t("dashboard.chartTitleAdmin")
+                        : role === "TEACHER"
+                        ? t("dashboard.chartTitleTeacher")
+                        : t("dashboard.chartTitleStudent")}
                     </h2>
                     <p className="text-xs text-gray-500 dark:text-dark-300">
-                      اطلاعات زنده دریافت‌شده از پایگاه داده
+                      {t("dashboard.chartSubtitle")}
                     </p>
                   </div>
                 </div>
@@ -252,7 +264,7 @@ export default function Overview() {
                   </div>
                 ) : (
                   <div className="flex h-72 items-center justify-center rounded-xl border border-dashed border-gray-200 text-xs text-gray-400 dark:border-dark-border">
-                    هنوز آزمونی برای نمایش در نمودار ثبت نشده است.
+                    {t("dashboard.chartEmpty")}
                   </div>
                 )}
               </Card>
@@ -260,15 +272,19 @@ export default function Overview() {
               <Card className="p-5 lg:col-span-4 flex flex-col justify-between">
                 <div>
                   <h2 className="text-base font-bold text-gray-800 dark:text-dark-50 mb-1">
-                    آخرین آزمون‌های سامانه
+                    {role === "ADMIN"
+                      ? t("dashboard.recentTitleAdmin")
+                      : role === "TEACHER"
+                      ? t("dashboard.recentTitleTeacher")
+                      : t("dashboard.recentTitleStudent")}
                   </h2>
                   <p className="text-xs text-gray-500 dark:text-dark-300 mb-4">
-                    فهرست آزمون‌های واقعی تعریف‌شده
+                    {t("dashboard.chartSubtitle")}
                   </p>
 
                   {!data || data.recentExams.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-gray-200 p-6 text-center text-xs text-gray-400 dark:border-dark-border">
-                      هنوز آزمونی تعریف نشده است.
+                      {t("dashboard.recentEmpty")}
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -282,16 +298,22 @@ export default function Overview() {
                               {ex.title}
                             </h4>
                             <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-                              {ex.courseTitle} | {ex.durationMinutes} دقیقه | {ex.questionCount} سوال
+                              {ex.courseTitle} | {ex.durationMinutes} | {ex.questionCount}
                             </p>
                           </div>
                           {role === "STUDENT" && (
-                            <Link
-                              to={`/student/exam/${ex.id}`}
-                              className="rounded-lg bg-primary-50 px-2.5 py-1 text-[11px] font-semibold text-primary-600 hover:bg-primary-100 dark:bg-primary-950/40 dark:text-primary-300"
-                            >
-                              {ex.attemptStatus === "IN_PROGRESS" ? "ادامه" : "مشاهده"}
-                            </Link>
+                            ex.attemptStatus === "SUBMITTED" || ex.attemptStatus === "TIMED_OUT" ? (
+                              <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                {t("dashboard.completed")}
+                              </span>
+                            ) : (
+                              <Link
+                                to={`/student/exam/${ex.id}`}
+                                className="rounded-lg bg-primary-50 px-2.5 py-1 text-[11px] font-semibold text-primary-600 hover:bg-primary-100 dark:bg-primary-950/40 dark:text-primary-300"
+                              >
+                                {ex.attemptStatus === "IN_PROGRESS" ? t("dashboard.resume") : t("dashboard.start")}
+                              </Link>
+                            )
                           )}
                         </div>
                       ))}
@@ -309,7 +331,7 @@ export default function Overview() {
                   }
                   className="mt-5 block w-full rounded-xl bg-primary-50 py-2.5 text-center text-xs font-semibold text-primary-600 hover:bg-primary-100 dark:bg-primary-950/30 dark:text-primary-300"
                 >
-                  مشاهده همه →
+                  {t("dashboard.viewAll")} →
                 </Link>
               </Card>
             </div>
