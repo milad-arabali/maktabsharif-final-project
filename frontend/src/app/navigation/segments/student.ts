@@ -7,7 +7,7 @@ export const studentNavigation: NavigationTree = {
   path: "/student",
   title: "پنل دانشجو",
   icon: "student",
-  roles: [UserRole.STUDENT, UserRole.ADMIN],
+  roles: [UserRole.STUDENT],
   childs: [
     {
       id: "student.courses",
@@ -15,7 +15,7 @@ export const studentNavigation: NavigationTree = {
       type: "item",
       title: "دوره‌های من و آزمون‌ها",
       icon: "student.courses",
-      roles: [UserRole.STUDENT, UserRole.ADMIN],
+      roles: [UserRole.STUDENT],
     },
   ],
 };
