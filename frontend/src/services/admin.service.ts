@@ -2,6 +2,7 @@ import { apiClient } from "@/utils/axios";
 import { REST_ENDPOINTS } from "@/constants/rest.const";
 import { User } from "@/types/user.types";
 import { Course, CoursePayload, UpdateUserPayload } from "@/types/course.types";
+import { Exam } from "@/types/exam.types";
 import { PageResponse } from "@/types/pagination.types";
 
 export interface UserFilterParams {
@@ -77,5 +78,10 @@ export const addStudentToCourse = async (courseId: number | string, studentId: n
 
 export const removeStudentFromCourse = async (courseId: number | string, studentId: number | string): Promise<Course> => {
   const response = await apiClient.delete<Course>(`${REST_ENDPOINTS.ADMIN.COURSES}/${courseId}/students/${studentId}`);
+  return response.data;
+};
+
+export const getAdminCourseExams = async (courseId: number | string): Promise<Exam[]> => {
+  const response = await apiClient.get<Exam[]>(REST_ENDPOINTS.ADMIN.COURSE_EXAMS(courseId));
   return response.data;
 };

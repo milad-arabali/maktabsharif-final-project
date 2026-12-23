@@ -2,6 +2,7 @@ package ir.maktabsharif.online_exam.controller;
 
 import ir.maktabsharif.online_exam.dto.CourseDto;
 import ir.maktabsharif.online_exam.dto.CourseRequest;
+import ir.maktabsharif.online_exam.dto.ExamDto;
 import ir.maktabsharif.online_exam.dto.PageResponse;
 import ir.maktabsharif.online_exam.dto.UpdateUserRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
@@ -112,5 +113,10 @@ public class AdminController {
             @PathVariable Long courseId,
             @PathVariable Long studentId) {
         return ResponseEntity.ok(adminService.removeStudentFromCourse(courseId, studentId));
+    }
+
+    @GetMapping("/courses/{courseId}/exams")
+    public ResponseEntity<List<ExamDto>> getCourseExams(@PathVariable Long courseId) {
+        return ResponseEntity.ok(adminService.getCourseExams(courseId));
     }
 }

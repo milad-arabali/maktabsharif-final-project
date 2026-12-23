@@ -18,6 +18,8 @@ import {
   TrashIcon,
   UserPlusIcon,
   XMarkIcon,
+  ClipboardDocumentListIcon,
+  ClockIcon,
 } from "@heroicons/react/24/outline";
 import {
   getAdminCourses,
@@ -29,8 +31,10 @@ import {
   addStudentToCourse,
   removeStudentFromCourse,
   getAdminCourseById,
+  getAdminCourseExams,
 } from "@/services/admin.service";
 import { Course, CoursePayload } from "@/types/course.types";
+import { Exam } from "@/types/exam.types";
 import { User } from "@/types/user.types";
 import { toast } from "sonner";
 
@@ -91,6 +95,24 @@ export default function AdminCoursesPage() {
 
   const [selectedCourseForMembers, setSelectedCourseForMembers] = useState<Course | null>(null);
   const [selectedStudentToAdd, setSelectedStudentToAdd] = useState<string>("");
+
+  const [selectedCourseForExams, setSelectedCourseForExams] = useState<Course | null>(null);
+  const [courseExams, setCourseExams] = useState<Exam[]>([]);
+  const [loadingCourseExams, setLoadingCourseExams] = useState(false);
+
+  const openExamsModal = async (course: Course) => {
+    setSelectedCourseForExams(course);
+    setCourseExams([]);
+    setLoadingCourseExams(true);
+    try {
+      const list = await getAdminCourseExams(course.id);
+      setCourseExams(list);
+    } catch {
+      toast.error("خطا در دریافت لیست آزمون‌های دوره");
+    } finally {
+      setLoadingCourseExams(false);
+    }
+  };
 
   const fetchCourses = async (targetPage = page, targetSize = size) => {
     try {
@@ -326,13 +348,22 @@ export default function AdminCoursesPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3.5 dark:border-dark-600">
-                  <button
-                    onClick={() => openMembersModal(course)}
-                    className="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400"
-                  >
-                    مدیریت اعضا (استاد/دانشجو) →
-                  </button>
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-gray-100 pt-3.5 dark:border-dark-600">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      onClick={() => openMembersModal(course)}
+                      className="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                    >
+                      مدیریت اعضا (استاد/دانشجو) →
+                    </button>
+                    <button
+                      onClick={() => openExamsModal(course)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/50"
+                    >
+                      <ClipboardDocumentListIcon className="size-3.5" />
+                      آزمون‌های دوره
+                    </button>
+                  </div>
 
                   <div className="flex items-center gap-1">
                     <button
@@ -578,6 +609,73 @@ export default function AdminCoursesPage() {
 
               <div className="mt-6 flex justify-end border-t border-gray-100 pt-4 dark:border-dark-600">
                 <Button variant="outlined" onClick={() => setSelectedCourseForMembers(null)} className="h-9 px-5 text-xs">
+                  بستن
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+        {selectedCourseForExams && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+            <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-dark-700 border border-gray-100 dark:border-dark-600">
+              <div className="flex items-start justify-between border-b border-gray-100 pb-4 dark:border-dark-600">
+                <div>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">
+                    آزمون‌های دوره: {selectedCourseForExams.title} ({selectedCourseForExams.courseCode})
+                  </h3>
+                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                    فهرست آزمون‌های تعریف‌شده برای این دوره
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedCourseForExams(null)}
+                  className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-800"
+                >
+                  <XMarkIcon className="size-5" />
+                </button>
+              </div>
+
+              <div className="mt-4 max-h-72 overflow-y-auto space-y-2.5">
+                {loadingCourseExams ? (
+                  <p className="py-8 text-center text-xs text-gray-500 dark:text-gray-400">
+                    در حال دریافت آزمون‌های دوره...
+                  </p>
+                ) : courseExams.length === 0 ? (
+                  <p className="py-8 text-center text-xs text-gray-500 dark:text-gray-400">
+                    هنوز آزمونی برای این دوره تعریف نشده است.
+                  </p>
+                ) : (
+                  courseExams.map((exam, idx) => (
+                    <div
+                      key={exam.id}
+                      className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-dark-600 dark:bg-dark-800/50"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex size-6 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          {idx + 1}
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
+                            {exam.title}
+                          </p>
+                          {exam.teacherName && (
+                            <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                              طراح: {exam.teacherName}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-medium text-gray-600 border border-gray-200 dark:border-dark-600 dark:bg-dark-700 dark:text-gray-300">
+                        <ClockIcon className="size-3.5 text-primary-500" />
+                        {exam.durationMinutes} دقیقه
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="mt-5 flex justify-end border-t border-gray-100 pt-4 dark:border-dark-600">
+                <Button variant="outlined" onClick={() => setSelectedCourseForExams(null)} className="h-9 px-5 text-xs">
                   بستن
                 </Button>
               </div>

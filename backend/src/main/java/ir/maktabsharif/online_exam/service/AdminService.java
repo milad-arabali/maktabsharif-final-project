@@ -2,6 +2,7 @@ package ir.maktabsharif.online_exam.service;
 
 import ir.maktabsharif.online_exam.dto.CourseDto;
 import ir.maktabsharif.online_exam.dto.CourseRequest;
+import ir.maktabsharif.online_exam.dto.ExamDto;
 import ir.maktabsharif.online_exam.dto.PageResponse;
 import ir.maktabsharif.online_exam.dto.UpdateUserRequest;
 import ir.maktabsharif.online_exam.dto.UserDto;
@@ -289,5 +290,26 @@ public class AdminService {
 
         course.getStudents().removeIf(s -> s.getId().equals(studentId));
         return CourseDto.fromEntity(courseRepository.save(course), true);
+    }
+
+    public List<ExamDto> getCourseExams(Long courseId) {
+        if (!courseRepository.existsById(courseId)) {
+            throw new IllegalArgumentException("دوره یافت نشد");
+        }
+        return examRepository.findByCourseId(courseId).stream()
+                .map(e -> ExamDto.builder()
+                        .id(e.getId())
+                        .title(e.getTitle())
+                        .description(e.getDescription())
+                        .durationMinutes(e.getDurationMinutes())
+                        .courseId(e.getCourse() != null ? e.getCourse().getId() : null)
+                        .courseTitle(e.getCourse() != null ? e.getCourse().getTitle() : null)
+                        .courseCode(e.getCourse() != null ? e.getCourse().getCourseCode() : null)
+                        .teacherId(e.getTeacher() != null ? e.getTeacher().getId() : null)
+                        .teacherName(e.getTeacher() != null ? (e.getTeacher().getFirstName() + " " + e.getTeacher().getLastName()) : null)
+                        .createdAt(e.getCreatedAt())
+                        .updatedAt(e.getUpdatedAt())
+                        .build())
+                .collect(Collectors.toList());
     }
 }

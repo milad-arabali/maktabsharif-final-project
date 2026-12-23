@@ -19,6 +19,7 @@ export const REST_ENDPOINTS = {
     RESET_PASSWORD: (id: number | string) => `${API_PREFIX}/admin/users/${id}/reset-password`,
     UPDATE_USER_ROLE: (id: number | string) => `${API_PREFIX}/admin/users/${id}/role`,
     COURSES: `${API_PREFIX}/admin/courses`,
+    COURSE_EXAMS: (courseId: number | string) => `${API_PREFIX}/admin/courses/${courseId}/exams`,
     COURSE_MEMBERS: (courseId: number | string) => `${API_PREFIX}/admin/courses/${courseId}/members`,
   },
   TEACHER: {
