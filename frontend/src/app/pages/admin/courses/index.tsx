@@ -37,7 +37,14 @@ const courseSchema = yup.object().shape({
   title: yup.string().trim().max(100, "عنوان دوره حداکثر ۱۰۰ کاراکتر می‌تواند باشد").required("عنوان دوره الزامی است"),
   courseCode: yup.string().trim().max(50, "شناسه یکتا حداکثر ۵۰ کاراکتر می‌تواند باشد").required("شناسه یکتای دوره الزامی است"),
   startDate: yup.string().required("تاریخ شروع الزامی است"),
-  endDate: yup.string().required("تاریخ پایان الزامی است"),
+  endDate: yup
+    .string()
+    .required("تاریخ پایان الزامی است")
+    .test("after-start", "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد", function (value) {
+      const { startDate } = this.parent;
+      if (!startDate || !value) return true;
+      return value >= startDate;
+    }),
   description: yup.string().max(500, "توضیحات حداکثر ۵۰۰ کاراکتر می‌تواند باشد").optional().default(""),
   teacherId: yup.string().optional().default(""),
 });
@@ -173,7 +180,7 @@ export default function AdminCoursesPage() {
       }
       setIsCourseModalOpen(false);
     } catch (err: any) {
-      toast.error(err.message || "خطا در ذخیره دوره");
+      toast.error(err?.response?.data?.message || err?.message || "خطا در ذخیره دوره");
     }
   };
 
