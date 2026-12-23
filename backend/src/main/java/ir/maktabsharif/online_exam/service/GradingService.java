@@ -110,7 +110,7 @@ public class GradingService {
             dto.setQuestionContent(q.getContent());
             dto.setQuestionType(q.getType());
             dto.setDefaultScore(defaultScore);
-            dto.setEarnedScore(ans != null ? ans.getEarnedScore() : 0.0);
+            dto.setEarnedScore(ans != null ? ans.getEarnedScore() : null);
 
             if (q instanceof MultipleChoiceQuestion mcq) {
                 QuestionOption correctOpt = mcq.getOptions().stream()
