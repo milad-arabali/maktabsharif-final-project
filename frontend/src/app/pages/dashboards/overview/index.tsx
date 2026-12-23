@@ -180,10 +180,6 @@ export default function Overview() {
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {data?.totalExams ?? 0}
                   </p>
-                  <p className="mt-2 text-xs text-amber-600 flex items-center gap-1 font-medium">
-                    <ClockIcon className="size-4" />
-                    <span>{t("dashboard.chartSubtitle")}</span>
-                  </p>
                 </div>
                 <Avatar size={12} initialColor="warning" classNames={{ display: "rounded-xl" }}>
                   <AcademicCapIcon className="size-6" />
@@ -202,14 +198,14 @@ export default function Overview() {
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {role === "STUDENT" ? data?.totalSubmissions ?? 0 : data?.totalUsers ?? 0}
                   </p>
-                  <p className="mt-2 text-xs text-primary-600 flex items-center gap-1 font-medium">
-                    <UserGroupIcon className="size-4" />
-                    <span>
-                      {role === "ADMIN"
-                        ? `${data?.pendingUsers ?? 0} ${t("dashboard.pendingApprovals")}`
-                        : t("dashboard.chartSubtitle")}
-                    </span>
-                  </p>
+                  {role === "ADMIN" && (
+                    <p className="mt-2 text-xs text-primary-600 flex items-center gap-1 font-medium">
+                      <UserGroupIcon className="size-4" />
+                      <span>
+                        {data?.pendingUsers ?? 0} {t("dashboard.pendingApprovals")}
+                      </span>
+                    </p>
+                  )}
                 </div>
                 <Avatar size={12} initialColor="info" classNames={{ display: "rounded-xl" }}>
                   <UserGroupIcon className="size-6" />
@@ -248,9 +244,6 @@ export default function Overview() {
                         ? t("dashboard.chartTitleTeacher")
                         : t("dashboard.chartTitleStudent")}
                     </h2>
-                    <p className="text-xs text-gray-500 dark:text-dark-300">
-                      {t("dashboard.chartSubtitle")}
-                    </p>
                   </div>
                 </div>
                 {data && data.chartCategories.length > 0 ? (
@@ -271,16 +264,13 @@ export default function Overview() {
 
               <Card className="p-5 lg:col-span-4 flex flex-col justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-gray-800 dark:text-dark-50 mb-1">
+                  <h2 className="text-base font-bold text-gray-800 dark:text-dark-50 mb-4">
                     {role === "ADMIN"
                       ? t("dashboard.recentTitleAdmin")
                       : role === "TEACHER"
                       ? t("dashboard.recentTitleTeacher")
                       : t("dashboard.recentTitleStudent")}
                   </h2>
-                  <p className="text-xs text-gray-500 dark:text-dark-300 mb-4">
-                    {t("dashboard.chartSubtitle")}
-                  </p>
 
                   {!data || data.recentExams.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-gray-200 p-6 text-center text-xs text-gray-400 dark:border-dark-border">

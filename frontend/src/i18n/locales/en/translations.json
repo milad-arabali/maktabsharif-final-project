@@ -124,7 +124,6 @@
     "chartTitleAdmin": "System Exam Participation & Grading",
     "chartTitleTeacher": "My Exams Participation & Grading",
     "chartTitleStudent": "My Exam Attempts & Grading Status",
-    "chartSubtitle": "Live data from database",
     "chartEmpty": "No exams available for chart yet.",
     "recentTitleAdmin": "Recent System Exams",
     "recentTitleTeacher": "My Recent Exams",
