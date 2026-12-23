@@ -6,8 +6,6 @@ import { ApexOptions } from "apexcharts";
 import {
   AcademicCapIcon,
   BookOpenIcon,
-  CheckCircleIcon,
-  ClockIcon,
   DocumentCheckIcon,
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
@@ -155,12 +153,8 @@ export default function Overview() {
                   <p className="text-xs text-gray-500 dark:text-dark-300">
                     {role === "ADMIN" ? t("dashboard.totalCourses") : t("dashboard.myCourses")}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
+                  <p className="mt-1.5 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {data?.totalCourses ?? 0}
-                  </p>
-                  <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1 font-medium">
-                    <CheckCircleIcon className="size-4" />
-                    <span>{t("common.status.APPROVED")}</span>
                   </p>
                 </div>
                 <Avatar size={12} initialColor="primary" classNames={{ display: "rounded-xl" }}>
@@ -177,7 +171,7 @@ export default function Overview() {
                       ? t("dashboard.myExams")
                       : t("dashboard.availableExams")}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
+                  <p className="mt-1.5 text-2xl font-bold text-gray-800 dark:text-dark-50">
                     {data?.totalExams ?? 0}
                   </p>
                 </div>
@@ -195,17 +189,16 @@ export default function Overview() {
                       ? t("dashboard.teacherStudents")
                       : t("dashboard.studentParticipated")}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
-                    {role === "STUDENT" ? data?.totalSubmissions ?? 0 : data?.totalUsers ?? 0}
-                  </p>
-                  {role === "ADMIN" && (
-                    <p className="mt-2 text-xs text-primary-600 flex items-center gap-1 font-medium">
-                      <UserGroupIcon className="size-4" />
-                      <span>
-                        {data?.pendingUsers ?? 0} {t("dashboard.pendingApprovals")}
-                      </span>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <p className="text-2xl font-bold text-gray-800 dark:text-dark-50">
+                      {role === "STUDENT" ? data?.totalSubmissions ?? 0 : data?.totalUsers ?? 0}
                     </p>
-                  )}
+                    {role === "ADMIN" && (data?.pendingUsers ?? 0) > 0 && (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                        {data?.pendingUsers} {t("dashboard.pendingApprovals")}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <Avatar size={12} initialColor="info" classNames={{ display: "rounded-xl" }}>
                   <UserGroupIcon className="size-6" />
@@ -217,15 +210,18 @@ export default function Overview() {
                   <p className="text-xs text-gray-500 dark:text-dark-300">
                     {role === "STUDENT" ? t("dashboard.studentGraded") : t("dashboard.totalSubmissions")}
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
-                    {role === "STUDENT"
-                      ? data?.gradedSubmissions ?? 0
-                      : data?.totalSubmissions ?? 0}
-                  </p>
-                  <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1 font-medium">
-                    <DocumentCheckIcon className="size-4" />
-                    <span>{data?.gradedSubmissions ?? 0} {t("dashboard.gradedCount")}</span>
-                  </p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <p className="text-2xl font-bold text-gray-800 dark:text-dark-50">
+                      {role === "STUDENT"
+                        ? data?.gradedSubmissions ?? 0
+                        : data?.totalSubmissions ?? 0}
+                    </p>
+                    {role !== "STUDENT" && (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        {data?.gradedSubmissions ?? 0} {t("dashboard.gradedCount")}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <Avatar size={12} initialColor="success" classNames={{ display: "rounded-xl" }}>
                   <DocumentCheckIcon className="size-6" />
