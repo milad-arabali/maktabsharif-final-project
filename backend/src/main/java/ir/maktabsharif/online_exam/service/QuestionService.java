@@ -18,17 +18,20 @@ public class QuestionService {
 
     private final QuestionRepository questionRepository;
     private final ExamQuestionRepository examQuestionRepository;
+    private final StudentAnswerRepository studentAnswerRepository;
     private final ExamRepository examRepository;
     private final CourseRepository courseRepository;
     private final UserRepository userRepository;
 
     public QuestionService(QuestionRepository questionRepository,
                            ExamQuestionRepository examQuestionRepository,
+                           StudentAnswerRepository studentAnswerRepository,
                            ExamRepository examRepository,
                            CourseRepository courseRepository,
                            UserRepository userRepository) {
         this.questionRepository = questionRepository;
         this.examQuestionRepository = examQuestionRepository;
+        this.studentAnswerRepository = studentAnswerRepository;
         this.examRepository = examRepository;
         this.courseRepository = courseRepository;
         this.userRepository = userRepository;
@@ -213,6 +216,7 @@ public class QuestionService {
             throw new IllegalArgumentException("این سوال متعلق به آزمون مشخص شده نیست");
         }
 
+        studentAnswerRepository.deleteByExamQuestionId(examQuestionId);
         examQuestionRepository.delete(eq);
     }
 

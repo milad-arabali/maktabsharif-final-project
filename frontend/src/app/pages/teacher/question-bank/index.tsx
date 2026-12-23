@@ -105,8 +105,24 @@ export default function TeacherQuestionBankPage() {
   const qType = watchQuestion("type") as QuestionType;
 
   const [isBankPickerOpen, setIsBankPickerOpen] = useState(false);
+  const [pickerQuestions, setPickerQuestions] = useState<Question[]>([]);
+  const [loadingPicker, setLoadingPicker] = useState(false);
   const [pickerScores, setPickerScores] = useState<Record<number, string>>({});
   const [addingBankQId, setAddingBankQId] = useState<number | null>(null);
+
+  const openBankPicker = async () => {
+    setIsBankPickerOpen(true);
+    if (!selectedCourseId) return;
+    setLoadingPicker(true);
+    try {
+      const res = await teacherService.getCourseQuestionBank(selectedCourseId, { page: 0, size: 100 });
+      setPickerQuestions(res.content);
+    } catch {
+      setPickerQuestions(bankQuestions);
+    } finally {
+      setLoadingPicker(false);
+    }
+  };
 
   useEffect(() => {
     const loadCourses = async () => {
@@ -431,10 +447,6 @@ export default function TeacherQuestionBankPage() {
     examSummary?.questions.map((eq) => eq.question.id) || []
   );
 
-  const availableBankForPicker = bankQuestions.filter(
-    (q) => !attachedQuestionIds.has(q.id)
-  );
-
   return (
     <Page title={t("teacher.questionBank.title")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
@@ -583,7 +595,7 @@ export default function TeacherQuestionBankPage() {
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outlined"
-                  onClick={() => setIsBankPickerOpen(true)}
+                  onClick={openBankPicker}
                   className="flex items-center gap-1.5 bg-white dark:bg-dark-700"
                 >
                   <ArchiveBoxIcon className="size-4" />
@@ -1126,53 +1138,69 @@ export default function TeacherQuestionBankPage() {
               </div>
 
               <div className="mt-4 max-h-[60vh] overflow-y-auto space-y-3">
-                {availableBankForPicker.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-gray-500">
-                    سوال جدیدی در بانک سوالات برای افزودن به این آزمون وجود ندارد.
+                {loadingPicker ? (
+                  <div className="flex justify-center py-8">
+                    <Spinner className="size-6 text-primary-600" />
+                  </div>
+                ) : pickerQuestions.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                    هنوز سوالی در بانک سوالات این دوره تعریف نشده است.
                   </p>
                 ) : (
-                  availableBankForPicker.map((q) => (
-                    <div
-                      key={q.id}
-                      className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-dark-600"
-                    >
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-700 dark:bg-dark-600 dark:text-gray-300">
-                            {q.type === "MULTIPLE_CHOICE" ? "تستی" : "تشریحی"}
-                          </span>
-                          <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                            {q.title}
-                          </span>
+                  pickerQuestions.map((q) => {
+                    const isAlreadyAdded = attachedQuestionIds.has(q.id);
+                    return (
+                      <div
+                        key={q.id}
+                        className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-dark-600"
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-700 dark:bg-dark-600 dark:text-gray-300">
+                              {q.type === "MULTIPLE_CHOICE" ? "تستی" : "تشریحی"}
+                            </span>
+                            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                              {q.title}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
+                            {q.content}
+                          </p>
                         </div>
-                        <p className="mt-1 text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
-                          {q.content}
-                        </p>
-                      </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <input
-                          type="number"
-                          step="0.25"
-                          min="0.25"
-                          placeholder="نمره"
-                          value={pickerScores[q.id] ?? "1"}
-                          onChange={(e) =>
-                            setPickerScores((prev) => ({ ...prev, [q.id]: e.target.value }))
-                          }
-                          className="w-16 rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
-                        />
-                        <Button
-                          size="sm"
-                          color="primary"
-                          disabled={addingBankQId === q.id}
-                          onClick={() => handleAddFromBank(q.id)}
-                        >
-                          {addingBankQId === q.id ? "..." : "+ افزودن"}
-                        </Button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {isAlreadyAdded ? (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                              <CheckCircleIcon className="size-4" />
+                              قبلاً به آزمون اضافه شده
+                            </span>
+                          ) : (
+                            <>
+                              <input
+                                type="number"
+                                step="0.25"
+                                min="0.25"
+                                placeholder="نمره"
+                                value={pickerScores[q.id] ?? "1"}
+                                onChange={(e) =>
+                                  setPickerScores((prev) => ({ ...prev, [q.id]: e.target.value }))
+                                }
+                                className="w-16 rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center dark:border-dark-600 dark:bg-dark-800 dark:text-gray-200"
+                              />
+                              <Button
+                                size="sm"
+                                color="primary"
+                                disabled={addingBankQId === q.id}
+                                onClick={() => handleAddFromBank(q.id)}
+                              >
+                                {addingBankQId === q.id ? "..." : "+ افزودن"}
+                              </Button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
 

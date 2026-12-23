@@ -13,4 +13,6 @@ public interface StudentAnswerRepository extends JpaRepository<StudentAnswer, Lo
     Optional<StudentAnswer> findBySubmissionIdAndExamQuestionId(Long submissionId, Long examQuestionId);
 
     List<StudentAnswer> findBySubmissionId(Long submissionId);
+
+    void deleteByExamQuestionId(Long examQuestionId);
 }
