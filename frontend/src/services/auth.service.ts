@@ -73,3 +73,14 @@ export const updateProfile = async (payload: {
     throw new Error(error.response?.data?.message || "خطا در بروزرسانی اطلاعات پروفایل");
   }
 };
+
+export const uploadProfileAvatar = async (file: File): Promise<User> => {
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await apiClient.post<User>(REST_ENDPOINTS.AUTH.AVATAR, formData);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "خطا در آپلود تصویر پروفایل");
+  }
+};

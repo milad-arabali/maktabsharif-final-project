@@ -16,6 +16,7 @@ const initialState: AuthContextType = {
   user: null,
   login: async () => {},
   logout: async () => {},
+  updateUser: () => {},
 };
 
 const reducerHandlers: Record<
@@ -132,12 +133,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateUser = (updatedUser: User) => {
+    dispatch({
+      type: "LOGIN_SUCCESS",
+      payload: {
+        user: updatedUser,
+      },
+    });
+  };
+
   return (
     <AuthContext
       value={{
         ...state,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}

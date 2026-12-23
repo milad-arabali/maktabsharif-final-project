@@ -40,13 +40,15 @@ export function Profile() {
         description: t("settings.profileSubtitle"),
     }));
 
+    const avatarUrl = user?.profileImageUrl || "/images/avatar/avatar-12.jpg";
+
     return (
         <Popover className="relative">
             <PopoverButton
                 as={Avatar}
                 size={12}
                 role="button"
-                src="/images/avatar/avatar-12.jpg"
+                src={avatarUrl}
                 alt="Profile"
                 indicator={
                     <AvatarDot color="success" className="ltr:right-0 rtl:left-0"/>
@@ -72,7 +74,7 @@ export function Profile() {
                                 className="flex items-center gap-4 rounded-t-lg bg-gray-100 px-4 py-5 dark:bg-dark-800">
                                 <Avatar
                                     size={14}
-                                    src="/images/avatar/avatar-12.jpg"
+                                    src={avatarUrl}
                                     alt="Profile"
                                 />
                                 <div>

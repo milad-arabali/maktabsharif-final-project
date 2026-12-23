@@ -19,6 +19,7 @@ public class UserDto {
     private String lastName;
     private String nationalCode;
     private String email;
+    private String profileImageUrl;
     private Role role;
     private UserStatus status;
 
@@ -30,6 +31,7 @@ public class UserDto {
                 .lastName(user.getLastName())
                 .nationalCode(user.getNationalCode())
                 .email(user.getEmail())
+                .profileImageUrl(user.getProfileImageUrl())
                 .role(user.getRole())
                 .status(user.getStatus())
                 .build();

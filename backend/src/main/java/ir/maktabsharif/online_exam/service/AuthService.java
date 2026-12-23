@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class AuthService {
@@ -22,11 +23,13 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final MinioService minioService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, MinioService minioService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.minioService = minioService;
     }
 
     @PostConstruct
@@ -126,6 +129,16 @@ public class AuthService {
         user.setEmail(request.getEmail() != null && !request.getEmail().trim().isEmpty()
                 ? request.getEmail().trim()
                 : null);
+        User saved = userRepository.save(user);
+        return UserDto.fromEntity(saved);
+    }
+
+    public UserDto updateAvatar(User user, MultipartFile file) {
+        if (user == null) {
+            throw new IllegalArgumentException("کاربر وارد نشده است");
+        }
+        String url = minioService.uploadAvatar(user.getId(), file);
+        user.setProfileImageUrl(url);
         User saved = userRepository.save(user);
         return UserDto.fromEntity(saved);
     }

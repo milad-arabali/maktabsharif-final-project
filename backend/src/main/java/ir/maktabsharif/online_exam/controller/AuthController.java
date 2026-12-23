@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -57,6 +58,15 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(authService.updateProfile(user, request));
+    }
+
+    @PostMapping("/me/avatar")
+    public ResponseEntity<UserDto> uploadAvatar(@AuthenticationPrincipal User user,
+                                                @RequestParam("file") MultipartFile file) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(authService.updateAvatar(user, file));
     }
 
     @PostMapping("/logout")

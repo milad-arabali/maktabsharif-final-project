@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import {
+  CameraIcon,
   EnvelopeIcon,
   IdentificationIcon,
   LockClosedIcon,
@@ -11,10 +12,11 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Page } from "@/components/shared/Page";
-import { Button, Card, Input } from "@/components/ui";
+import { Avatar, Button, Card, Input } from "@/components/ui";
 import { useAuthContext } from "@/app/contexts/auth/context";
 import { getRoleLabel } from "@/utils/role-translator";
-import { changePassword, updateProfile } from "@/services/auth.service";
+import { changePassword, updateProfile, uploadProfileAvatar } from "@/services/auth.service";
+import { toast } from "sonner";
 
 const profileSchema = yup.object().shape({
   firstName: yup.string().trim().max(50, "نام حداکثر ۵۰ کاراکتر می‌تواند باشد").required("نام نمی‌تواند خالی باشد"),
@@ -42,7 +44,9 @@ type PasswordFormValues = yup.InferType<typeof passwordSchema>;
 
 export default function General() {
   const { t } = useTranslation();
-  const { user } = useAuthContext();
+  const { user, updateUser } = useAuthContext();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
@@ -95,11 +99,12 @@ export default function General() {
     setProfileSuccess(null);
 
     try {
-      await updateProfile({
+      const updated = await updateProfile({
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email || undefined,
       });
+      updateUser(updated);
       setProfileSuccess("اطلاعات پروفایل با موفقیت بروزرسانی شد.");
     } catch (err: any) {
       setProfileError(err?.message || "خطا در بروزرسانی پروفایل");
@@ -119,6 +124,24 @@ export default function General() {
     }
   };
 
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const updated = await uploadProfileAvatar(file);
+      updateUser(updated);
+      toast.success("تصویر پروفایل با موفقیت آپلود و ذخیره شد.");
+    } catch (err: any) {
+      toast.error(err?.message || "خطا در آپلود تصویر پروفایل");
+    } finally {
+      setUploadingAvatar(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
   return (
     <Page title={t("settings.profileTitle")}>
       <div className="transition-content px-(--margin-x) pb-10 pt-5">
@@ -133,6 +156,43 @@ export default function General() {
           </div>
 
           <Card className="rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-600 dark:bg-dark-700">
+            <div className="mb-6 flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-dark-600">
+              <div className="flex items-center gap-4">
+                <Avatar
+                  size={16}
+                  src={user?.profileImageUrl || "/images/avatar/avatar-12.jpg"}
+                  alt={user?.username || "Avatar"}
+                />
+                <div>
+                  <h3 className="text-sm font-bold text-gray-800 dark:text-gray-100">
+                    تصویر پروفایل
+                  </h3>
+                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                    فرمت‌های مجاز: JPG، PNG، WEBP، GIF (حداکثر ۵ مگابایت)
+                  </p>
+                </div>
+              </div>
+              <div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="outlined"
+                  disabled={uploadingAvatar}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex items-center gap-1.5 text-xs"
+                >
+                  <CameraIcon className="size-4" />
+                  {uploadingAvatar ? "در حال آپلود..." : "تغییر و آپلود تصویر"}
+                </Button>
+              </div>
+            </div>
+
             <form onSubmit={handleProfileSubmit(handleProfileSave)} className="space-y-5">
               <div>
                 <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">

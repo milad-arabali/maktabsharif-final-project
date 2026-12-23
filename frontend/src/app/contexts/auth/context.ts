@@ -9,6 +9,7 @@ export interface AuthContextType {
   user: User | null;
   login: (credentials: { username: string; password: string }) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (user: User) => void;
 }
 
 export const [AuthProvider, useAuthContext] =

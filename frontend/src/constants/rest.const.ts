@@ -6,6 +6,7 @@ export const REST_ENDPOINTS = {
     REGISTER: `${API_PREFIX}/auth/register`,
     LOGOUT: `${API_PREFIX}/auth/logout`,
     ME: `${API_PREFIX}/auth/me`,
+    AVATAR: `${API_PREFIX}/auth/me/avatar`,
     CHANGE_PASSWORD: `${API_PREFIX}/auth/change-password`,
   },
   DASHBOARD: {

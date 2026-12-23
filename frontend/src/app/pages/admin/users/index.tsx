@@ -6,7 +6,7 @@ import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Pagination } from "@/components/shared/Pagination";
-import { Card, Button } from "@/components/ui";
+import { Card, Button, Avatar } from "@/components/ui";
 import {
   CheckIcon,
   KeyIcon,
@@ -298,6 +298,7 @@ export default function AdminUsersPage() {
             <table className="w-full text-right text-xs">
               <thead className="border-b border-gray-100 bg-gray-50/70 text-gray-500 dark:border-dark-600 dark:bg-dark-800/60 dark:text-gray-400">
                 <tr>
+                  <th className="px-5 py-3.5 font-bold">تصویر</th>
                   <th className="px-5 py-3.5 font-bold">{t("admin.users.fullName")}</th>
                   <th className="px-5 py-3.5 font-bold">{t("admin.users.username")}</th>
                   <th className="px-5 py-3.5 font-bold">{t("admin.users.nationalCode")}</th>
@@ -309,19 +310,26 @@ export default function AdminUsersPage() {
               <tbody className="divide-y divide-gray-100 dark:divide-dark-600">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-gray-500">
+                    <td colSpan={7} className="py-8 text-center text-gray-500">
                       {t("common.loading")}
                     </td>
                   </tr>
                 ) : users.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-gray-500">
+                    <td colSpan={7} className="py-8 text-center text-gray-500">
                       {t("common.noData")}
                     </td>
                   </tr>
                 ) : (
                   users.map((u) => (
                     <tr key={u.id} className="hover:bg-gray-50/50 dark:hover:bg-dark-800/30 transition-colors">
+                      <td className="px-5 py-3">
+                        <Avatar
+                          size={9}
+                          src={u.profileImageUrl || "/images/avatar/avatar-12.jpg"}
+                          alt={u.username}
+                        />
+                      </td>
                       <td className="px-5 py-4 font-bold text-gray-900 dark:text-gray-100">
                         {u.firstName} {u.lastName}
                       </td>
