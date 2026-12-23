@@ -1,4 +1,5 @@
 import { ExclamationTriangleIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui";
 
 interface ConfirmModalProps {
@@ -17,13 +18,14 @@ export function ConfirmModal({
   isOpen,
   title,
   message,
-  confirmLabel = "تایید",
-  cancelLabel = "انصراف",
+  confirmLabel,
+  cancelLabel,
   variant = "danger",
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -66,7 +68,7 @@ export function ConfirmModal({
             disabled={loading}
             className="h-9 px-4 text-xs"
           >
-            {cancelLabel}
+            {cancelLabel || t("common.cancel")}
           </Button>
           <Button
             type="button"
@@ -76,7 +78,7 @@ export function ConfirmModal({
             disabled={loading}
             className="h-9 px-4 text-xs"
           >
-            {loading ? "لطفاً صبر کنید..." : confirmLabel}
+            {loading ? t("common.loading") : confirmLabel || t("common.confirm")}
           </Button>
         </div>
       </div>

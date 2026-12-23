@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import {
   ClipboardDocumentCheckIcon,
@@ -36,6 +37,7 @@ const examSchema = yup.object().shape({
 type ExamFormValues = yup.InferType<typeof examSchema>;
 
 export default function TeacherExamsPage() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCourseId = searchParams.get("courseId");
 
@@ -188,7 +190,7 @@ export default function TeacherExamsPage() {
   const activeCourse = courses.find((c) => String(c.id) === selectedCourseId);
 
   return (
-    <Page title="مدیریت آزمون‌های دوره">
+    <Page title={t("teacher.exams.title")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -196,25 +198,22 @@ export default function TeacherExamsPage() {
             <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
               <Link to="/teacher/courses" className="hover:text-primary-600 flex items-center gap-1">
                 <AcademicCapIcon className="size-4" />
-                دوره‌های من
+                {t("nav.teacher.courses")}
               </Link>
               <span>/</span>
-              <span className="text-gray-800 dark:text-gray-200 font-medium">مدیریت آزمون‌ها</span>
+              <span className="text-gray-800 dark:text-gray-200 font-medium">{t("teacher.exams.title")}</span>
             </div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
               <ClipboardDocumentCheckIcon className="size-6 text-primary-600 dark:text-primary-400" />
-              آزمون‌های دوره: {activeCourse ? activeCourse.title : "..."}
+              {t("teacher.exams.title")}: {activeCourse ? activeCourse.title : "..."}
             </h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              تعریف آزمون جدید، تنظیم زمان و مدیریت سوالات دوره
-            </p>
           </div>
 
           <div className="flex items-center gap-3">
             {selectedCourseId && (
               <Button color="primary" onClick={openCreateModal} className="flex items-center gap-1.5 shadow-sm">
                 <PlusIcon className="size-4" />
-                تعریف آزمون جدید
+                {t("teacher.exams.createBtn")}
               </Button>
             )}
           </div>

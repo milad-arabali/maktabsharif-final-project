@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
@@ -52,6 +53,7 @@ const courseSchema = yup.object().shape({
 type CourseFormValues = yup.InferType<typeof courseSchema>;
 
 export default function AdminCoursesPage() {
+  const { t } = useTranslation();
   const [courses, setCourses] = useState<Course[]>([]);
   const [teachers, setTeachers] = useState<User[]>([]);
   const [students, setStudents] = useState<User[]>([]);
@@ -248,21 +250,21 @@ export default function AdminCoursesPage() {
   };
 
   return (
-    <Page title="مدیریت دوره‌ها">
+    <Page title={t("admin.courses.title")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-              مدیریت دوره‌های آموزشی
+              {t("admin.courses.title")}
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              تعریف دوره جدید، تخصیص استاد، مدیریت لیست دانشجویان عضو هر دوره
+              {t("admin.courses.subtitle")}
             </p>
           </div>
           <Button onClick={openCreateModal} variant="filled" className="h-10 gap-1.5 px-4 text-xs font-semibold">
             <PlusIcon className="size-4" />
-            تعریف دوره جدید
+            {t("admin.courses.createBtn")}
           </Button>
         </div>
 

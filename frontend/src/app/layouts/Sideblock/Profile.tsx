@@ -3,6 +3,7 @@ import {Popover, PopoverButton, PopoverPanel, Transition,} from "@headlessui/rea
 import {ArrowLeftStartOnRectangleIcon} from "@heroicons/react/24/outline";
 import {TbUser} from "react-icons/tb";
 import {Link} from "react-router";
+import {useTranslation} from "react-i18next";
 
 import {Avatar, AvatarDot, type AvatarProps, Button} from "@/components/ui";
 import {useAuthContext} from "@/app/contexts/auth/context.ts";
@@ -29,9 +30,15 @@ const links: LinkItem[] = [
 ];
 
 export function Profile() {
+    const {t} = useTranslation();
     const {logout, user} = useAuthContext();
-    const fullName = user ? `${user.firstName} ${user.lastName}` : "کاربر سامانه";
+    const fullName = user ? `${user.firstName} ${user.lastName}` : t("common.appName");
     const roleLabel = user?.role ? getRoleLabel(user.role) : "";
+    const translatedLinks = links.map((link) => ({
+        ...link,
+        title: t("common.profile"),
+        description: t("settings.profileSubtitle"),
+    }));
 
     return (
         <Popover className="relative flex">
@@ -80,7 +87,7 @@ export function Profile() {
                                 </div>
                             </div>
                             <div className="flex flex-col pt-2 pb-5">
-                                {links.map((link) => (
+                                {translatedLinks.map((link) => (
                                     <Link
                                         key={link.id}
                                         to={link.to}
@@ -107,7 +114,7 @@ export function Profile() {
                                 <div className="px-4 pt-4">
                                     <Button onClick={() => logout()} className="w-full gap-2">
                                         <ArrowLeftStartOnRectangleIcon className="size-4.5"/>
-                                        <span>خروج</span>
+                                        <span>{t("common.logout")}</span>
                                     </Button>
                                 </div>
                             </div>

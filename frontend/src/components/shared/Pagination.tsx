@@ -1,4 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { useTranslation } from "react-i18next";
 
 interface PaginationProps {
   page: number;
@@ -19,6 +20,7 @@ export function Pagination({
   onSizeChange,
   pageSizeOptions = [5, 10, 20, 50],
 }: PaginationProps) {
+  const { t } = useTranslation();
   const safeTotalPages = Math.max(totalPages, 1);
   const startItem = totalElements === 0 ? 0 : page * size + 1;
   const endItem = Math.min((page + 1) * size, totalElements);
@@ -41,13 +43,17 @@ export function Pagination({
     <div className="mt-4 flex flex-col gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 text-xs dark:border-dark-border dark:bg-dark-card sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3 text-gray-600 dark:text-gray-300">
         <span>
-          نمایش <strong className="font-bold text-gray-900 dark:text-gray-100">{startItem}</strong> تا{" "}
-          <strong className="font-bold text-gray-900 dark:text-gray-100">{endItem}</strong> از{" "}
-          <strong className="font-bold text-gray-900 dark:text-gray-100">{totalElements}</strong> مورد
+          {t("common.pagination.showing")}{" "}
+          <strong className="font-bold text-gray-900 dark:text-gray-100">{startItem}</strong>{" "}
+          {t("common.pagination.to")}{" "}
+          <strong className="font-bold text-gray-900 dark:text-gray-100">{endItem}</strong>{" "}
+          {t("common.pagination.of")}{" "}
+          <strong className="font-bold text-gray-900 dark:text-gray-100">{totalElements}</strong>{" "}
+          {t("common.pagination.items")}
         </span>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-gray-500 dark:text-gray-400">تعداد در صفحه:</span>
+          <span className="text-gray-500 dark:text-gray-400">{t("common.pagination.perPage")}</span>
           <select
             value={size}
             onChange={(e) => {
@@ -70,9 +76,9 @@ export function Pagination({
           disabled={page <= 0}
           onClick={() => onPageChange(page - 1)}
           className="inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-border dark:text-gray-300 dark:hover:bg-dark-sidebar"
-          title="صفحه قبلی"
+          title={t("common.pagination.prev")}
         >
-          <ChevronRightIcon className="size-4" />
+          <ChevronRightIcon className="size-4 ltr:rotate-180" />
         </button>
 
         {getPageNumbers().map((p) => (
@@ -95,9 +101,9 @@ export function Pagination({
           disabled={page >= safeTotalPages - 1 || totalElements === 0}
           onClick={() => onPageChange(page + 1)}
           className="inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-border dark:text-gray-300 dark:hover:bg-dark-sidebar"
-          title="صفحه بعدی"
+          title={t("common.pagination.next")}
         >
-          <ChevronLeftIcon className="size-4" />
+          <ChevronLeftIcon className="size-4 ltr:rotate-180" />
         </button>
       </div>
     </div>

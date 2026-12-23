@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import {
@@ -17,6 +18,7 @@ import { useAuthContext } from "@/app/contexts/auth/context";
 import { DashboardOverview, dashboardService } from "@/services/dashboard.service";
 
 export default function Overview() {
+  const { t } = useTranslation();
   const { user } = useAuthContext();
   const [data, setData] = useState<DashboardOverview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,16 +80,16 @@ export default function Overview() {
   ];
 
   return (
-    <Page title="داشبورد مدیریت آزمون">
+    <Page title={t("dashboard.title")}>
       <div className="transition-content overflow-hidden px-(--margin-x) pb-8 pt-5">
         <div className="rounded-2xl bg-gradient-to-l from-primary-600 to-indigo-700 p-6 text-white shadow-lg sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-xl font-bold sm:text-2xl">
-                سامانه مدیریت برگزاری آنلاین آزمون
+                {t("common.appName")}
               </h1>
               <p className="mt-2 text-sm text-indigo-100 sm:text-base">
-                خوش آمدید {user ? `${user.firstName} ${user.lastName}` : ""} — مدیریت دوره‌ها، آزمون‌ها، بانک سوالات و نتایج
+                {t("dashboard.welcome")} {user ? `${user.firstName} ${user.lastName}` : ""}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -97,13 +99,13 @@ export default function Overview() {
                     to="/admin/users"
                     className="rounded-xl bg-white/20 px-4 py-2 text-xs font-medium backdrop-blur-md hover:bg-white/30"
                   >
-                    کاربران و اساتید
+                    {t("nav.admin.users")}
                   </Link>
                   <Link
                     to="/admin/courses"
                     className="rounded-xl bg-white px-4 py-2 text-xs font-medium text-primary-700 shadow-sm hover:bg-white/90"
                   >
-                    مدیریت دوره‌ها
+                    {t("admin.courses.title")}
                   </Link>
                 </>
               )}
@@ -113,13 +115,13 @@ export default function Overview() {
                     to="/teacher/courses"
                     className="rounded-xl bg-white/20 px-4 py-2 text-xs font-medium backdrop-blur-md hover:bg-white/30"
                   >
-                    دوره‌های من
+                    {t("nav.teacher.courses")}
                   </Link>
                   <Link
                     to="/teacher/exams"
                     className="rounded-xl bg-white px-4 py-2 text-xs font-medium text-primary-700 shadow-sm hover:bg-white/90"
                   >
-                    آزمون‌ها
+                    {t("nav.teacher.exams")}
                   </Link>
                 </>
               )}
@@ -128,7 +130,7 @@ export default function Overview() {
                   to="/student/courses"
                   className="rounded-xl bg-white px-4 py-2 text-xs font-medium text-primary-700 shadow-sm hover:bg-white/90"
                 >
-                  دوره‌ها و آزمون‌های من
+                  {t("nav.student.courses")}
                 </Link>
               )}
             </div>
@@ -151,10 +153,10 @@ export default function Overview() {
               <Card className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-dark-300">
-                    {role === "ADMIN" ? "کل دوره‌ها" : "دوره‌های من"}
+                    {t("dashboard.totalCourses")}
                   </p>
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
-                    {data?.totalCourses ?? 0} دوره
+                    {data?.totalCourses ?? 0}
                   </p>
                   <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1 font-medium">
                     <CheckCircleIcon className="size-4" />
@@ -169,10 +171,10 @@ export default function Overview() {
               <Card className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-dark-300">
-                    {role === "ADMIN" ? "کل آزمون‌ها" : "آزمون‌های مرتبط"}
+                    {t("dashboard.totalExams")}
                   </p>
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
-                    {data?.totalExams ?? 0} آزمون
+                    {data?.totalExams ?? 0}
                   </p>
                   <p className="mt-2 text-xs text-amber-600 flex items-center gap-1 font-medium">
                     <ClockIcon className="size-4" />
@@ -187,16 +189,10 @@ export default function Overview() {
               <Card className="flex items-center justify-between p-5">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-dark-300">
-                    {role === "ADMIN"
-                      ? "کل کاربران سامانه"
-                      : role === "TEACHER"
-                      ? "دانشجویان دوره‌ها"
-                      : "آزمون‌های شرکت‌کرده"}
+                    {t("dashboard.totalUsers")}
                   </p>
                   <p className="mt-1 text-2xl font-bold text-gray-800 dark:text-dark-50">
-                    {role === "STUDENT"
-                      ? `${data?.totalSubmissions ?? 0} مورد`
-                      : `${data?.totalUsers ?? 0} نفر`}
+                    {role === "STUDENT" ? data?.totalSubmissions ?? 0 : data?.totalUsers ?? 0}
                   </p>
                   <p className="mt-2 text-xs text-primary-600 flex items-center gap-1 font-medium">
                     <UserGroupIcon className="size-4" />

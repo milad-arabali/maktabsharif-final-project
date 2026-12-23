@@ -7,7 +7,7 @@ export const locales = {
     flag: "persian",
   },
   en: {
-    label: "انگلیسی",
+    label: "English",
     dayjs: () => import("dayjs/locale/en"),
     flatpickr: null,
     i18n: () => import("./locales/en/translations.json"),

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { UserIcon, IdentificationIcon, LockClosedIcon, EnvelopeIcon, PhoneIcon } from "@heroicons/react/24/outline";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
@@ -39,6 +40,7 @@ const registerSchema = yup.object().shape({
 type RegisterFormValues = yup.InferType<typeof registerSchema>;
 
 export default function Register() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [serverError, setServerError] = useState<string | null>(null);
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -91,17 +93,17 @@ export default function Register() {
     };
 
     return (
-        <Page title="ثبت‌نام در سامانه">
+        <Page title={t("auth.register.pageTitle")}>
             <main className="min-h-100vh grid w-full grow grid-cols-1 place-items-center py-8">
                 <div className="w-full max-w-[32rem] p-4 sm:px-5">
                     <div className="text-center">
                         <img src={logoImage} alt="logo" className="mx-auto size-16" />
                         <div className="mt-4">
                             <h2 className="text-2xl font-semibold text-gray-800 dark:text-dark-100">
-                                ثبت‌نام در سامانه آزمون
+                                {t("auth.register.heading")}
                             </h2>
                             <p className="mt-1 text-sm text-gray-500 dark:text-dark-300">
-                                حساب کاربری جدید به عنوان دانشجو یا استاد ایجاد کنید
+                                {t("auth.register.subtitle")}
                             </p>
                         </div>
                     </div>
@@ -115,7 +117,7 @@ export default function Register() {
                                     </svg>
                                 </div>
                                 <h3 className="text-lg font-bold text-gray-800 dark:text-dark-100">
-                                    ثبت‌نام با موفقیت انجام شد
+                                    {t("auth.register.successTitle")}
                                 </h3>
                                 <p className="mt-2 text-sm text-gray-600 dark:text-dark-300">
                                     {successMsg}
@@ -123,7 +125,7 @@ export default function Register() {
                                 <div className="mt-6">
                                     <Link to="/login">
                                         <Button color="primary" className="w-full">
-                                            انتقال به صفحه ورود
+                                            {t("auth.register.goToLogin")}
                                         </Button>
                                     </Link>
                                 </div>
@@ -133,7 +135,7 @@ export default function Register() {
 
                                 <div>
                                     <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-2">
-                                        نقش کاربری
+                                        {t("auth.register.roleLabel")}
                                     </label>
                                     <div className="flex items-center gap-6">
                                         <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-dark-200 cursor-pointer">
@@ -143,7 +145,7 @@ export default function Register() {
                                                 {...register("role")}
                                                 className="size-4 accent-primary-600 cursor-pointer"
                                             />
-                                            <span>دانشجو</span>
+                                            <span>{t("auth.register.student")}</span>
                                         </label>
                                         <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-dark-200 cursor-pointer">
                                             <input
@@ -152,7 +154,7 @@ export default function Register() {
                                                 {...register("role")}
                                                 className="size-4 accent-primary-600 cursor-pointer"
                                             />
-                                            <span>استاد</span>
+                                            <span>{t("auth.register.teacher")}</span>
                                         </label>
                                     </div>
                                     {errors?.role?.message && (
@@ -162,15 +164,15 @@ export default function Register() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <Input
-                                        label="نام"
-                                        placeholder="نام"
+                                        label={t("auth.register.firstName")}
+                                        placeholder={t("auth.register.firstName")}
                                         prefix={<UserIcon className="size-5" />}
                                         {...register("firstName")}
                                         error={errors?.firstName?.message}
                                     />
                                     <Input
-                                        label="نام خانوادگی"
-                                        placeholder="نام خانوادگی"
+                                        label={t("auth.register.lastName")}
+                                        placeholder={t("auth.register.lastName")}
                                         prefix={<UserIcon className="size-5" />}
                                         {...register("lastName")}
                                         error={errors?.lastName?.message}
@@ -179,15 +181,15 @@ export default function Register() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <Input
-                                        label="کد ملی"
-                                        placeholder="۱۰ رقم کد ملی"
+                                        label={t("auth.register.nationalCode")}
+                                        placeholder={t("auth.register.nationalCodePlaceholder")}
                                         prefix={<IdentificationIcon className="size-5" />}
                                         {...register("nationalCode")}
                                         error={errors?.nationalCode?.message}
                                     />
                                     <Input
-                                        label="نام کاربری"
-                                        placeholder="نام کاربری جهت ورود"
+                                        label={t("auth.register.username")}
+                                        placeholder={t("auth.register.usernamePlaceholder")}
                                         prefix={<UserIcon className="size-5" />}
                                         {...register("username")}
                                         error={errors?.username?.message}
@@ -195,9 +197,9 @@ export default function Register() {
                                 </div>
 
                                 <Input
-                                    label="رمز عبور"
+                                    label={t("auth.register.password")}
                                     type="password"
-                                    placeholder="حداقل ۴ کاراکتر"
+                                    placeholder={t("auth.register.passwordPlaceholder")}
                                     prefix={<LockClosedIcon className="size-5" />}
                                     {...register("password")}
                                     error={errors?.password?.message}
@@ -205,14 +207,14 @@ export default function Register() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <Input
-                                        label="ایمیل (اختیاری)"
+                                        label={t("auth.register.email")}
                                         placeholder="example@mail.com"
                                         prefix={<EnvelopeIcon className="size-5" />}
                                         {...register("email")}
                                         error={errors?.email?.message}
                                     />
                                     <Input
-                                        label="شماره موبایل (اختیاری)"
+                                        label={t("auth.register.phoneNumber")}
                                         placeholder="0912..."
                                         prefix={<PhoneIcon className="size-5" />}
                                         {...register("phoneNumber")}
@@ -227,19 +229,19 @@ export default function Register() {
                                 )}
 
                                 <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900/40">
-                                    توجه: پس از ثبت‌نام، حساب شما در وضعیت «در انتظار تأیید» قرار می‌گیرد و پس از تأیید مدیر سامانه امکان ورود خواهید داشت.
+                                    {t("auth.register.notice")}
                                 </div>
 
                                 <Button type="submit" className="w-full mt-2" color="primary" disabled={loading}>
-                                    {loading ? "در حال ثبت‌نام..." : "ثبت‌نام"}
+                                    {loading ? t("auth.register.submitting") : t("auth.register.submit")}
                                 </Button>
 
                                 <div className="text-center pt-2">
                                     <span className="text-xs text-gray-500 dark:text-dark-300">
-                                        قبلاً حساب کاربری ایجاد کرده‌اید؟{" "}
+                                        {t("auth.register.haveAccount")}{" "}
                                     </span>
                                     <Link to="/login" className="text-xs font-semibold text-primary-600 hover:underline dark:text-primary-400">
-                                        وارد شوید
+                                        {t("auth.register.loginLink")}
                                     </Link>
                                 </div>
                             </form>

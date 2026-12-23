@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
@@ -27,6 +28,7 @@ const editUserSchema = yup.object().shape({
 type EditUserFormValues = yup.InferType<typeof editUserSchema>;
 
 export default function AdminUsersPage() {
+  const { t } = useTranslation();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
@@ -190,21 +192,21 @@ export default function AdminUsersPage() {
   const pendingCount = users.filter((u) => u.status === "PENDING").length;
 
   return (
-    <Page title="مدیریت کاربران">
+    <Page title={t("nav.admin.users")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-              مدیریت و تایید کاربران
+              {t("admin.users.title")}
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              مشاهده لیست اساتید و دانشجویان، تایید ثبت‌نام، فیلتر و ویرایش نقش‌ها
+              {t("admin.users.subtitle")}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-950/40 dark:text-amber-300">
-              در انتظار تایید: {pendingCount} نفر
+              {t("admin.users.pendingCount")} {pendingCount}
             </span>
           </div>
         </div>
@@ -216,7 +218,7 @@ export default function AdminUsersPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="جستجو بر اساس نام، نام خانوادگی، کدملی یا نام‌کاربری..."
+                placeholder={t("admin.users.searchPlaceholder")}
                 className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2.5 pr-10 pl-9 text-xs font-medium focus:border-primary-500 focus:bg-white focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
               />
               <MagnifyingGlassIcon className="pointer-events-none absolute right-3 top-3 size-4 text-gray-400" />
@@ -257,9 +259,9 @@ export default function AdminUsersPage() {
                 onChange={(e) => setRoleFilter(e.target.value)}
                 className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
               >
-                <option value="">همه نقش‌ها</option>
-                <option value="TEACHER">اساتید</option>
-                <option value="STUDENT">دانشجویان</option>
+                <option value="">{t("admin.users.allRoles")}</option>
+                <option value="TEACHER">{t("admin.users.teachers")}</option>
+                <option value="STUDENT">{t("admin.users.students")}</option>
               </select>
 
               <select
@@ -267,14 +269,14 @@ export default function AdminUsersPage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-medium text-gray-700 focus:border-primary-500 focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
               >
-                <option value="">همه وضعیت‌ها</option>
-                <option value="PENDING">در انتظار تایید</option>
-                <option value="APPROVED">تایید شده</option>
-                <option value="REJECTED">رد شده</option>
+                <option value="">{t("admin.users.allStatuses")}</option>
+                <option value="PENDING">{t("common.status.PENDING")}</option>
+                <option value="APPROVED">{t("common.status.APPROVED")}</option>
+                <option value="REJECTED">{t("common.status.REJECTED")}</option>
               </select>
 
               <Button type="submit" variant="filled" className="h-9 px-4 text-xs">
-                اعمال فیلتر
+                {t("common.applyFilter")}
               </Button>
               {(search || roleFilter || statusFilter) && (
                 <Button
@@ -284,7 +286,7 @@ export default function AdminUsersPage() {
                   className="h-9 px-3 text-xs flex items-center gap-1 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
                 >
                   <XMarkIcon className="size-3.5" />
-                  پاک کردن فیلتر
+                  {t("common.clearFilter")}
                 </Button>
               )}
             </div>
@@ -296,25 +298,25 @@ export default function AdminUsersPage() {
             <table className="w-full text-right text-xs">
               <thead className="border-b border-gray-100 bg-gray-50/70 text-gray-500 dark:border-dark-border dark:bg-dark-sidebar/60 dark:text-gray-400">
                 <tr>
-                  <th className="px-5 py-3.5 font-bold">نام و نام خانوادگی</th>
-                  <th className="px-5 py-3.5 font-bold">نام کاربری</th>
-                  <th className="px-5 py-3.5 font-bold">کد ملی</th>
-                  <th className="px-5 py-3.5 font-bold">نقش</th>
-                  <th className="px-5 py-3.5 font-bold">وضعیت حساب</th>
-                  <th className="px-5 py-3.5 font-bold text-center">عملیات</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.fullName")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.username")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.nationalCode")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.role")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.accountStatus")}</th>
+                  <th className="px-5 py-3.5 font-bold text-center">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
-                      در حال بارگذاری کاربران...
+                      {t("common.loading")}
                     </td>
                   </tr>
                 ) : users.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
-                      کاربری با این مشخصات یافت نشد
+                      {t("common.noData")}
                     </td>
                   </tr>
                 ) : (
@@ -339,7 +341,7 @@ export default function AdminUsersPage() {
                               : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
                           }`}
                         >
-                          {u.role === "TEACHER" ? "استاد" : u.role === "ADMIN" ? "مدیر" : "دانشجو"}
+                          {t(`common.roles.${u.role}`)}
                         </span>
                       </td>
                       <td className="px-5 py-4">
@@ -352,11 +354,7 @@ export default function AdminUsersPage() {
                               : "bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300"
                           }`}
                         >
-                          {u.status === "PENDING"
-                            ? "در انتظار تایید"
-                            : u.status === "APPROVED"
-                            ? "تایید شده"
-                            : "رد شده"}
+                          {t(`common.status.${u.status}`)}
                         </span>
                       </td>
                       <td className="px-5 py-4 text-center">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import {
   AcademicCapIcon,
@@ -47,6 +48,7 @@ const questionSchema = yup.object().shape({
 type QuestionFormValues = yup.InferType<typeof questionSchema>;
 
 export default function TeacherQuestionBankPage() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramCourseId = searchParams.get("courseId") || "";
   const paramExamId = searchParams.get("examId") || "";
@@ -435,7 +437,7 @@ export default function TeacherQuestionBankPage() {
   );
 
   return (
-    <Page title="مدیریت سوالات و بانک سوالات">
+    <Page title={t("teacher.questionBank.title")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -443,7 +445,7 @@ export default function TeacherQuestionBankPage() {
             <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
               <Link to="/teacher/courses" className="hover:text-primary-600 flex items-center gap-1">
                 <AcademicCapIcon className="size-4" />
-                دوره‌های من
+                {t("nav.teacher.courses")}
               </Link>
               <span>/</span>
               {selectedCourseId && (
@@ -787,7 +789,7 @@ export default function TeacherQuestionBankPage() {
                     fetchBankQuestions(selectedCourseId, bankSearch, bankTypeFilter, 0, bankSize);
                   }}
                 >
-                  جستجو
+                  {t("common.search")}
                 </Button>
                 {(bankSearch || bankTypeFilter) && (
                   <Button
@@ -802,7 +804,7 @@ export default function TeacherQuestionBankPage() {
                     className="flex items-center gap-1 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
                   >
                     <XMarkIcon className="size-3.5" />
-                    پاک کردن فیلتر
+                    {t("common.clearFilter")}
                   </Button>
                 )}
               </div>

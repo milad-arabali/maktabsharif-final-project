@@ -1,3 +1,4 @@
+import i18n from "@/i18n/config";
 import { UserRole } from "@/enum";
 
 export const roleTranslations: Record<UserRole, string> = {
@@ -7,7 +8,10 @@ export const roleTranslations: Record<UserRole, string> = {
 };
 
 export function getRoleLabel(role?: string | UserRole | null): string {
-  if (!role) return "کاربر سامانه";
+  if (!role) return i18n.t("common.appName");
   const normalizedRole = role.toUpperCase() as UserRole;
-  return roleTranslations[normalizedRole] || String(role);
+  if (normalizedRole in roleTranslations) {
+    return i18n.t(`common.roles.${normalizedRole}`);
+  }
+  return String(role);
 }

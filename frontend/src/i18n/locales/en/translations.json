@@ -1,148 +1,222 @@
 {
   "nav": {
     "dashboards": {
-      "dashboards": "Dashboards",
-      "overview": "Overview",
-      "appointments": "Appointments",
-      "orders": "Orders"
+      "dashboards": "Dashboard",
+      "overview": "Overview"
     },
-    "patients": {
-      "patients": "Patients",
-      "my-patients-list": "My Patients List",
-      "my-online-orders": "My Online Orders",
-      "all-patients-list": "All Patients List"
+    "admin": {
+      "admin": "System Admin",
+      "users": "Users & Teachers",
+      "admins": "Manage Admins",
+      "courses": "Courses"
     },
-    "registrationAndManagement": {
-      "registration-and-management": "Registration and Management",
-      "register-appointment": "Register Appointment",
-      "register-patient": "Register Patient",
-      "add-user": "Add User"
+    "teacher": {
+      "teacher": "Teacher Panel",
+      "courses": "My Courses",
+      "exams": "Exams",
+      "question-bank": "Question Bank",
+      "grading": "Grading & Results"
     },
-    "general-settings": {
-      "general-settings": "General Settings",
-      "managers": "Managers",
-      "manage-doctors": "Manage Doctors",
-      "manage-nurses": "Manage Nurses",
-      "manage-secretaries": "Manage Secretaries",
-      "access-levels": "Access Levels",
-      "payment-methods": "Payment Methods",
-      "medical-services": "Medical Services"
-    },
-    "financials": {
-      "financials": "Financials",
-      "invoices": "Transactions",
-      "transactions": "Invoices"
-    },
-    "apps": {
-      "apps": "Applications",
-      "chat": "Chat"
-    },
-    "tables": {
-      "tables": "Tables",
-      "orders-datatable-1": "Orders Datatable Version 1",
-      "orders-datatable-2": "Orders Datatable Version 2",
-      "courses-datatable": "Courses Datatable",
-      "users-datatable": "Users Datatable",
-      "projects-datatable": "Projects Datatable",
-      "basic-table": "Basic Table",
-      "react-table": "React Table",
-      "advanced-tables": "Advanced Tables"
-    },
-    "forms": {
-      "forms": "Forms",
-      "ekyc-form": "eKYC Form",
-      "add-product-form": "Add Product Form",
-      "new-post-form": "New Post Form",
-      "input": "Input",
-      "input-group": "Input Group",
-      "input-mask": "Input Mask",
-      "checkbox": "Checkbox",
-      "radio": "Radio",
-      "switch": "Switch",
-      "swap": "Swap",
-      "textarea": "Textarea",
-      "select": "Select",
-      "range": "Range",
-      "listbox": "Listbox",
-      "autocomplete": "Autocomplete",
-      "file-upload": "File Upload",
-      "form-validation": "Form Validation",
-      "text-editor": "Text Editor",
-      "filepond": "File Uploads",
-      "datepicker": "Date Picker"
-    },
-    "components": {
-      "components": "Components",
-      "basic-ui": {
-        "basic-ui": "Basic UI",
-        "avatar": "Avatar",
-        "button": "Button",
-        "badge": "Badge",
-        "tag": "Tag",
-        "divider": "Divider",
-        "typography": "Typography"
-      },
-      "data-display": {
-        "data-display": "Data Display",
-        "box": "Box",
-        "popover": "Popover",
-        "timeline": "Timeline",
-        "collapse": "Collapse",
-        "legend": "Legend",
-        "mask": "Mask",
-        "contextual-help": "Contextual Help"
-      },
-      "navigation": {
-        "navigation": "Navigation",
-        "accordion": "Accordion",
-        "tab": "Tab",
-        "dropdown": "Dropdown",
-        "steps": "Steps",
-        "pagination": "Pagination",
-        "menu-list": "Menu List",
-        "treeview": "Tree View"
-      },
-      "loading": {
-        "loading": "Loading",
-        "progress": "Progress",
-        "circlebar": "Circle Bar",
-        "skeleton": "Skeleton",
-        "spinner": "Spinner"
-      },
-      "feedback": {
-        "feedback": "Feedback",
-        "tooltip": "Tooltip",
-        "notification": "Notification",
-        "alert": "Alert"
-      },
-      "modal": {
-        "modal": "Modal",
-        "drawer": "Drawer"
-      },
-      "advanced": {
-        "advanced": "Advanced",
-        "scroll-shadow": "Scroll Shadow",
-        "charts": "Charts",
-        "carousel": "Carousel"
-      }
-    },
-    "docs": {
-      "docs": "Documentation",
-      "getting-started": "Getting Started",
-      "shared-components": "Shared Components",
-      "hooks": "Hooks",
-      "utils": "Utilities",
-      "attributions": "Attributions",
-      "changelogs": "Changelogs"
+    "student": {
+      "student": "Student Panel",
+      "courses": "My Courses & Exams"
     },
     "settings": {
       "settings": "Settings",
-      "general": "General",
-      "appearance": "Appearance",
-      "billing": "Billing",
-      "notifications": "Notifications",
-      "applications": "Applications",
-      "sessions": "Sessions & Password"
+      "general": "User Profile"
     }
+  },
+  "common": {
+    "appName": "Online Exam Portal",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "applyFilter": "Apply Filter",
+    "clearFilter": "Clear Filter",
+    "clearSearch": "Clear search",
+    "refresh": "Refresh",
+    "actions": "Actions",
+    "loading": "Loading...",
+    "noData": "No records found",
+    "profile": "User Profile",
+    "changePassword": "Change Password",
+    "logout": "Sign Out",
+    "roles": {
+      "ADMIN": "System Admin",
+      "TEACHER": "Teacher",
+      "STUDENT": "Student"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "pagination": {
+      "showing": "Showing",
+      "to": "to",
+      "of": "of",
+      "items": "items",
+      "perPage": "Per page:",
+      "prev": "Previous page",
+      "next": "Next page"
+    }
+  },
+  "auth": {
+    "login": {
+      "pageTitle": "Sign In",
+      "subtitle": "Please sign in to continue",
+      "username": "Username",
+      "usernamePlaceholder": "Enter your username",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "submit": "Sign In",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Register as Teacher or Student"
+    },
+    "register": {
+      "pageTitle": "Register",
+      "heading": "Create an Account",
+      "subtitle": "Register as a new Student or Teacher",
+      "roleLabel": "User Role",
+      "student": "Student",
+      "teacher": "Teacher",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "nationalCode": "National Code",
+      "nationalCodePlaceholder": "10-digit national code",
+      "username": "Username",
+      "usernamePlaceholder": "Username for login",
+      "password": "Password",
+      "passwordPlaceholder": "At least 4 characters",
+      "email": "Email (Optional)",
+      "phoneNumber": "Phone Number (Optional)",
+      "notice": "Note: After registration, your account will be set to Pending until approved by the System Admin.",
+      "submit": "Register",
+      "submitting": "Registering...",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Sign In",
+      "successTitle": "Registration Successful",
+      "goToLogin": "Go to Sign In"
+    }
+  },
+  "dashboard": {
+    "title": "Exam Management Dashboard",
+    "welcome": "Welcome",
+    "rolePrefix": "Your current role:",
+    "totalUsers": "Total Users",
+    "totalCourses": "Active Courses",
+    "totalExams": "Total Exams",
+    "pendingApprovals": "Pending Approvals",
+    "quickAccess": "Quick Access",
+    "recentCourses": "Recent Courses",
+    "recentExams": "Recent Exams",
+    "recentSubmissions": "Recent Results"
+  },
+  "admin": {
+    "users": {
+      "title": "Users & Teachers Management",
+      "subtitle": "View teachers and students, approve registrations, filter and edit roles",
+      "pendingCount": "Pending approval:",
+      "person": "users",
+      "searchPlaceholder": "Search by first name, last name, national code or username...",
+      "allRoles": "All Roles",
+      "teachers": "Teachers",
+      "students": "Students",
+      "allStatuses": "All Statuses",
+      "fullName": "Full Name",
+      "username": "Username",
+      "nationalCode": "National Code",
+      "role": "Role",
+      "accountStatus": "Status",
+      "editTitle": "Edit User",
+      "editSubtitle": "Update user details and role (Teacher / Student).",
+      "resetPassword": "Reset password to national code"
+    },
+    "admins": {
+      "title": "System Admins Management",
+      "subtitle": "View system administrators, edit details, and reset password to default national code",
+      "totalAdmins": "Total Admins:",
+      "email": "Email",
+      "editTitle": "Edit Admin"
+    },
+    "courses": {
+      "title": "Courses Management",
+      "subtitle": "Create courses, assign teachers, and manage enrolled students",
+      "createBtn": "Create Course",
+      "editBtn": "Edit Course",
+      "deleteBtn": "Delete Course",
+      "manageMembers": "Manage Members (Teacher/Students)",
+      "courseTitle": "Course Title *",
+      "courseCode": "Course Code *",
+      "startDate": "Start Date *",
+      "endDate": "End Date *",
+      "teacher": "Course Teacher",
+      "noTeacher": "No Teacher",
+      "description": "Description",
+      "studentCount": "Students"
+    }
+  },
+  "teacher": {
+    "courses": {
+      "title": "My Teaching Courses",
+      "subtitle": "View courses assigned to you and manage their exams",
+      "manageExams": "Manage Course Exams",
+      "empty": "No courses have been assigned to you yet"
+    },
+    "exams": {
+      "title": "Exams Management",
+      "createBtn": "Create Exam",
+      "editTitle": "Edit Exam",
+      "duration": "Duration (minutes)",
+      "manageQuestions": "Manage Questions",
+      "grading": "Grading & Results"
+    },
+    "questionBank": {
+      "title": "Questions & Question Bank",
+      "examTab": "Selected Exam Questions",
+      "bankTab": "Course Question Bank",
+      "addNew": "Add New Question",
+      "addFromBank": "Pick from Question Bank",
+      "mcq": "Multiple Choice",
+      "descriptive": "Descriptive"
+    },
+    "grading": {
+      "title": "Exam Results & Grading",
+      "participants": "Participants",
+      "completed": "Completed Exams",
+      "graded": "Fully Graded",
+      "maxScore": "Max Exam Score"
+    }
+  },
+  "student": {
+    "courses": {
+      "title": "My Courses & Exams",
+      "subtitle": "Select a course to view its available exams",
+      "enrolledCourses": "Enrolled Courses",
+      "courseExams": "Course Exams:",
+      "startExam": "Take Exam",
+      "resumeExam": "Resume Exam",
+      "finishedExam": "Completed",
+      "noQuestions": "No Questions"
+    }
+  },
+  "settings": {
+    "profileTitle": "User Profile",
+    "profileSubtitle": "View and edit your account details and change password",
+    "personalInfo": "Personal Information",
+    "personalInfoDesc": "You can update your first name, last name, and email.",
+    "saveProfile": "Save Profile",
+    "passwordTitle": "Change Password",
+    "passwordDesc": "Enter your current password and new password to update.",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "changePasswordBtn": "Change Password"
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import {
   EnvelopeIcon,
@@ -40,6 +41,7 @@ type ProfileFormValues = yup.InferType<typeof profileSchema>;
 type PasswordFormValues = yup.InferType<typeof passwordSchema>;
 
 export default function General() {
+  const { t } = useTranslation();
   const { user } = useAuthContext();
 
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -118,15 +120,15 @@ export default function General() {
   };
 
   return (
-    <Page title="پروفایل کاربری">
+    <Page title={t("settings.profileTitle")}>
       <div className="transition-content px-(--margin-x) pb-10 pt-5">
         <div className="mx-auto max-w-4xl space-y-6">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-              پروفایل کاربری
+              {t("settings.profileTitle")}
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              مشاهده و ویرایش مشخصات حساب کاربری و تغییر رمز عبور
+              {t("settings.profileSubtitle")}
             </p>
           </div>
 
@@ -134,10 +136,10 @@ export default function General() {
             <form onSubmit={handleProfileSubmit(handleProfileSave)} className="space-y-5">
               <div>
                 <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">
-                  مشخصات فردی
+                  {t("settings.personalInfo")}
                 </h2>
                 <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                  می‌توانید نام، نام خانوادگی و ایمیل خود را ویرایش و ذخیره کنید.
+                  {t("settings.personalInfoDesc")}
                 </p>
               </div>
 
@@ -155,21 +157,21 @@ export default function General() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_.prefix]:pointer-events-none">
                 <Input
-                  label="نام"
+                  label={t("auth.register.firstName")}
                   {...registerProfile("firstName")}
                   error={profileErrors.firstName?.message}
                   className="rounded-xl"
                   prefix={<UserIcon className="size-4.5" />}
                 />
                 <Input
-                  label="نام خانوادگی"
+                  label={t("auth.register.lastName")}
                   {...registerProfile("lastName")}
                   error={profileErrors.lastName?.message}
                   className="rounded-xl"
                   prefix={<UserIcon className="size-4.5" />}
                 />
                 <Input
-                  label="ایمیل"
+                  label={t("admin.admins.email")}
                   type="email"
                   placeholder="example@mail.com"
                   {...registerProfile("email")}
@@ -178,21 +180,21 @@ export default function General() {
                   prefix={<EnvelopeIcon className="size-4.5" />}
                 />
                 <Input
-                  label="نام کاربری"
+                  label={t("auth.register.username")}
                   value={user?.username || ""}
                   readOnly
                   className="rounded-xl bg-gray-50 dark:bg-dark-800"
                   prefix={<UserIcon className="size-4.5" />}
                 />
                 <Input
-                  label="کد ملی"
+                  label={t("auth.register.nationalCode")}
                   value={user?.nationalCode || ""}
                   readOnly
                   className="rounded-xl bg-gray-50 dark:bg-dark-800"
                   prefix={<IdentificationIcon className="size-4.5" />}
                 />
                 <Input
-                  label="نقش کاربری"
+                  label={t("auth.register.roleLabel")}
                   value={user?.role ? getRoleLabel(user.role) : ""}
                   readOnly
                   className="rounded-xl bg-gray-50 dark:bg-dark-800"
@@ -202,7 +204,7 @@ export default function General() {
 
               <div className="flex justify-end pt-2">
                 <Button type="submit" color="primary" disabled={savingProfile}>
-                  {savingProfile ? "در حال ذخیره..." : "ذخیره اطلاعات پروفایل"}
+                  {savingProfile ? t("common.saving") : t("settings.saveProfile")}
                 </Button>
               </div>
             </form>
@@ -212,10 +214,10 @@ export default function General() {
             <form onSubmit={handlePasswordSubmit(handlePasswordChange)} className="space-y-4">
               <div>
                 <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">
-                  تغییر رمز عبور
+                  {t("settings.passwordTitle")}
                 </h2>
                 <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                  برای تغییر رمز عبور، رمز فعلی و رمز جدید خود را وارد نمایید.
+                  {t("settings.passwordDesc")}
                 </p>
               </div>
 
@@ -233,7 +235,7 @@ export default function General() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 [&_.prefix]:pointer-events-none">
                 <Input
-                  label="رمز عبور فعلی"
+                  label={t("settings.currentPassword")}
                   type="password"
                   placeholder="********"
                   {...registerPassword("currentPassword")}
@@ -242,16 +244,16 @@ export default function General() {
                   className="rounded-xl"
                 />
                 <Input
-                  label="رمز عبور جدید"
+                  label={t("settings.newPassword")}
                   type="password"
-                  placeholder="حداقل ۴ کاراکتر"
+                  placeholder={t("auth.register.passwordPlaceholder")}
                   {...registerPassword("newPassword")}
                   error={passwordErrors.newPassword?.message}
                   prefix={<LockClosedIcon className="size-4.5" />}
                   className="rounded-xl"
                 />
                 <Input
-                  label="تکرار رمز عبور جدید"
+                  label={t("settings.confirmPassword")}
                   type="password"
                   placeholder="********"
                   {...registerPassword("confirmPassword")}
@@ -263,7 +265,7 @@ export default function General() {
 
               <div className="flex justify-end pt-2">
                 <Button type="submit" color="primary" disabled={savingPassword}>
-                  {savingPassword ? "در حال ثبت..." : "تغییر رمز عبور"}
+                  {savingPassword ? t("common.saving") : t("settings.changePasswordBtn")}
                 </Button>
               </div>
             </form>

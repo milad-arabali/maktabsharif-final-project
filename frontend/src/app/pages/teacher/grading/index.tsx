@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import {
   AcademicCapIcon,
@@ -37,6 +38,7 @@ type GradingFormValues = {
 };
 
 export default function TeacherGradingPage() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramCourseId = searchParams.get("courseId") || "";
   const paramExamId = searchParams.get("examId") || "";
@@ -213,7 +215,7 @@ export default function TeacherGradingPage() {
   const maxExamScore = submissions[0]?.maxExamScore ?? 0;
 
   return (
-    <Page title="نمره‌دهی و نتایج آزمون">
+    <Page title={t("teacher.grading.title")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -221,26 +223,23 @@ export default function TeacherGradingPage() {
             <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
               <Link to="/teacher/courses" className="hover:text-primary-600 flex items-center gap-1">
                 <AcademicCapIcon className="size-4" />
-                دوره‌های من
+                {t("nav.teacher.courses")}
               </Link>
               <span>/</span>
               {selectedCourseId && (
                 <>
                   <Link to={`/teacher/exams?courseId=${selectedCourseId}`} className="hover:text-primary-600">
-                    آزمون‌های دوره
+                    {t("nav.teacher.exams")}
                   </Link>
                   <span>/</span>
                 </>
               )}
-              <span className="font-medium text-gray-800 dark:text-gray-200">نمره‌دهی و نتایج</span>
+              <span className="font-medium text-gray-800 dark:text-gray-200">{t("nav.teacher.grading")}</span>
             </div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
               <ClipboardDocumentCheckIcon className="size-6 text-primary-600 dark:text-primary-400" />
-              نمره‌دهی و نتایج آزمون‌ها
+              {t("teacher.grading.title")}
             </h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              مشاهده شرکت‌کنندگان، نتایج تصحیح خودکار تستی و نمره‌دهی دستی به پاسخ‌های تشریحی
-            </p>
           </div>
 
           {selectedExamId && (
@@ -250,7 +249,7 @@ export default function TeacherGradingPage() {
               className="flex items-center gap-1.5 self-start sm:self-auto"
             >
               <ArrowPathIcon className="size-4" />
-              بروزرسانی لیست
+              {t("common.refresh")}
             </Button>
           )}
         </div>

@@ -1,4 +1,5 @@
 import {Link} from "react-router";
+import {useTranslation} from "react-i18next";
 import {EnvelopeIcon, LockClosedIcon} from "@heroicons/react/24/outline";
 import {yupResolver} from "@hookform/resolvers/yup";
 import {useForm} from "react-hook-form";
@@ -10,6 +11,7 @@ import {Page} from "@/components/shared/Page";
 import logoImage from "@/assets/logo.png";
 
 export default function SignIn() {
+    const {t} = useTranslation();
     const {login, errorMessage} = useAuthContext();
     const {
         register,
@@ -28,17 +30,17 @@ export default function SignIn() {
     };
 
     return (
-        <Page title="ورود">
+        <Page title={t("auth.login.pageTitle")}>
             <main className="min-h-100vh grid w-full grow grid-cols-1 place-items-center">
                 <div className="w-full max-w-[26rem] p-4 sm:px-5">
                     <div className="text-center">
-                        <img src={logoImage} alt="سامانه آزمون آنلاین" className="mx-auto size-16 object-contain"/>
+                        <img src={logoImage} alt={t("common.appName")} className="mx-auto size-16 object-contain"/>
                         <div className="mt-4">
                             <h2 className="text-2xl font-semibold text-gray-600 dark:text-dark-100">
-                                سامانه آزمون آنلاین
+                                {t("common.appName")}
                             </h2>
                             <p className="text-gray-400 dark:text-dark-300">
-                                لطفاً برای ادامه وارد شوید
+                                {t("auth.login.subtitle")}
                             </p>
                         </div>
                     </div>
@@ -46,8 +48,8 @@ export default function SignIn() {
                         <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
                             <div className="space-y-4">
                                 <Input
-                                    label="نام کاربری یا شماره موبایل"
-                                    placeholder="موبایل یا نام کاربری‌تان را وارد کنید"
+                                    label={t("auth.login.username")}
+                                    placeholder={t("auth.login.usernamePlaceholder")}
                                     prefix={
                                         <EnvelopeIcon
                                             className="size-5 transition-colors duration-200"
@@ -58,8 +60,8 @@ export default function SignIn() {
                                     error={errors?.username?.message}
                                 />
                                 <Input
-                                    label="رمز عبور"
-                                    placeholder="رمز عبور خود را وارد کنید"
+                                    label={t("auth.login.password")}
+                                    placeholder={t("auth.login.passwordPlaceholder")}
                                     type="password"
                                     prefix={
                                         <LockClosedIcon
@@ -81,19 +83,19 @@ export default function SignIn() {
                             </div>
 
                             <div className="mt-4 flex items-center justify-between space-x-2">
-                                <Checkbox label="مرا به خاطر بسپار"/>
+                                <Checkbox label={t("auth.login.rememberMe")}/>
                             </div>
 
                             <Button type="submit" className="mt-5 w-full" color="primary">
-                                ورود
+                                {t("auth.login.submit")}
                             </Button>
 
                             <div className="text-center pt-4">
                                 <span className="text-xs text-gray-500 dark:text-dark-300">
-                                    هنوز حساب کاربری ندارید؟{" "}
+                                    {t("auth.login.noAccount")}{" "}
                                 </span>
                                 <Link to="/register" className="text-xs font-semibold text-primary-600 hover:underline dark:text-primary-400">
-                                    ثبت‌نام کنید
+                                    {t("auth.login.registerLink")}
                                 </Link>
                             </div>
                         </form>

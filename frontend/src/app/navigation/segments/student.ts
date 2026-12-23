@@ -6,6 +6,7 @@ export const studentNavigation: NavigationTree = {
   type: "root",
   path: "/student",
   title: "پنل دانشجو",
+  transKey: "nav.student.student",
   icon: "student",
   roles: [UserRole.STUDENT],
   childs: [
@@ -14,6 +15,7 @@ export const studentNavigation: NavigationTree = {
       path: "/student/courses",
       type: "item",
       title: "دوره‌های من و آزمون‌ها",
+      transKey: "nav.student.courses",
       icon: "student.courses",
       roles: [UserRole.STUDENT],
     },

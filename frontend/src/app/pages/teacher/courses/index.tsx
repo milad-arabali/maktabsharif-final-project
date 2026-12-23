@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import {
   AcademicCapIcon,
   BookOpenIcon,
@@ -17,6 +18,7 @@ import { Course } from "@/types/course.types";
 import { teacherService } from "@/services/teacher.service";
 
 export default function TeacherCoursesPage() {
+  const { t } = useTranslation();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,20 +48,20 @@ export default function TeacherCoursesPage() {
   }, [page, size]);
 
   return (
-    <Page title="دوره‌های تدریس من">
+    <Page title={t("nav.teacher.courses")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
               <AcademicCapIcon className="size-6 text-primary-600 dark:text-primary-400" />
-              دوره‌های تدریس من
+              {t("teacher.courses.title")}
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              مشاهده دوره‌های تخصیص داده شده به شما توسط مدیر سامانه و دسترسی به آزمون‌های هر دوره
+              {t("teacher.courses.subtitle")}
             </p>
           </div>
           <Button variant="outlined" onClick={() => fetchCourses(page, size)} className="self-start sm:self-auto">
-            بروزرسانی
+            {t("common.refresh")}
           </Button>
         </div>
 
@@ -77,7 +79,7 @@ export default function TeacherCoursesPage() {
           <div className="mt-10 rounded-2xl border border-dashed border-gray-200 p-12 text-center dark:border-dark-border">
             <BookOpenIcon className="mx-auto size-12 text-gray-400" />
             <h3 className="mt-4 text-base font-medium text-gray-800 dark:text-gray-200">
-              هنوز دوره‌ای به شما تخصیص داده نشده است
+              {t("teacher.courses.empty")}
             </h3>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               پس از تعریف دوره و تخصیص آن به عنوان استاد توسط مدیر، دوره‌ها در این صفحه نمایش داده می‌شوند.
@@ -124,7 +126,7 @@ export default function TeacherCoursesPage() {
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-primary-700"
                   >
                     <ClipboardDocumentListIcon className="size-4" />
-                    مدیریت آزمون‌های این دوره
+                    {t("teacher.courses.manageExams")}
                     <ArrowRightIcon className="size-3 rtl:rotate-180" />
                   </Link>
                 </div>

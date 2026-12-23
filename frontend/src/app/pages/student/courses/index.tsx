@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import {
   AcademicCapIcon,
   BookOpenIcon,
@@ -19,6 +20,7 @@ import { StudentExamSummary } from "@/types/student-exam.types";
 import { studentService } from "@/services/student.service";
 
 export default function StudentCoursesPage() {
+  const { t } = useTranslation();
   const [courses, setCourses] = useState<Course[]>([]);
   const [coursePage, setCoursePage] = useState(0);
   const [courseSize, setCourseSize] = useState(5);
@@ -90,20 +92,20 @@ export default function StudentCoursesPage() {
   const currentExams = exams;
 
   return (
-    <Page title="دوره‌ها و آزمون‌های من">
+    <Page title={t("student.courses.title")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
               <AcademicCapIcon className="size-6 text-primary-600 dark:text-primary-400" />
-              دوره‌ها و آزمون‌های من
+              {t("student.courses.title")}
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              دوره مورد نظر را انتخاب کنید تا آزمون‌های فعال آن نمایش داده شود
+              {t("student.courses.subtitle")}
             </p>
           </div>
           <Button variant="outlined" onClick={() => fetchCourses(coursePage, courseSize)} className="self-start sm:self-auto">
-            بروزرسانی
+            {t("common.refresh")}
           </Button>
         </div>
 
@@ -132,7 +134,7 @@ export default function StudentCoursesPage() {
 
             <div className="lg:col-span-4 space-y-3">
               <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300">
-                دوره‌های ثبت‌نام‌شده ({courseTotalElements})
+                {t("student.courses.enrolledCourses")} ({courseTotalElements})
               </h2>
               {courses.map((course) => {
                 const isSelected = course.id === selectedCourseId;
@@ -185,7 +187,7 @@ export default function StudentCoursesPage() {
             <div className="lg:col-span-8">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300">
-                  آزمون‌های دوره: {selectedCourse?.title || "..."}
+                  {t("student.courses.courseExams")} {selectedCourse?.title || "..."}
                 </h2>
               </div>
 
@@ -255,11 +257,11 @@ export default function StudentCoursesPage() {
                         <div className="shrink-0">
                           {alreadyDone ? (
                             <Button variant="outlined" disabled className="cursor-not-allowed opacity-60">
-                              اتمام آزمون
+                              {t("student.courses.finishedExam")}
                             </Button>
                           ) : exam.questionCount === 0 ? (
                             <Button variant="outlined" disabled className="cursor-not-allowed opacity-60">
-                              بدون سوال
+                              {t("student.courses.noQuestions")}
                             </Button>
                           ) : (
                             <Link
@@ -271,7 +273,7 @@ export default function StudentCoursesPage() {
                               }`}
                             >
                               <PlayIcon className="size-4" />
-                              {inProgress ? "ادامه آزمون" : "شرکت در آزمون"}
+                              {inProgress ? t("student.courses.resumeExam") : t("student.courses.startExam")}
                             </Link>
                           )}
                         </div>

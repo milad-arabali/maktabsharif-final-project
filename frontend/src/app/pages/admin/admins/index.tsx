@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
@@ -25,6 +26,7 @@ const editAdminSchema = yup.object().shape({
 type EditAdminFormValues = yup.InferType<typeof editAdminSchema>;
 
 export default function AdminManagersPage() {
+  const { t } = useTranslation();
   const [admins, setAdmins] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
@@ -127,20 +129,20 @@ export default function AdminManagersPage() {
   };
 
   return (
-    <Page title="مدیریت مدیران">
+    <Page title={t("nav.admin.admins")}>
       <div className="transition-content px-(--margin-x) pb-8 pt-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="flex items-center gap-2 text-xl font-bold text-gray-800 dark:text-gray-100">
               <ShieldCheckIcon className="size-6 text-purple-600 dark:text-purple-400" />
-              مدیریت مدیران سامانه
+              {t("admin.admins.title")}
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              مشاهده لیست مدیران سامانه، ویرایش مشخصات و بازنشانی رمز عبور به کد ملی پیش‌فرض
+              {t("admin.admins.subtitle")}
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700 ring-1 ring-inset ring-purple-600/20 dark:bg-purple-950/40 dark:text-purple-300">
-            تعداد کل مدیران: {totalElements} نفر
+            {t("admin.admins.totalAdmins")} {totalElements}
           </span>
         </div>
 
@@ -151,7 +153,7 @@ export default function AdminManagersPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="جستجو بر اساس نام، نام خانوادگی، کدملی یا نام‌کاربری..."
+                placeholder={t("admin.users.searchPlaceholder")}
                 className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-2.5 pr-10 pl-9 text-xs font-medium focus:border-primary-500 focus:bg-white focus:outline-hidden dark:border-dark-border dark:bg-dark-sidebar dark:text-gray-200"
               />
               <MagnifyingGlassIcon className="pointer-events-none absolute right-3 top-3 size-4 text-gray-400" />
@@ -159,7 +161,7 @@ export default function AdminManagersPage() {
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  title="پاک کردن متن جستجو"
+                  title={t("common.clearSearch")}
                   className="absolute left-2.5 top-2.5 rounded-md p-0.5 text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-dark-700 dark:hover:text-gray-200"
                 >
                   <XMarkIcon className="size-4" />
@@ -169,7 +171,7 @@ export default function AdminManagersPage() {
 
             <div className="flex items-center gap-2">
               <Button type="submit" variant="filled" className="h-9 px-4 text-xs">
-                جستجو
+                {t("common.search")}
               </Button>
               {search && (
                 <Button
@@ -179,7 +181,7 @@ export default function AdminManagersPage() {
                   className="flex h-9 items-center gap-1 border-red-200 px-3 text-xs text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
                 >
                   <XMarkIcon className="size-3.5" />
-                  پاک کردن فیلتر
+                  {t("common.clearFilter")}
                 </Button>
               )}
             </div>
@@ -191,25 +193,25 @@ export default function AdminManagersPage() {
             <table className="w-full text-right text-xs">
               <thead className="border-b border-gray-100 bg-gray-50/70 text-gray-500 dark:border-dark-border dark:bg-dark-sidebar/60 dark:text-gray-400">
                 <tr>
-                  <th className="px-5 py-3.5 font-bold">نام و نام خانوادگی</th>
-                  <th className="px-5 py-3.5 font-bold">نام کاربری</th>
-                  <th className="px-5 py-3.5 font-bold">کد ملی</th>
-                  <th className="px-5 py-3.5 font-bold">ایمیل</th>
-                  <th className="px-5 py-3.5 font-bold">نقش</th>
-                  <th className="px-5 py-3.5 font-bold text-center">عملیات</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.fullName")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.username")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.nationalCode")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.admins.email")}</th>
+                  <th className="px-5 py-3.5 font-bold">{t("admin.users.role")}</th>
+                  <th className="px-5 py-3.5 font-bold text-center">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-dark-border">
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
-                      در حال بارگذاری مدیران...
+                      {t("common.loading")}
                     </td>
                   </tr>
                 ) : admins.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
-                      مدیری با این مشخصات یافت نشد
+                      {t("common.noData")}
                     </td>
                   </tr>
                 ) : (
