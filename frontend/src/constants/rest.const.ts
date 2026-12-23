@@ -15,6 +15,7 @@ export const REST_ENDPOINTS = {
     USERS: `${API_PREFIX}/admin/users`,
     APPROVE_USER: (id: number | string) => `${API_PREFIX}/admin/users/${id}/approve`,
     REJECT_USER: (id: number | string) => `${API_PREFIX}/admin/users/${id}/reject`,
+    RESET_PASSWORD: (id: number | string) => `${API_PREFIX}/admin/users/${id}/reset-password`,
     UPDATE_USER_ROLE: (id: number | string) => `${API_PREFIX}/admin/users/${id}/role`,
     COURSES: `${API_PREFIX}/admin/courses`,
     COURSE_MEMBERS: (courseId: number | string) => `${API_PREFIX}/admin/courses/${courseId}/members`,

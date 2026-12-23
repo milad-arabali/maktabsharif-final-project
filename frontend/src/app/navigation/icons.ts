@@ -2,6 +2,7 @@ import { ElementType } from "react";
 import {
   BellAlertIcon,
   CubeIcon,
+  ShieldCheckIcon,
   UserIcon as HiUserIcon,
 } from "@heroicons/react/24/outline";
 import { TbCoins, TbDevices, TbPalette } from "react-icons/tb";
@@ -30,6 +31,7 @@ export const navigationIcons: Record<string, ElementType> = {
 
   admin: UserGroupIcon,
   "admin.users": UserGroupIcon,
+  "admin.admins": ShieldCheckIcon,
   "admin.courses": CourseIcon,
 
   teacher: TeacherIcon,

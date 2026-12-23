@@ -18,6 +18,14 @@ export const adminNavigation: NavigationTree = {
       roles: [UserRole.ADMIN],
     },
     {
+      id: "admin.admins",
+      path: "/admin/admins",
+      type: "item",
+      title: "مدیریت مدیران",
+      icon: "admin.admins",
+      roles: [UserRole.ADMIN],
+    },
+    {
       id: "admin.courses",
       path: "/admin/courses",
       type: "item",

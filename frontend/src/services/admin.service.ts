@@ -36,6 +36,11 @@ export const deleteUser = async (id: number | string): Promise<void> => {
   await apiClient.delete(`${REST_ENDPOINTS.ADMIN.USERS}/${id}`);
 };
 
+export const resetUserPassword = async (id: number | string): Promise<string> => {
+  const response = await apiClient.patch<{ message: string }>(REST_ENDPOINTS.ADMIN.RESET_PASSWORD(id));
+  return response.data?.message || "رمز عبور کاربر به کد ملی پیش‌فرض بازنشانی شد";
+};
+
 export const getAdminCourses = async (params?: { page?: number; size?: number }): Promise<PageResponse<Course>> => {
   const response = await apiClient.get<PageResponse<Course>>(REST_ENDPOINTS.ADMIN.COURSES, { params });
   return response.data;

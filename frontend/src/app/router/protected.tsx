@@ -49,6 +49,12 @@ const protectedRoutes: RouteObject = {
               }),
             },
             {
+              path: "admins",
+              lazy: async () => ({
+                Component: (await import("@/app/pages/admin/admins")).default,
+              }),
+            },
+            {
               path: "courses",
               lazy: async () => ({
                 Component: (await import("@/app/pages/admin/courses")).default,

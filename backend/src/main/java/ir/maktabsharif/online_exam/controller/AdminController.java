@@ -59,6 +59,12 @@ public class AdminController {
         return ResponseEntity.ok(Map.of("message", "کاربر با موفقیت حذف شد"));
     }
 
+    @PatchMapping("/users/{id}/reset-password")
+    public ResponseEntity<Map<String, String>> resetUserPassword(@PathVariable Long id) {
+        adminService.resetPasswordToNationalCode(id);
+        return ResponseEntity.ok(Map.of("message", "رمز عبور کاربر به کد ملی پیش‌فرض بازنشانی شد"));
+    }
+
     @GetMapping("/courses")
     public ResponseEntity<PageResponse<CourseDto>> getCourses(
             @RequestParam(defaultValue = "0") int page,

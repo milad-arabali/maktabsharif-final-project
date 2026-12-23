@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +39,7 @@ public class AdminService {
     private final ExamQuestionRepository examQuestionRepository;
     private final ExamSubmissionRepository examSubmissionRepository;
     private final QuestionRepository questionRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public PageResponse<UserDto> getAllUsers(Role role, UserStatus status, String search, int page, int size) {
         String normalizedSearch = (search != null && !search.trim().isEmpty())
@@ -138,6 +140,19 @@ public class AdminService {
         }
 
         userRepository.delete(user);
+    }
+
+    @Transactional
+    public void resetPasswordToNationalCode(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("کاربر با این شناسه یافت نشد"));
+
+        if (user.getNationalCode() == null || user.getNationalCode().isBlank()) {
+            throw new IllegalArgumentException("کد ملی برای این کاربر ثبت نشده است");
+        }
+
+        user.setPassword(passwordEncoder.encode(user.getNationalCode().trim()));
+        userRepository.save(user);
     }
 
     public PageResponse<CourseDto> getAllCourses(int page, int size) {

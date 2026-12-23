@@ -8,12 +8,13 @@ import { Pagination } from "@/components/shared/Pagination";
 import { Card, Button } from "@/components/ui";
 import {
   CheckIcon,
+  KeyIcon,
   XMarkIcon,
   PencilSquareIcon,
   TrashIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
-import { getAdminUsers, approveUser, rejectUser, updateUser, deleteUser } from "@/services/admin.service";
+import { getAdminUsers, approveUser, rejectUser, updateUser, deleteUser, resetUserPassword } from "@/services/admin.service";
 import { User } from "@/types/user.types";
 import { toast } from "sonner";
 
@@ -115,7 +116,7 @@ export default function AdminUsersPage() {
     }
   };
 
-  const [confirmAction, setConfirmAction] = useState<{ type: "reject" | "delete"; id: number } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{ type: "reject" | "delete" | "resetPassword"; id: number; label?: string } | null>(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
 
   const handleReject = (id: number) => {
@@ -126,6 +127,10 @@ export default function AdminUsersPage() {
     setConfirmAction({ type: "delete", id });
   };
 
+  const handleResetPassword = (u: User) => {
+    setConfirmAction({ type: "resetPassword", id: u.id, label: `${u.firstName} ${u.lastName} (${u.nationalCode || "-"})` });
+  };
+
   const executeConfirm = async () => {
     if (!confirmAction) return;
     setConfirmLoading(true);
@@ -133,6 +138,9 @@ export default function AdminUsersPage() {
       if (confirmAction.type === "reject") {
         await rejectUser(confirmAction.id);
         toast.success("ثبت‌نام کاربر رد شد");
+      } else if (confirmAction.type === "resetPassword") {
+        const msg = await resetUserPassword(confirmAction.id);
+        toast.success(msg);
       } else {
         await deleteUser(confirmAction.id);
         toast.success("کاربر حذف شد");
@@ -140,7 +148,15 @@ export default function AdminUsersPage() {
       setConfirmAction(null);
       fetchUsers();
     } catch (err: any) {
-      toast.error(err.message || (confirmAction.type === "reject" ? "خطا در رد کاربر" : "خطا در حذف کاربر"));
+      toast.error(
+        err?.response?.data?.message ||
+          err.message ||
+          (confirmAction.type === "reject"
+            ? "خطا در رد کاربر"
+            : confirmAction.type === "resetPassword"
+            ? "خطا در بازنشانی رمز عبور"
+            : "خطا در حذف کاربر")
+      );
     } finally {
       setConfirmLoading(false);
     }
@@ -370,6 +386,13 @@ export default function AdminUsersPage() {
                           >
                             <PencilSquareIcon className="size-4" />
                           </button>
+                          <button
+                            onClick={() => handleResetPassword(u)}
+                            title="بازنشانی رمز عبور به کد ملی"
+                            className="rounded-lg bg-amber-50 p-1.5 text-amber-600 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300"
+                          >
+                            <KeyIcon className="size-4" />
+                          </button>
                           {u.role !== "ADMIN" && (
                             <button
                               onClick={() => handleDelete(u.id)}
@@ -471,13 +494,28 @@ export default function AdminUsersPage() {
       </div>
       <ConfirmModal
         isOpen={Boolean(confirmAction)}
-        title={confirmAction?.type === "reject" ? "تایید رد ثبت‌نام" : "تایید حذف کاربر"}
+        title={
+          confirmAction?.type === "reject"
+            ? "تایید رد ثبت‌نام"
+            : confirmAction?.type === "resetPassword"
+            ? "تایید بازنشانی رمز عبور"
+            : "تایید حذف کاربر"
+        }
         message={
           confirmAction?.type === "reject"
             ? "آیا از رد ثبت‌نام این کاربر مطمئن هستید؟"
+            : confirmAction?.type === "resetPassword"
+            ? `آیا از بازنشانی رمز عبور «${confirmAction?.label}» به کد ملی پیش‌فرض مطمئن هستید؟`
             : "آیا از حذف این کاربر مطمئن هستید؟ این عملیات قابل بازگشت نیست."
         }
-        confirmLabel={confirmAction?.type === "reject" ? "بله، رد شود" : "بله، حذف شود"}
+        confirmLabel={
+          confirmAction?.type === "reject"
+            ? "بله، رد شود"
+            : confirmAction?.type === "resetPassword"
+            ? "بله، بازنشانی شود"
+            : "بله، حذف شود"
+        }
+        variant={confirmAction?.type === "resetPassword" ? "primary" : "danger"}
         loading={confirmLoading}
         onConfirm={executeConfirm}
         onCancel={() => setConfirmAction(null)}
