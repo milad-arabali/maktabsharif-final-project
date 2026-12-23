@@ -89,7 +89,6 @@ export default function TeacherQuestionBankPage() {
     handleSubmit: handleQuestionSubmit,
     reset: resetQuestionForm,
     watch: watchQuestion,
-    setValue: setQuestionValue,
     formState: { errors: questionErrors, isSubmitting: savingQuestion },
   } = useForm<QuestionFormValues>({
     mode: "all",
@@ -952,32 +951,28 @@ export default function TeacherQuestionBankPage() {
 
                 {!editingQuestion && (
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
+                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-2">
                       نوع سوال *
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setQuestionValue("type", "MULTIPLE_CHOICE")}
-                        className={`rounded-lg border py-2 text-xs font-semibold transition-all ${
-                          qType === "MULTIPLE_CHOICE"
-                            ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
-                            : "border-gray-200 text-gray-600 dark:border-dark-600 dark:text-gray-300"
-                        }`}
-                      >
-                        سوال چند گزینه‌ای
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setQuestionValue("type", "DESCRIPTIVE")}
-                        className={`rounded-lg border py-2 text-xs font-semibold transition-all ${
-                          qType === "DESCRIPTIVE"
-                            ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
-                            : "border-gray-200 text-gray-600 dark:border-dark-600 dark:text-gray-300"
-                        }`}
-                      >
-                        سوال تشریحی
-                      </button>
+                    <div className="flex items-center gap-6">
+                      <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200 cursor-pointer">
+                        <input
+                          type="radio"
+                          value="MULTIPLE_CHOICE"
+                          {...registerQuestion("type")}
+                          className="size-4 accent-primary-600 cursor-pointer"
+                        />
+                        <span>سوال چند گزینه‌ای</span>
+                      </label>
+                      <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200 cursor-pointer">
+                        <input
+                          type="radio"
+                          value="DESCRIPTIVE"
+                          {...registerQuestion("type")}
+                          className="size-4 accent-primary-600 cursor-pointer"
+                        />
+                        <span>سوال تشریحی</span>
+                      </label>
                     </div>
                   </div>
                 )}
