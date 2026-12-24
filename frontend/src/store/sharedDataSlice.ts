@@ -1,9 +1,13 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
-import {CrudRoleEnum} from "@/enum";
 
+export enum CrudRoleEnum {
+    CREATE = 'CREATE',
+    READ = 'READ',
+    UPDATE = 'UPDATE',
+    DELETE = 'DELETE',
+}
 
-
-interface PayloadIdentifier {
+export interface PayloadIdentifier {
     id: number | string;
     type: string;
     action?: CrudRoleEnum;
