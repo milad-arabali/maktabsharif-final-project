@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
@@ -19,6 +19,7 @@ import {
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Pagination } from "@/components/shared/Pagination";
+import { RichTextEditor } from "@/components/shared/form/TextEditor/RichTextEditor";
 import { Button, Card, Input, Spinner } from "@/components/ui";
 import { toast } from "sonner";
 import { Course } from "@/types/course.types";
@@ -85,6 +86,7 @@ export default function TeacherQuestionBankPage() {
   const [modalError, setModalError] = useState<string | null>(null);
 
   const {
+    control: controlQuestion,
     register: registerQuestion,
     handleSubmit: handleQuestionSubmit,
     reset: resetQuestionForm,
@@ -659,9 +661,10 @@ export default function TeacherQuestionBankPage() {
                           </h4>
                         </div>
 
-                        <p className="mt-2.5 text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
-                          {eq.question.content}
-                        </p>
+                        <div
+                          className="mt-2.5 text-sm text-gray-700 dark:text-gray-300 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pr-5 [&_ol]:list-decimal [&_ol]:pr-5"
+                          dangerouslySetInnerHTML={{ __html: eq.question.content }}
+                        />
 
                         {eq.question.type === "MULTIPLE_CHOICE" && eq.question.options && (
                           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -686,7 +689,10 @@ export default function TeacherQuestionBankPage() {
                         {eq.question.type === "DESCRIPTIVE" && eq.question.sampleAnswer && (
                           <div className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-600 dark:bg-dark-700/40 dark:text-gray-300">
                             <span className="font-semibold">پاسخ نمونه: </span>
-                            {eq.question.sampleAnswer}
+                            <div
+                              className="mt-1 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pr-5 [&_ol]:list-decimal [&_ol]:pr-5"
+                              dangerouslySetInnerHTML={{ __html: eq.question.sampleAnswer }}
+                            />
                           </div>
                         )}
                       </div>
@@ -875,9 +881,10 @@ export default function TeacherQuestionBankPage() {
                             {q.title}
                           </h4>
                         </div>
-                        <p className="mt-2 text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
-                          {q.content}
-                        </p>
+                        <div
+                          className="mt-2 text-sm text-gray-700 dark:text-gray-300 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pr-5 [&_ol]:list-decimal [&_ol]:pr-5"
+                          dangerouslySetInnerHTML={{ __html: q.content }}
+                        />
 
                         {q.type === "MULTIPLE_CHOICE" && q.options && (
                           <div className="mt-3 flex flex-wrap gap-2">
@@ -1019,22 +1026,20 @@ export default function TeacherQuestionBankPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
-                    صورت سوال *
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="متن کامل سوال را اینجا بنویسید..."
-                    {...registerQuestion("content")}
-                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 focus:outline-hidden dark:bg-dark-700 dark:text-gray-200 ${
-                      questionErrors.content
-                        ? "border-red-500 focus:border-red-500"
-                        : "border-gray-300 focus:border-primary-500 dark:border-dark-600"
-                    }`}
+                  <Controller
+                    name="content"
+                    control={controlQuestion}
+                    render={({ field }) => (
+                      <RichTextEditor
+                        label="صورت سوال *"
+                        placeholder="متن کامل سوال را اینجا بنویسید..."
+                        value={field.value || ""}
+                        onChange={field.onChange}
+                        error={questionErrors.content?.message}
+                        minHeight={110}
+                      />
+                    )}
                   />
-                  {questionErrors.content && (
-                    <p className="mt-1 text-[11px] text-red-500">{questionErrors.content.message}</p>
-                  )}
                 </div>
 
                 {qType === "MULTIPLE_CHOICE" ? (
@@ -1087,14 +1092,19 @@ export default function TeacherQuestionBankPage() {
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
-                      پاسخ نمونه / کلید تصحیح (اختیاری)
-                    </label>
-                    <textarea
-                      rows={2}
-                      placeholder="پاسخ نمونه جهت راهنمایی هنگام تصحیح..."
-                      {...registerQuestion("sampleAnswer")}
-                      className="w-full resize-none rounded-lg border border-gray-300 p-2.5 text-xs text-gray-800 focus:border-primary-500 focus:outline-hidden dark:border-dark-600 dark:bg-dark-700 dark:text-gray-200"
+                    <Controller
+                      name="sampleAnswer"
+                      control={controlQuestion}
+                      render={({ field }) => (
+                        <RichTextEditor
+                          label="پاسخ نمونه / کلید تصحیح (اختیاری)"
+                          placeholder="پاسخ نمونه جهت راهنمایی هنگام تصحیح..."
+                          value={field.value || ""}
+                          onChange={field.onChange}
+                          error={questionErrors.sampleAnswer?.message}
+                          minHeight={90}
+                        />
+                      )}
                     />
                   </div>
                 )}
@@ -1169,9 +1179,10 @@ export default function TeacherQuestionBankPage() {
                               {q.title}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
-                            {q.content}
-                          </p>
+                          <div
+                            className="mt-1 text-xs text-gray-600 dark:text-gray-400 line-clamp-2 [&_p]:mb-0.5"
+                            dangerouslySetInnerHTML={{ __html: q.content }}
+                          />
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">

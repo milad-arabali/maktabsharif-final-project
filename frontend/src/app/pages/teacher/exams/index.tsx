@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
@@ -18,6 +18,7 @@ import {
 import { Page } from "@/components/shared/Page";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Pagination } from "@/components/shared/Pagination";
+import { RichTextEditor } from "@/components/shared/form/TextEditor/RichTextEditor";
 import { Button, Card, Input, Spinner } from "@/components/ui";
 import { toast } from "sonner";
 import { Course } from "@/types/course.types";
@@ -57,6 +58,7 @@ export default function TeacherExamsPage() {
   const [modalError, setModalError] = useState<string | null>(null);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -282,9 +284,10 @@ export default function TeacherExamsPage() {
                   </div>
 
                   {exam.description && (
-                    <p className="mt-1.5 text-xs text-gray-600 dark:text-gray-400">
-                      {exam.description}
-                    </p>
+                    <div
+                      className="mt-1.5 text-xs text-gray-600 dark:text-gray-400 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pr-5 [&_ol]:list-decimal [&_ol]:pr-5"
+                      dangerouslySetInnerHTML={{ __html: exam.description }}
+                    />
                   )}
 
                   <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
@@ -383,22 +386,20 @@ export default function TeacherExamsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 dark:text-dark-200 mb-1.5">
-                    توضیحات و دستورالعمل آزمون
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="توضیحات لازم برای دانشجویان..."
-                    {...register("description")}
-                    className={`w-full resize-none rounded-lg border p-2.5 text-xs text-gray-800 shadow-xs focus:outline-hidden dark:bg-dark-700 dark:text-gray-200 ${
-                      formErrors.description
-                        ? "border-red-500 focus:border-red-500"
-                        : "border-gray-300 focus:border-primary-500 dark:border-dark-600"
-                    }`}
+                  <Controller
+                    name="description"
+                    control={control}
+                    render={({ field }) => (
+                      <RichTextEditor
+                        label="توضیحات و دستورالعمل آزمون"
+                        placeholder="توضیحات لازم برای دانشجویان..."
+                        value={field.value || ""}
+                        onChange={field.onChange}
+                        error={formErrors.description?.message}
+                        minHeight={100}
+                      />
+                    )}
                   />
-                  {formErrors.description && (
-                    <p className="mt-1 text-[11px] text-red-500">{formErrors.description.message}</p>
-                  )}
                 </div>
 
                 <div className="mt-6 flex items-center justify-end gap-3 pt-2">

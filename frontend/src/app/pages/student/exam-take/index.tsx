@@ -349,9 +349,10 @@ export default function StudentExamTakePage() {
 
         {currentQuestion && (
           <Card className="mt-5 rounded-xl border border-gray-200 p-6 shadow-xs dark:border-dark-600 dark:bg-dark-700">
-            <div className="text-base font-semibold leading-relaxed text-gray-900 dark:text-gray-100 whitespace-pre-line">
-              {currentQuestion.content}
-            </div>
+            <div
+              className="text-base font-semibold leading-relaxed text-gray-900 dark:text-gray-100 [&_p]:mb-1.5 [&_ul]:list-disc [&_ul]:pr-5 [&_ol]:list-decimal [&_ol]:pr-5"
+              dangerouslySetInnerHTML={{ __html: currentQuestion.content }}
+            />
 
             {currentQuestion.type === "MULTIPLE_CHOICE" && currentQuestion.options ? (
               <div className="mt-6 space-y-3">

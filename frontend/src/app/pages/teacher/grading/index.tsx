@@ -550,7 +550,10 @@ export default function TeacherGradingPage() {
                           {ans.sampleAnswer && (
                             <div className="rounded-lg bg-emerald-50/50 p-2.5 text-[11px] text-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-300">
                               <span className="font-semibold">پاسخ نمونه: </span>
-                              {ans.sampleAnswer}
+                              <div
+                                className="mt-1 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pr-5 [&_ol]:list-decimal [&_ol]:pr-5"
+                                dangerouslySetInnerHTML={{ __html: ans.sampleAnswer }}
+                              />
                             </div>
                           )}
 
