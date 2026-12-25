@@ -10,7 +10,6 @@ import ir.maktabsharif.online_exam.entity.User;
 import ir.maktabsharif.online_exam.enums.UserStatus;
 import ir.maktabsharif.online_exam.repository.UserRepository;
 import ir.maktabsharif.online_exam.security.JwtService;
-import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,23 +29,6 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.minioService = minioService;
-    }
-
-    @PostConstruct
-    public void seedInitialAdmin() {
-        if (!userRepository.existsByUsername("admin")) {
-            User admin = User.builder()
-                    .username("admin")
-                    .password(passwordEncoder.encode("admin123"))
-                    .firstName("مدیر")
-                    .lastName("سامانه")
-                    .nationalCode("0000000000")
-                    .email("admin@maktab.ir")
-                    .role(Role.ADMIN)
-                    .status(UserStatus.APPROVED)
-                    .build();
-            userRepository.save(admin);
-        }
     }
 
     @Transactional
