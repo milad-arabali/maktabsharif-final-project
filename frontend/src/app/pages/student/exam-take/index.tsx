@@ -36,9 +36,13 @@ export default function StudentExamTakePage() {
 
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoSubmittedRef = useRef(false);
+  const startedExamIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
+    if (startedExamIdRef.current === id) return;
+    startedExamIdRef.current = id;
+
     const initExam = async () => {
       setLoading(true);
       setError(null);
